@@ -23,7 +23,7 @@
 | ⌘2 | 个人笔记（Notes） | Linear/Obsidian 级双栏 Studio：可拖拽目录树（默认折叠、1px 引导线、选中 2px 品牌竖条、MOC 微点、右键六类菜单、全向拖拽、懒加载附件子树、常驻草稿箱/回收站 Dock）+ CodeMirror 6 内核 + 顶部 8 篇多标签页 + 目录主页（MOC）纯预览导航 + 精准行号双向同步滚动 + `/` Slash 菜单 + `[[wiki 双链]]` 自动补全（改标题自动全库同步所有双链）+ KaTeX 数学公式 / Mermaid 流程图 / Highlight.js / 可折叠 Callout / 6×6 可视化表格插入 + 今日日记（Daily Note）+ 9 套专业模板（含 ADR / Brag Doc / Postmortem）+ 本地滚动版本历史 & 逐行红绿 Diff + 外部编辑器 Frontmatter 读时自动自愈 |
 | ⌘3 | 待办事项（Tasks） | 清单 / 拖拽看板双视图、子任务行内展开、重复任务规则、截止提醒与跨模块双向关联 |
 | ⌘4 | 收藏链接（Bookmarks） | 支持 1,500+ 书签分页按需加载、嵌套目录、浏览器 HTML 导入、Bookmarklet 免安装一键收藏（`/clip`）、重复链接无损合并、一键剪藏网页正文为本地离线笔记、8 并发死链体检 + Wayback 存档找回 |
-| ⌘5 | 自由便利贴（Stickies） | 桌面自由拖拽/缩放彩色便签、一键转待办/转笔记、支持发布为数字花园「随想闪念（Sparks）」 |
+| ⌘5 | 自由便利贴（Stickies） | Windows Sticky Notes 式自由桌面：点阵画布上任意拖动标题栏移动、拖右边/下边/右下角缩放（210–680 × 150–620）、点击置顶、位置/尺寸自动持久化，一键「整理排列」按实际宽高 gap 16px 自动换行平铺（可撤销）；顶部一行速记 Enter 即贴、6 色筛选、内联自动保存、改色/标签/置顶/公开、复制、一键转待办/长笔记，支持发布为数字花园「随想闪念（Sparks）」 |
 | ⌘6 | 知识图谱（Graph） | 高清 Canvas 2D 引擎（>260 节点自动切换 Spatial Hash Grid 空间网格物理算法，支持千级节点流畅交互）+ 全局力导向 & 1°/2° 焦点雷达双模式 |
 | ⌘7 | 联络矩阵（Contacts） | 面向企业/团队协作的绝对私密上下游通讯录（支持上游/下游/同级、Internal/External、Team/Person、10 类渠道含 Email/Symphony/Teams/Zoom/Slack、Outlook 邮箱串批量解析、多选一键复制分号群发串、⌘I 实时对方当地时间、⌘K 回车秒复制首选渠道） |
 | ⌘8 | 个人资源库（Assets） | 全屏三栏 Eagle 级媒体与附件库：统一纳管独立资料与笔记 `./assets/`、整页拖拽上传、自定义分类/标签/搜索备注、PDF 在线内嵌预览、一键复制图片本体到剪贴板、在线重命名 & 零依赖浏览器原生 WebP 瘦身（均自动同步重写笔记正文）、SHA-256 重复文件去重、反向引用笔记追踪与防误删守卫；写作时支持 `/asset` 速插与右侧停靠非遮挡资源抽屉（含粘贴 >300KB 截图自动转 WebP） |
@@ -131,7 +131,7 @@ Remove-Item -Recurse -Force .next; npm run dev
 
 ## 深入文档
 
-完整的系统架构图、数据 Schema、56 个 RESTful / SSE API 清单、千级规模（1,200 笔记 + 1,500 书签）性能压测报告与工程演进实录，请参阅：
+完整的系统架构图、数据 Schema、57 个 RESTful / SSE API 清单、千级规模（1,200 笔记 + 1,500 书签）性能压测报告与工程演进实录，请参阅：
 
 - [Orbit 产品设计与系统架构全景文档](docs/ORBIT_DESIGN_AND_ARCHITECTURE.md)
 - [Orbit 可复刻产品与工程设计规范](docs/ORBIT_REPRODUCIBLE_SPEC.md)
@@ -140,5 +140,5 @@ Remove-Item -Recurse -Force .next; npm run dev
 
 - `npm run check`：静态导入 / React Hook / JSX 组件符号 / 动态路由冲突 / highlight.js 瘦身约束，0 错误 0 告警。
 - `npm test`：10 套零依赖 Node 隔离测试（存储契约、可靠性、搜索、查询、安全、Git、实时同步、资源库、性能引擎等），全部通过。
-- `npm run build`：Next.js 16 生产构建成功（56 个 API 路由 + `/`、`/showcase`、`/clip` 页面）。
+- `npm run build`：Next.js 16 生产构建成功（57 个 API 路由 + `/`、`/showcase`、`/clip` 页面）。
 - `npm run test:e2e`：Playwright 冒烟测试（首次运行前执行 `npx playwright install chromium`），使用临时配置与 5819 端口隔离，不触碰 `data/`。

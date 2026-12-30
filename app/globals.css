@@ -1658,3 +1658,17 @@ input[type='range'] {
     display: none;
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/*  Free-desktop sticky notes                                                */
+/* -------------------------------------------------------------------------- */
+.sticky-window {
+  container-type: inline-size;
+  container-name: sticky-window;
+}
+/* At the 210px minimum width the status glyphs give way to the colour dots. */
+@container sticky-window (max-width: 262px) {
+  .sticky-status-icons {
+    display: none;
+  }
+}

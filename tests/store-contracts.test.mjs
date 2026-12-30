@@ -174,6 +174,32 @@ test('stickies convert to note or task (and switch privacy)', async () => {
   assert.equal(c2.task.title, 'Task idea');
 });
 
+test('sticky desktop geometry persists, clamps, and batch layout keeps content timestamps', async () => {
+  const s = await store.createSticky({ content: 'Desktop sticky', x: 120, y: 80, width: 9999, height: 10 });
+  assert.equal(s.x, 120);
+  assert.equal(s.y, 80);
+  assert.equal(s.width, 680, 'width clamps to desktop max');
+  assert.equal(s.height, 150, 'height clamps to desktop min');
+
+  const batch = await store.updateStickiesLayout([
+    { id: s.id, x: -10, y: 40.7, width: 281.4, height: 221.6 },
+    { id: 'missing-id', x: 1, y: 1, width: 300, height: 300 },
+  ]);
+  assert.equal(batch.updated, 1);
+  let row = store.readDataSync().stickies.stickies.find((x) => x.id === s.id);
+  assert.equal(row.x, 0, 'negative x clamps to zero');
+  assert.equal(row.y, 41);
+  assert.equal(row.width, 281);
+  assert.equal(row.height, 222);
+
+  const before = row.updatedAt;
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  await store.updateStickiesLayout([{ id: s.id, x: 10, y: 12, width: 300, height: 200 }]);
+  row = store.readDataSync().stickies.stickies.find((x) => x.id === s.id);
+  assert.equal(row.updatedAt, before, 'layout-only saves must not touch content timestamps');
+  assert.deepEqual([row.x, row.y, row.width, row.height], [10, 12, 300, 200]);
+});
+
 test('contacts CRUD and channel validation', async () => {
   const contact = await store.createContact({
     name: 'Jane Doe',

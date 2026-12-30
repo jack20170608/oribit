@@ -37,7 +37,7 @@ orbit/
 │  ├─ layout.jsx / globals.css / page.jsx
 │  ├─ showcase/page.jsx            # 数字花园（独立展示门户）
 │  ├─ clip/page.jsx                # Bookmarklet 落地页
-│  └─ api/                         # 56 个 REST / SSE 路由
+│  └─ api/                         # 57 个 REST / SSE 路由
 ├─ components/
 │  ├─ codemirror-markdown.jsx      # CM6 封装（斜杠菜单、双链补全、粘贴图片/HTML）
 │  ├─ markdown-preview.jsx         # 缓存渲染 + Mermaid/查询块 + 双链点击
@@ -54,7 +54,7 @@ orbit/
 │  ├─ notes-watcher.js / git-vault.js / net-safety.js / zip.js
 │  ├─ task-parser.js / contact-utils.js / keywords.js / web-clipper.js
 │  └─ api.js / themes.js / i18n.js / http.js
-├─ tests/                          # 10 套隔离的 Node 测试（60 个用例）
+├─ tests/                          # 10 套隔离的 Node 测试（61 个用例）
 ├─ e2e/                            # Playwright 冒烟测试
 ├─ scripts/{check-imports.mjs, run-lan.mjs}
 ├─ proxy.js                        # 全局 CSRF + LAN 令牌守卫
@@ -115,7 +115,7 @@ orbit/
 - **每日日记**：`POST /api/notes/daily` 幂等创建/打开 `YYYY-MM-DD`，自动复用 `06-Daily`/`07-Daily`/`日记`，双向关联今日到期与逾期任务。
 - **统一资源库引用同步**：重命名/替换为 WebP 后自动重写所有笔记正文中的旧路径；反向引用 `usedByNotes` 动态计算；孤儿扫描覆盖未引用笔记附件与未引用资源库文件。
 
-## 5. 全量 API 契约（56 个路由）
+## 5. 全量 API 契约（57 个路由）
 
 | 模块 | 路由 |
 | --- | --- |
@@ -123,7 +123,7 @@ orbit/
 | 笔记 | `GET/POST /api/notes`、`GET/PUT/DELETE /api/notes/[noteId]`、`POST /api/notes/[noteId]/restore`、`DELETE /api/notes/trash`、`POST /api/notes/daily`、`POST /api/notes/import`、`GET /api/notes/[noteId]/backlinks`、`GET /api/notes/[noteId]/export`、`GET /api/notes/[noteId]/export-zip`、`GET/POST/DELETE /api/notes/[noteId]/assets`、`GET /api/notes/[noteId]/assets/[filename]`、`GET/POST /api/notes/[noteId]/history`、`DELETE /api/notes/history`、`GET /api/notes/[noteId]/git-history`、`GET/POST /api/note-folders`、`PUT/DELETE /api/note-folders/[folderId]`、`POST /api/note-folders/[folderId]/index` |
 | 待办 | `GET/POST /api/tasks`、`GET/PUT/DELETE /api/tasks/[taskId]`、`POST /api/tasks/batch`、`POST /api/tasks/clear-completed`、`GET/POST /api/task-lists`、`PUT/DELETE /api/task-lists/[listId]` |
 | 书签 | `GET/POST /api/bookmarks`、`GET/PUT/DELETE /api/bookmarks/[bookmarkId]`、`GET/POST /api/groups`、`PUT/DELETE /api/groups/[groupId]`、`POST /api/bookmarks/metadata`、`POST /api/bookmarks/import-html`、`GET/POST /api/bookmarks/duplicates`、`POST /api/bookmarks/check-links`、`POST /api/bookmarks/clip-note`、`GET /api/favicon` |
-| 便利贴 | `GET/POST /api/stickies`、`PUT/DELETE /api/stickies/[stickyId]`、`POST /api/stickies/[stickyId]/convert` |
+| 便利贴 | `GET/POST /api/stickies`、`PUT /api/stickies/layout`（批量位置/尺寸，不更新内容时间）、`PUT/DELETE /api/stickies/[stickyId]`、`POST /api/stickies/[stickyId]/convert` |
 | 联络人 | `GET/POST /api/contacts`、`PUT/DELETE /api/contacts/[contactId]`、`POST /api/contacts/parse-emails` |
 | 资源库 | `GET/POST/PUT/DELETE /api/assets`、`GET /api/assets/files/[...relPath]`、`POST /api/uploads`、`GET /api/uploads/[filename]` |
 | 备份 | `GET /api/export`、`POST /api/import`、`POST /api/restore`、`GET/POST /api/backup/zip` |
@@ -174,6 +174,7 @@ orbit/
 
 - `components/workbench/workbench-context.jsx`：加载 `/api/workbench?full=1`（ETag 缓存）、应用主题、订阅 SSE、导航状态（`view` 与 URL hash 双向同步，首屏直接按 hash 恢复视图；全局标签筛选 `tagFilter`）。
 - `components/workbench/workbench-shell.jsx` + `sidebar-nav.jsx` + `resize-handle.jsx` + `components/theme-switcher.jsx`：全宽 `h-10` 顶栏（全局搜索、快捷创建、主题切换器）、可拖拽/折叠 Grid 手风琴侧栏、⌘K 命令面板。
+- `components/workbench/stickies-view.jsx`：Windows Sticky Notes 式自由桌面（绝对定位 + pointer 拖动/三边缩放 + zIndex 置顶 + 6px `.geek-grid-bg` 点阵画布 + 一键整理/撤销），几何字段持久化到 Sticky（`x/y/width/height`），批量保存走 `PUT /api/stickies/layout`。
 - `components/workbench/notes-explorer-rail.jsx` + `note-editor-toolbar.jsx`：笔记 Studio 目录树/底部 Dock/附件子树/右键菜单/拖拽，以及 `relative z-30` Markdown 工具栏（6×6 表格、Callout、书签速插）。
 - 快捷键：`⌘K` 命令面板、`⌘1..8` 切换模块、`⌘,` 设置、`⌘S` 保存当前笔记。
 - `workbench-shell.jsx`：分类侧栏 + 顶栏（全局搜索、今日日记、新建、数字花园、设置）+ 移动端抽屉导航 + 视图路由。所有视图最大宽度/内边距一致，260px 宽度下无横向溢出。
@@ -186,7 +187,7 @@ orbit/
 | 个人笔记 | `notes-view.jsx` 等 6 个文件 | 目录树 + 列表 + 编辑器三栏；多标签页；知识库首页 Bento；目录 MOC；分屏双向滚动同步；模板；版本历史（本地快照 + Git，逐行红绿 diff）；反链抽屉；附件抽屉；全屏幻灯片；禅模式；拖拽移动/回收 |
 | 待办 | `tasks-view.jsx` + `task-inspector.jsx` | 看板/清单/日历；拖拽改状态；自然语言快速添加（实时解析预览）；清单管理；详情抽屉（子任务、循环、关联）；清理已完成 |
 | 收藏链接 | `bookmarks-view.jsx` + `bookmark-tools-dialogs.jsx` | 分组树；卡片/紧凑；分页；元数据抓取；HTML 导入；重复合并；死链体检；剪藏；Bookmarklet 弹窗 |
-| 自由便利贴 | `stickies-view.jsx` | 6 色瀑布流；置顶/公开；转笔记/转任务；服务端筛选 |
+| 自由便利贴 | `stickies-view.jsx` | Windows Sticky Notes 式自由桌面（拖动/缩放/置顶/一键整理/撤销）；6 色筛选；内联自动保存与 Ctrl/⌘+S；置顶/公开；转笔记/转任务；服务端筛选 |
 | 知识图谱 | `graph-view.jsx` | 全局 / 1°–2° 焦点雷达；物理冷却后停止 RAF；缩放、拖拽、悬停、点击路由；类型显隐；节点列表抽屉 |
 | 联络矩阵 | `contacts-view.jsx` | 卡片/表格；分组筛选；10 种渠道直达与复制；当地时间；多选分号群发串；邮箱串解析；详情抽屉 |
 | 个人资源库 | `assets-view.jsx` | 分类 + 搜索；拖拽上传；预览；元数据编辑；反向引用；复制 Markdown；重命名/WebP 瘦身；孤儿清理 |
@@ -233,7 +234,7 @@ npm test           # 10 套 Node 隔离测试
 npm run test:e2e   # Playwright 冒烟（首次需 npx playwright install chromium）
 ```
 
-当前仓库基线：`npm run check` 0 错误 0 告警；`npm test` 10 个测试文件 60 个用例全部通过；`npm run build` 成功生成 56 个 API 路由与 `/`、`/showcase`、`/clip` 页面。E2E 使用临时 `ORBIT_CONFIG_FILE`（`.orbit-e2e/`，已被 .gitignore 忽略）与 `5819` 端口隔离，不接触 `data/`。
+当前仓库基线：`npm run check` 0 错误 0 告警；`npm test` 10 个测试文件 61 个用例全部通过；`npm run build` 成功生成 57 个 API 路由与 `/`、`/showcase`、`/clip` 页面。E2E 使用临时 `ORBIT_CONFIG_FILE`（`.orbit-e2e/`，已被 .gitignore 忽略）与 `5819` 端口隔离，不接触 `data/`。
 
 > 附带说明：仓库内 `data/` 可放置任意示例数据，删除后重启会重新生成默认目录（`00-Inbox`、`01-Projects`、`06-Daily`）与默认清单。所有示例内容都只是普通 Page Bundle / YAML，可像任何本地文件一样删除或换用 Git 管理。
 
