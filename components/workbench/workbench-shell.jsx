@@ -154,7 +154,7 @@ function GlobalTopBar({ onOpenMobileNav }) {
         navigate('tasks', { taskId: res.data.task.id });
         toast.success('已创建待办');
       } else if (kind === 'sticky') {
-        const res = await api.post('/api/stickies', { content: '新便签', color: 'amber' });
+        const res = await api.post('/api/stickies', { content: '', color: 'amber' });
         await refresh();
         navigate('stickies', { stickyId: res.data.sticky.id, createNonce: Date.now() });
       }

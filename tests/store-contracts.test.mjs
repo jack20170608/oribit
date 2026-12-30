@@ -200,6 +200,15 @@ test('sticky desktop geometry persists, clamps, and batch layout keeps content t
   assert.deepEqual([row.x, row.y, row.width, row.height], [10, 12, 300, 200]);
 });
 
+test('stickies can be created blank and cleared again (Windows-style in-card writing)', async () => {
+  const blank = await store.createSticky({ content: '', color: 'sky' });
+  assert.equal(blank.content, '');
+  const typed = await store.updateSticky(blank.id, { content: 'typed inside the card' });
+  assert.equal(typed.content, 'typed inside the card');
+  const cleared = await store.updateSticky(blank.id, { content: '' });
+  assert.equal(cleared.content, '', 'clearing a sticky from inside its card must be allowed');
+});
+
 test('contacts CRUD and channel validation', async () => {
   const contact = await store.createContact({
     name: 'Jane Doe',

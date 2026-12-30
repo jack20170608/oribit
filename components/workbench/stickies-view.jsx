@@ -283,11 +283,17 @@ export default function StickiesView() {
   const [listError, setListError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
 
-  /* ---------------------------- composer / state -------------------------- */
-  const [draft, setDraft] = useState({ content: '', color: 'amber' });
+  /* ----------------------------- creation state --------------------------- */
   const [creating, setCreating] = useState(false);
   const creatingRef = useRef(false);
-  const composerRef = useRef(null);
+  const [newColor, setNewColor] = useState(() => {
+    try {
+      const saved = localStorage.getItem('favhub:sticky-color');
+      return STICKY_COLORS.includes(saved) ? saved : 'amber';
+    } catch {
+      return 'amber';
+    }
+  });
 
   const [highlightId, setHighlightId] = useState('');
   const [convertingId, setConvertingId] = useState('');
@@ -382,11 +388,6 @@ export default function StickiesView() {
   }, [allStickies, tag]);
 
   /* ------------------------------- helpers -------------------------------- */
-  const focusComposer = useCallback(() => {
-    composerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    composerRef.current?.focus({ preventScroll: true });
-  }, []);
-
   const setLayoutBoth = useCallback((next) => {
     layoutRef.current = next;
     setLayout(next);
@@ -491,19 +492,7 @@ export default function StickiesView() {
       if (!dirtyRef.current.has(id)) return;
       const item = itemsRef.current.find((s) => s.id === id);
       const raw = draftsRef.current.has(id) ? draftsRef.current.get(id) : item?.content || '';
-      const value = String(raw || '').trim();
-      if (!value) {
-        if (options.fromBlur) {
-          const original = item?.content || '';
-          const nextDrafts = new Map(draftsRef.current);
-          nextDrafts.set(id, original);
-          draftsRef.current = nextDrafts;
-          setDrafts(nextDrafts);
-          setDirty(id, false);
-          toast.error('便利贴内容不能为空');
-        }
-        return;
-      }
+      const value = String(raw ?? '').trim();
       if (savingRef.current.has(id)) {
         const pending = savePromisesRef.current.get(id);
         if (pending) await pending;
@@ -678,11 +667,6 @@ export default function StickiesView() {
 
   /* ---------------------------------- nav --------------------------------- */
   useEffect(() => {
-    if (!nav?.createNonce || nav?.stickyId) return;
-    focusComposer();
-  }, [nav?.createNonce, nav?.stickyId, focusComposer]);
-
-  useEffect(() => {
     if (!nav?.stickyId) return undefined;
     const id = nav.stickyId;
     clearFilters();
@@ -795,15 +779,14 @@ export default function StickiesView() {
   }, []);
 
   /* ----------------------------- create sticky ---------------------------- */
-  const createStickyFrom = useCallback(
-    async (colorValue, contentValue) => {
-      const content = String(contentValue || '').trim();
-      if (!content) {
-        toast.error('先写点什么再保存');
-        composerRef.current?.focus();
-        return;
-      }
+  const createEmptySticky = useCallback(
+    async (colorValue) => {
       if (creatingRef.current) return;
+      const chosen = STICKY_COLORS.includes(colorValue)
+        ? colorValue
+        : STICKY_COLORS.includes(newColor)
+          ? newColor
+          : 'amber';
       creatingRef.current = true;
       setCreating(true);
       const spot = findFreeSpot(layoutRef.current, viewportRef.current.w || 1200);
@@ -815,8 +798,8 @@ export default function StickiesView() {
       };
       try {
         const res = await api.post('/api/stickies', {
-          content,
-          color: colorValue,
+          content: '',
+          color: chosen,
           x: geometry.x,
           y: geometry.y,
           width: geometry.width,
@@ -828,34 +811,35 @@ export default function StickiesView() {
           setLayoutBoth(nextLayout);
           touchItem((prev) => [sticky, ...prev.filter((s) => s.id !== sticky.id)]);
           bringToFront(sticky.id);
-          setPendingFocus({ id: sticky.id, select: true });
-          setDraft((prev) => ({ ...prev, content: '' }));
+          setPendingFocus({ id: sticky.id, select: false });
+        }
+        if (chosen !== newColor) {
+          setNewColor(chosen);
+          try {
+            localStorage.setItem('favhub:sticky-color', chosen);
+          } catch {
+            /* ignore */
+          }
         }
         clearFilters();
         setTagEditorId(null);
         await refresh({ silent: true });
         reloadList();
-        toast.success('便利贴已贴到桌面');
       } catch (err) {
-        toast.error(err?.message || '保存便利贴失败');
+        toast.error(err?.message || '新建便利贴失败');
       } finally {
         creatingRef.current = false;
         setCreating(false);
       }
     },
-    [bringToFront, clearFilters, refresh, reloadList, setLayoutBoth, toast, touchItem],
+    [bringToFront, clearFilters, newColor, refresh, reloadList, setLayoutBoth, toast, touchItem],
   );
-
-  const submitComposer = useCallback(() => {
-    if (creating) return;
-    void createStickyFrom(draft.color, draft.content);
-  }, [createStickyFrom, creating, draft.color, draft.content]);
 
   const quickCreate = useCallback(
     (colorValue) => {
-      void createStickyFrom(colorValue, '新便利贴');
+      void createEmptySticky(colorValue);
     },
-    [createStickyFrom],
+    [createEmptySticky],
   );
 
   /* --------------------------- convert & delete --------------------------- */
@@ -1081,41 +1065,21 @@ export default function StickiesView() {
             onChange={setQuery}
             placeholder="搜索内容、标签…"
             ariaLabel="搜索便利贴"
-            className="w-[210px] max-w-full"
+            className="w-[200px] max-w-full"
           />
+          <Button
+            variant="primary"
+            size="md"
+            onClick={() => quickCreate(color || newColor)}
+            disabled={creating}
+            title="新建一张空白便利贴，直接在里面写"
+            aria-label="新建便利贴"
+          >
+            {creating ? <Loader2 size={14} className="animate-spin-slow" /> : <Plus size={14} strokeWidth={2.3} />}
+            新建便利贴
+          </Button>
         </div>
       </div>
-
-      {/* One-line quick capture */}
-      <section aria-label="快速记录便利贴" className="orbit-panel mb-2 flex flex-wrap items-center gap-2 px-2.5 py-2">
-        <StickyNote size={15} strokeWidth={1.75} className="shrink-0 text-[var(--sem-amber)]" />
-        <input
-          ref={composerRef}
-          value={draft.content}
-          onChange={(e) => setDraft((d) => ({ ...d, content: e.target.value }))}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              submitComposer();
-            }
-          }}
-          placeholder="写一条速记，按 Enter 贴到桌面…"
-          aria-label="新便利贴内容"
-          className="h-8 min-w-[150px] flex-1 border-0 bg-transparent text-[13px] text-foreground outline-none placeholder:text-muted-foreground/60"
-        />
-        <ColorDots value={draft.color} onChange={(c) => setDraft((d) => ({ ...d, color: c }))} size={22} />
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={submitComposer}
-          disabled={creating || !draft.content.trim()}
-          title="新建便签并贴到桌面"
-          aria-label="新建便签"
-        >
-          {creating ? <Loader2 size={13} className="animate-spin-slow" /> : <Plus size={13} strokeWidth={2.3} />}
-          贴上桌面
-        </Button>
-      </section>
 
       {/* Filters + tidy */}
       <div className="orbit-panel mb-2 flex flex-col gap-2 px-2.5 py-2">
@@ -1523,7 +1487,7 @@ export default function StickiesView() {
                       </div>
                       <p className="text-[13.5px] font-semibold text-foreground">桌面还是空的</p>
                       <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
-                        选一个颜色，立刻在桌面上贴一张便利贴；之后可以随意拖动和缩放。
+                        选一个颜色，立刻贴一张空白便利贴并直接开始写；之后可以随意拖动和缩放。
                       </p>
                       <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                         {STICKY_COLORS.map((c) => {
@@ -1546,13 +1510,6 @@ export default function StickiesView() {
                           );
                         })}
                       </div>
-                      <button
-                        type="button"
-                        onClick={focusComposer}
-                        className="mt-3 text-[10.5px] text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
-                      >
-                        或在上方输入一条速记
-                      </button>
                     </>
                   )}
                 </div>

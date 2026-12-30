@@ -54,7 +54,7 @@ orbit/
 │  ├─ notes-watcher.js / git-vault.js / net-safety.js / zip.js
 │  ├─ task-parser.js / contact-utils.js / keywords.js / web-clipper.js
 │  └─ api.js / themes.js / i18n.js / http.js
-├─ tests/                          # 10 套隔离的 Node 测试（61 个用例）
+├─ tests/                          # 10 套隔离的 Node 测试（62 个用例）
 ├─ e2e/                            # Playwright 冒烟测试
 ├─ scripts/{check-imports.mjs, run-lan.mjs}
 ├─ proxy.js                        # 全局 CSRF + LAN 令牌守卫
@@ -234,7 +234,7 @@ npm test           # 10 套 Node 隔离测试
 npm run test:e2e   # Playwright 冒烟（首次需 npx playwright install chromium）
 ```
 
-当前仓库基线：`npm run check` 0 错误 0 告警；`npm test` 10 个测试文件 61 个用例全部通过；`npm run build` 成功生成 57 个 API 路由与 `/`、`/showcase`、`/clip` 页面。E2E 使用临时 `ORBIT_CONFIG_FILE`（`.orbit-e2e/`，已被 .gitignore 忽略）与 `5819` 端口隔离，不接触 `data/`。
+当前仓库基线：`npm run check` 0 错误 0 告警；`npm test` 10 个测试文件 62 个用例全部通过；`npm run build` 成功生成 57 个 API 路由与 `/`、`/showcase`、`/clip` 页面。E2E 使用临时 `ORBIT_CONFIG_FILE`（`.orbit-e2e/`，已被 .gitignore 忽略）与 `5819` 端口隔离，不接触 `data/`。
 
 > 附带说明：仓库内 `data/` 可放置任意示例数据，删除后重启会重新生成默认目录（`00-Inbox`、`01-Projects`、`06-Daily`）与默认清单。所有示例内容都只是普通 Page Bundle / YAML，可像任何本地文件一样删除或换用 Git 管理。
 
