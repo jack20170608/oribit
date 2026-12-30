@@ -1,0 +1,18 @@
+defaultTheme: linear-dark
+accentColor: theme
+fontStyle: sans
+language: zh-CN
+storage:
+  dataRoot: ./data
+  notesDir: ''
+  bookmarksDir: ''
+notes:
+  autosaveDelayMs: 1800
+  maxKeywords: 10
+  enableLocalHistory: false
+bookmarks:
+  pageSize: 60
+garden:
+  title: Orbit Garden
+  subtitle: 沉淀思考、技术架构与精选资源的个人数字花园
+  author: Orbit
