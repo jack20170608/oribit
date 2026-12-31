@@ -203,7 +203,7 @@ function GlobalTopBar({ onOpenMobileNav }) {
           <OrbitMark size={20} />
           <span className="text-[13px] font-semibold tracking-tight text-foreground">Orbit</span>
         </button>
-        <span className="hidden h-4 items-center rounded border border-border bg-card/60 px-1.5 font-mono text-[9px] uppercase tracking-wider text-muted-foreground sm:inline-flex">
+        <span className="hidden h-4 items-center rounded border border-border bg-card/60 px-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground sm:inline-flex">
           Local
         </span>
         {shortcut ? <span className="kbd-cap hidden sm:inline-flex">{shortcut}</span> : null}
@@ -223,7 +223,7 @@ function GlobalTopBar({ onOpenMobileNav }) {
               setTagFilter(null);
               navigate('notes', { search: '' });
             }}
-            className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-brand/30 bg-brand/10 px-2 text-[10.5px] font-medium text-brand transition-colors hover:bg-brand/15"
+            className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-brand/30 bg-brand/10 px-2 text-[11px] font-medium text-brand transition-colors hover:bg-brand/15"
             title="清除标签筛选"
           >
             <Hash size={10} strokeWidth={1.75} />

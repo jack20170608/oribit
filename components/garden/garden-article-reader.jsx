@@ -258,7 +258,7 @@ function ReaderSidePanel({
         ) : chapters.length ? (
           <nav aria-label="系列章节">
             <div className="px-2 pb-2 pt-1.5">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">专题</div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">专题</div>
               <div className="mt-0.5 break-words text-[13.5px] font-semibold leading-snug text-foreground" style={SERIF}>
                 {seriesName || '未命名专题'}
               </div>
@@ -282,8 +282,8 @@ function ReaderSidePanel({
                     >
                       <span
                         className={cn(
-                          'mt-[2px] w-5 shrink-0 text-right font-mono text-[10.5px] tabular-nums',
-                          active ? 'text-brand' : 'text-muted-foreground/65',
+                          'mt-[2px] w-5 shrink-0 text-right font-mono text-[11px] tabular-nums',
+                          active ? 'text-brand' : 'text-muted-foreground',
                         )}
                         aria-hidden="true"
                       >
@@ -896,7 +896,7 @@ export default function GardenArticleReader({
 
                 {tags.length ? (
                   <div className="mt-5 flex flex-wrap items-center gap-2">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                       Tags
                     </span>
                     {tags.map((tag) =>
@@ -973,7 +973,7 @@ export default function GardenArticleReader({
                       aria-hidden="true"
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[10.5px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                      <span className="block text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                         {labelPrev}
                       </span>
                       <span
@@ -995,7 +995,7 @@ export default function GardenArticleReader({
                     className="group flex min-w-0 items-start gap-3 rounded-2xl border border-border/80 bg-card p-4 text-left transition-colors hover:border-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 sm:text-right"
                   >
                     <span className="order-2 min-w-0 flex-1 sm:order-1">
-                      <span className="block text-[10.5px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                      <span className="block text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                         {labelNext}
                       </span>
                       <span

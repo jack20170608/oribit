@@ -248,7 +248,7 @@ export default function NoteHistoryDialog({ open, onClose, noteId, noteTitle, cu
           )}
         >
           <FileClock size={13} /> 本地快照
-          <span className="text-[10px] opacity-70">{snapshots.length}</span>
+          <span className="text-[11px] opacity-70">{snapshots.length}</span>
         </button>
         <button
           type="button"
@@ -310,7 +310,7 @@ export default function NoteHistoryDialog({ open, onClose, noteId, noteTitle, cu
                     <span className="flex items-center gap-1.5 text-[11.5px] font-medium">
                       <Clock size={11} /> {formatDate(snap.createdAt, true)}
                     </span>
-                    <span className="text-[10px] opacity-70">
+                    <span className="text-[11px] opacity-70">
                       {relativeTime(snap.createdAt)} · {(snap.size / 1024).toFixed(1)} KB
                     </span>
                   </button>
@@ -387,7 +387,7 @@ export default function NoteHistoryDialog({ open, onClose, noteId, noteTitle, cu
                     )}
                   >
                     <span className="line-clamp-2 text-[11.5px] font-medium text-foreground/90">{commit.subject}</span>
-                    <span className="flex items-center gap-1.5 text-[10px] opacity-70">
+                    <span className="flex items-center gap-1.5 text-[11px] opacity-70">
                       <GitCommitHorizontal size={10} /> {commit.hash.slice(0, 7)} · {commit.author} · {formatDate(commit.date, true)}
                     </span>
                   </button>

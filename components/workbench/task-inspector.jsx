@@ -115,7 +115,7 @@ function LinkList({ heading, icon, items, selectedIds, onToggle, emptyText, plac
           </span>
           <span className="truncate">{heading}</span>
         </span>
-        <span className="shrink-0 rounded-full bg-muted px-1.5 py-px text-[10px] tabular-nums text-muted-foreground">
+        <span className="shrink-0 rounded-full bg-muted px-1.5 py-px text-[11px] tabular-nums text-muted-foreground">
           已选 {selected.size}
         </span>
       </div>
@@ -132,7 +132,7 @@ function LinkList({ heading, icon, items, selectedIds, onToggle, emptyText, plac
             onChange={(e) => setQuery(e.target.value)}
             placeholder={placeholder}
             aria-label={`搜索${heading}`}
-            className="h-8 w-full rounded-[9px] border border-border/70 bg-background/40 pl-7 pr-2 text-[11.5px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-brand/50 focus:ring-2 focus:ring-brand/10"
+            className="h-8 w-full rounded-[9px] border border-border/70 bg-background/40 pl-7 pr-2 text-[11.5px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/50 focus:ring-2 focus:ring-brand/10"
           />
         </div>
       ) : null}
@@ -162,7 +162,7 @@ function LinkList({ heading, icon, items, selectedIds, onToggle, emptyText, plac
                   className="h-3.5 w-3.5 shrink-0 cursor-pointer accent-[var(--brand)]"
                 />
                 <span
-                  className={cn('flex shrink-0 items-center', checked ? 'text-brand' : 'text-muted-foreground/70')}
+                  className={cn('flex shrink-0 items-center', checked ? 'text-brand' : 'text-muted-foreground')}
                   aria-hidden="true"
                 >
                   {icon}
@@ -171,7 +171,7 @@ function LinkList({ heading, icon, items, selectedIds, onToggle, emptyText, plac
                   {item.title || '未命名'}
                 </span>
                 {item.url ? (
-                  <span className="hidden max-w-[110px] shrink-0 truncate text-[10px] text-muted-foreground/60 sm:block">
+                  <span className="hidden max-w-[110px] shrink-0 truncate text-[11px] text-muted-foreground sm:block">
                     {hostOf(item.url)}
                   </span>
                 ) : null}
@@ -179,7 +179,7 @@ function LinkList({ heading, icon, items, selectedIds, onToggle, emptyText, plac
             );
           })}
           {filtered.length > visible.length ? (
-            <p className="px-2 pt-1 text-[10.5px] leading-relaxed text-muted-foreground/70">
+            <p className="px-2 pt-1 text-[11px] leading-relaxed text-muted-foreground">
               还有 {filtered.length - visible.length} 项，输入关键词继续搜索
             </p>
           ) : null}
@@ -552,7 +552,7 @@ export default function TaskInspector({ task, taskId, open, onClose, onChanged }
         headerExtra={
           live ? (
             <span
-              className="mr-1 inline-flex items-center gap-1.5 whitespace-nowrap text-[10.5px] text-muted-foreground"
+              className="mr-1 inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] text-muted-foreground"
               aria-live="polite"
             >
               {saving ? (
@@ -647,7 +647,7 @@ export default function TaskInspector({ task, taskId, open, onClose, onChanged }
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <span className="text-[11.5px] font-medium text-muted-foreground">状态</span>
                 {live.status === 'done' && live.completedAt ? (
-                  <span className="inline-flex items-center gap-1 text-[10.5px] text-success/90">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-success/90">
                     <Clock size={10} />
                     完成于 {relativeTime(live.completedAt)}
                   </span>
@@ -743,7 +743,7 @@ export default function TaskInspector({ task, taskId, open, onClose, onChanged }
             </div>
 
             {live.recurrence && live.recurrence !== 'none' ? (
-              <div className="-mt-1 flex items-start gap-1.5 rounded-[10px] border border-border/60 bg-card/40 px-2.5 py-2 text-[10.5px] leading-relaxed text-muted-foreground">
+              <div className="-mt-1 flex items-start gap-1.5 rounded-[10px] border border-border/60 bg-card/40 px-2.5 py-2 text-[11px] leading-relaxed text-muted-foreground">
                 <Repeat size={11} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
                 <span>
                   标记完成时会自动生成下一次任务，预计截止日期 {nextRecurrenceDate(live.dueDate, live.recurrence)}。
@@ -778,7 +778,7 @@ export default function TaskInspector({ task, taskId, open, onClose, onChanged }
                       onClick={() => removeTag(tag)}
                       aria-label={`移除标签 ${tag}`}
                       title="移除标签"
-                      className="inline-flex max-w-full items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10.5px] text-muted-foreground transition-colors hover:bg-destructive/12 hover:text-destructive"
+                      className="inline-flex max-w-full items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-destructive/12 hover:text-destructive"
                     >
                       <span className="truncate">#{tag}</span>
                       <X size={10} />
@@ -791,7 +791,7 @@ export default function TaskInspector({ task, taskId, open, onClose, onChanged }
             <section aria-label="子任务">
               <div className="mb-1.5 flex items-center justify-between gap-2 text-[11.5px] font-medium text-muted-foreground">
                 <span>子任务</span>
-                <span className="text-[10.5px] font-normal tabular-nums">
+                <span className="text-[11px] font-normal tabular-nums">
                   {subDone} / {subTotal}
                 </span>
               </div>
@@ -836,7 +836,7 @@ export default function TaskInspector({ task, taskId, open, onClose, onChanged }
                           onClick={() => removeSubtask(sub.id)}
                           aria-label={`删除子任务 ${sub.title}`}
                           title="删除子任务"
-                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground/50 opacity-100 transition-colors hover:bg-destructive/12 hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-100 transition-colors hover:bg-destructive/12 hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
                         >
                           <X size={12} />
                         </button>
@@ -845,7 +845,7 @@ export default function TaskInspector({ task, taskId, open, onClose, onChanged }
                   </ul>
                 </>
               ) : (
-                <p className="mb-2 text-[11px] leading-relaxed text-muted-foreground/70">
+                <p className="mb-2 text-[11px] leading-relaxed text-muted-foreground">
                   还没有子任务，把它拆成可勾选的小步骤。
                 </p>
               )}
@@ -876,7 +876,7 @@ export default function TaskInspector({ task, taskId, open, onClose, onChanged }
               <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-muted-foreground">
                 <Link2 size={12} aria-hidden="true" />
                 双向关联
-                <span className="ml-1 text-[10.5px] font-normal text-muted-foreground/60">
+                <span className="ml-1 text-[11px] font-normal text-muted-foreground">
                   笔记与书签会同步显示此任务
                 </span>
               </div>
@@ -902,7 +902,7 @@ export default function TaskInspector({ task, taskId, open, onClose, onChanged }
               />
             </section>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/50 pt-3 text-[10.5px] text-muted-foreground/70">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/50 pt-3 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 <CalendarDays size={10} />
                 创建于 {relativeTime(live.createdAt)}

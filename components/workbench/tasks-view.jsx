@@ -257,7 +257,7 @@ function TaskCard({ task, listName, today, highlighted, busy, dragging, onOpen, 
           </Badge>
         ) : null}
         {recurrence ? (
-          <span className="inline-flex items-center gap-1 text-[10.5px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
             <Repeat size={10} />
             {recurrence}
           </span>
@@ -267,17 +267,17 @@ function TaskCard({ task, listName, today, highlighted, busy, dragging, onOpen, 
       {tags.length ? (
         <div className="mt-1.5 flex flex-wrap items-center gap-1 pl-[28px]">
           {tags.slice(0, 3).map((tag) => (
-            <span key={tag} className="max-w-[120px] truncate rounded-full bg-muted px-1.5 py-px text-[10px] text-muted-foreground">
+            <span key={tag} className="max-w-[120px] truncate rounded-full bg-muted px-1.5 py-px text-[11px] text-muted-foreground">
               #{tag}
             </span>
           ))}
-          {tags.length > 3 ? <span className="text-[10px] text-muted-foreground/70">+{tags.length - 3}</span> : null}
+          {tags.length > 3 ? <span className="text-[11px] text-muted-foreground">+{tags.length - 3}</span> : null}
         </div>
       ) : null}
 
       {progress.total > 0 ? (
         <div className="mt-2.5 pl-[28px]">
-          <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+          <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
             <span>子任务</span>
             <span className="tabular-nums">
               {progress.done} / {progress.total}
@@ -292,7 +292,7 @@ function TaskCard({ task, listName, today, highlighted, busy, dragging, onOpen, 
         </div>
       ) : null}
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/50 pt-2 pl-[28px] text-[10.5px] text-muted-foreground">
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/50 pt-2 pl-[28px] text-[11px] text-muted-foreground">
         <span className="inline-flex min-w-0 max-w-full items-center gap-1">
           <ListTodo size={10} className="shrink-0" />
           <span className="truncate">{listName}</span>
@@ -310,7 +310,7 @@ function TaskCard({ task, listName, today, highlighted, busy, dragging, onOpen, 
           </span>
         ) : null}
         {task.notes ? (
-          <span className="line-clamp-1 max-w-full flex-1 basis-full text-[10px] text-muted-foreground/60 sm:basis-auto">
+          <span className="line-clamp-1 max-w-full flex-1 basis-full text-[11px] text-muted-foreground sm:basis-auto">
             {task.notes}
           </span>
         ) : null}
@@ -370,18 +370,18 @@ function TaskRow({ task, listName, today, highlighted, busy, onOpen, onToggleDon
             {pri.label}
           </Badge>
           {recurrence ? (
-            <span className="inline-flex items-center gap-1 text-[10.5px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
               <Repeat size={10} />
               {recurrence}
             </span>
           ) : null}
           {tags.map((tag) => (
-            <span key={tag} className="max-w-[120px] truncate rounded-full bg-muted px-1.5 py-px text-[10px] text-muted-foreground">
+            <span key={tag} className="max-w-[120px] truncate rounded-full bg-muted px-1.5 py-px text-[11px] text-muted-foreground">
               #{tag}
             </span>
           ))}
         </span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-muted-foreground">
+        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
           {due ? (
             <span
               className={cn(
@@ -431,7 +431,7 @@ function TaskRow({ task, listName, today, highlighted, busy, onOpen, onToggleDon
         </span>
       </button>
       {task.notes ? (
-        <span className="hidden max-w-[160px] shrink-0 self-center truncate text-[10.5px] text-muted-foreground/60 lg:block" title={task.notes}>
+        <span className="hidden max-w-[160px] shrink-0 self-center truncate text-[11px] text-muted-foreground lg:block" title={task.notes}>
           {task.notes}
         </span>
       ) : null}
@@ -554,7 +554,7 @@ function ListsPanel({ lists, tasks, activeListId, onSelect, onDelete, refresh, t
           <span className="min-w-0 flex-1 truncate">全部</span>
           <span
             className={cn(
-              'shrink-0 rounded-full px-1.5 py-px text-[10px] tabular-nums',
+              'shrink-0 rounded-full px-1.5 py-px text-[11px] tabular-nums',
               !activeListId ? 'bg-brand/15 text-brand' : 'bg-muted text-muted-foreground',
             )}
           >
@@ -613,7 +613,7 @@ function ListsPanel({ lists, tasks, activeListId, onSelect, onDelete, refresh, t
                 </span>
                 <span
                   className={cn(
-                    'shrink-0 rounded-full px-1.5 py-px text-[10px] tabular-nums',
+                    'shrink-0 rounded-full px-1.5 py-px text-[11px] tabular-nums',
                     activeListId === list.id ? 'bg-brand/15 text-brand' : 'bg-muted text-muted-foreground',
                   )}
                 >
@@ -760,7 +760,7 @@ function CalendarBoard({ ym, onChangeMonth, onGoToday, selectedDay, onSelectDay,
           </button>
         </div>
 
-        <div className="grid grid-cols-7 gap-1 pb-1 text-center text-[10px] font-medium text-muted-foreground/80">
+        <div className="grid grid-cols-7 gap-1 pb-1 text-center text-[11px] font-medium text-muted-foreground">
           {WEEKDAYS.map((day) => (
             <div key={day} className="py-1">
               周{day}
@@ -794,20 +794,20 @@ function CalendarBoard({ ym, onChangeMonth, onGoToday, selectedDay, onSelectDay,
                     aria-label={`${cell.key}，${dayTasks.length ? `${dayTasks.length} 项任务` : '暂无任务'}`}
                     aria-pressed={isSelected}
                     className={cn(
-                      'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:h-6 sm:w-6 sm:text-[11px]',
+                      'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:h-6 sm:w-6 sm:text-[11px]',
                       isToday
                         ? 'bg-brand text-brand-foreground'
                         : isSelected
                           ? 'bg-brand/12 text-brand'
                           : cell.inMonth
                             ? 'text-foreground/80 hover:bg-muted'
-                            : 'text-muted-foreground/50 hover:bg-muted',
+                            : 'text-muted-foreground hover:bg-muted',
                     )}
                   >
                     {cell.day}
                   </button>
                   {dayTasks.length > 3 ? (
-                    <span className="hidden pr-0.5 text-[9px] tabular-nums text-muted-foreground/70 sm:inline">+{dayTasks.length - 3}</span>
+                    <span className="hidden pr-0.5 text-[11px] tabular-nums text-muted-foreground sm:inline">+{dayTasks.length - 3}</span>
                   ) : null}
                 </div>
 
@@ -822,9 +822,9 @@ function CalendarBoard({ ym, onChangeMonth, onGoToday, selectedDay, onSelectDay,
                       }}
                       title={task.title}
                       className={cn(
-                        'flex w-full items-center gap-1 rounded-[6px] border px-1.5 py-0.5 text-left text-[10.5px] leading-snug transition-colors',
+                        'flex w-full items-center gap-1 rounded-[6px] border px-1.5 py-0.5 text-left text-[11px] leading-snug transition-colors',
                         task.status === 'done'
-                          ? 'border-transparent bg-muted/40 text-muted-foreground/70 line-through'
+                          ? 'border-transparent bg-muted/40 text-muted-foreground line-through'
                           : 'border-border/50 bg-background/50 text-foreground/85 hover:border-brand/40 hover:bg-brand/10',
                         highlightedId === task.id && 'border-brand/50 bg-brand/10',
                       )}
@@ -846,7 +846,7 @@ function CalendarBoard({ ym, onChangeMonth, onGoToday, selectedDay, onSelectDay,
                     />
                   ))}
                   {dayTasks.length > 3 ? (
-                    <span className="text-[8.5px] leading-none text-muted-foreground">+{dayTasks.length - 3}</span>
+                    <span className="text-[11px] leading-none text-muted-foreground">+{dayTasks.length - 3}</span>
                   ) : null}
                 </div>
               </div>
@@ -858,8 +858,8 @@ function CalendarBoard({ ym, onChangeMonth, onGoToday, selectedDay, onSelectDay,
       <aside className="orbit-panel flex min-w-0 flex-col p-3 sm:p-4" aria-label="选中日期的任务">
         <header className="mb-2 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="truncate text-[12px] font-semibold tracking-tight text-foreground">{selectedLabel}</div>
-            <div className="mt-0.5 text-[10.5px] text-muted-foreground">
+            <div className="truncate text-[12px] font-semibold text-foreground">{selectedLabel}</div>
+            <div className="mt-0.5 text-[11px] text-muted-foreground">
               {selectedTasks.length ? `${selectedTasks.length} 项任务到期` : '没有到期的任务'}
             </div>
           </div>
@@ -898,15 +898,15 @@ function CalendarBoard({ ym, onChangeMonth, onGoToday, selectedDay, onSelectDay,
                   >
                     {task.title}
                   </span>
-                  <span className="mt-0.5 block text-[10px] text-muted-foreground">{STATUS_LABEL[task.status] || '待办'}</span>
+                  <span className="mt-0.5 block text-[11px] text-muted-foreground">{STATUS_LABEL[task.status] || '待办'}</span>
                 </span>
-                <ChevronRight size={12} className="shrink-0 text-muted-foreground/50" />
+                <ChevronRight size={12} className="shrink-0 text-muted-foreground" />
               </button>
             ))}
           </div>
         )}
 
-        <div className="mt-auto space-y-1.5 border-t border-border/50 pt-3 text-[10.5px] leading-relaxed text-muted-foreground/75">
+        <div className="mt-auto space-y-1.5 border-t border-border/50 pt-3 text-[11px] leading-relaxed text-muted-foreground">
           {unscheduled > 0 ? <p>另有 {unscheduled} 项任务未设置截止日期，不会出现在日历中。</p> : null}
           <p>点击日期会打开当天第一项任务；在顶部输入「明天 / 下周五 / 2026-01-05」即可为任务排期。</p>
         </div>
@@ -1267,7 +1267,7 @@ export default function TasksView() {
                 aria-label="快速添加任务（支持自然语言）"
                 autoComplete="off"
                 enterKeyHint="done"
-                className="min-w-0 flex-1 border-0 bg-transparent py-1.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/70 focus:outline-none focus:ring-0"
+                className="min-w-0 flex-1 border-0 bg-transparent py-1.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:outline-none focus:ring-0"
               />
               <Button type="submit" variant="primary" size="sm" disabled={!quickTitle.trim() || adding} aria-label="添加任务">
                 {adding ? <Spinner size={12} /> : <Plus size={14} />}
@@ -1275,7 +1275,7 @@ export default function TasksView() {
               </Button>
             </div>
 
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10.5px] leading-relaxed text-muted-foreground/75">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] leading-relaxed text-muted-foreground">
               <span className="inline-flex min-w-0 items-start gap-1">
                 <Wand2 size={11} className="mt-px shrink-0" aria-hidden="true" />
                 <span className="sm:hidden">自动识别：日期 · 优先级 · #标签 · 重复</span>
@@ -1287,10 +1287,10 @@ export default function TasksView() {
                 <span className="inline-flex flex-wrap items-center gap-1">
                   <span>新任务添加到</span>
                   {activeList ? (
-                    <span className="rounded-full bg-muted px-1.5 py-px text-[10px] text-foreground/80">{activeList.name}</span>
+                    <span className="rounded-full bg-muted px-1.5 py-px text-[11px] text-foreground/80">{activeList.name}</span>
                   ) : null}
                   {addStatus !== 'todo' ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-1.5 py-px text-[10px] text-brand">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-1.5 py-px text-[11px] text-brand">
                       「{STATUS_LABEL[addStatus]}」列
                       <button
                         type="button"
@@ -1307,12 +1307,12 @@ export default function TasksView() {
             </div>
 
             {previewBits.length ? (
-              <div className="mt-1 flex flex-wrap items-center gap-1 text-[10.5px] text-muted-foreground" aria-live="polite">
-                <span className="text-muted-foreground/70">将解析为</span>
+              <div className="mt-1 flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground" aria-live="polite">
+                <span className="text-muted-foreground">将解析为</span>
                 {previewBits.map((bit) => (
                   <span
                     key={bit.key}
-                    className="inline-flex max-w-full items-center gap-1 truncate rounded-full border border-border/60 bg-card/60 px-1.5 py-px text-[10px] text-foreground/80"
+                    className="inline-flex max-w-full items-center gap-1 truncate rounded-full border border-border/60 bg-card/60 px-1.5 py-px text-[11px] text-foreground/80"
                   >
                     {bit.icon || null}
                     <span className="truncate">{bit.label}</span>
@@ -1336,7 +1336,7 @@ export default function TasksView() {
                 placeholder="搜索任务，支持 tag:工作 priority:high title:周报 …"
                 aria-label="搜索任务"
                 autoComplete="off"
-                className="h-9 w-full rounded-[11px] border border-border bg-card/60 pl-8 pr-9 text-[12.5px] text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/70 focus:border-brand/50 focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand)_12%,transparent)]"
+                className="h-9 w-full rounded-[11px] border border-border bg-card/60 pl-8 pr-9 text-[12.5px] text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-brand/50 focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand)_12%,transparent)]"
               />
               {searchLoading ? (
                 <Spinner size={13} className="absolute right-3 top-1/2 -translate-y-1/2" />
@@ -1401,8 +1401,8 @@ export default function TasksView() {
         {/* Lists rail (lg+) */}
         <aside className="hidden w-[216px] shrink-0 flex-col border-r border-border/60 lg:flex">
           <div className="flex items-center justify-between px-3 pb-1 pt-3">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/80">任务清单</span>
-            <span className="text-[10px] tabular-nums text-muted-foreground/60">{(lists || []).length}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">任务清单</span>
+            <span className="text-[11px] tabular-nums text-muted-foreground">{(lists || []).length}</span>
           </div>
           <div className="orbit-scroll min-h-0 flex-1 px-2 pb-2">
             <ListsPanel
@@ -1415,7 +1415,7 @@ export default function TasksView() {
               toast={toast}
             />
           </div>
-          <div className="border-t border-border/60 px-3 py-2.5 text-[10.5px] leading-relaxed text-muted-foreground/70">
+          <div className="border-t border-border/60 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
             <span className="inline-flex items-start gap-1.5">
               <GripVertical size={11} className="mt-0.5 shrink-0" aria-hidden="true" />
               拖动任务卡片到其他列即可更改状态
@@ -1528,7 +1528,7 @@ export default function TasksView() {
                               <div className="flex min-w-0 items-center gap-2">
                                 <span className={cn('h-2 w-2 shrink-0 rounded-full', col.dot)} aria-hidden="true" />
                                 <h3 className="truncate text-[12.5px] font-semibold tracking-tight text-foreground">{col.label}</h3>
-                                <span className="shrink-0 rounded-full border border-border/70 bg-card/60 px-1.5 py-px text-[10px] font-medium tabular-nums text-muted-foreground">
+                                <span className="shrink-0 rounded-full border border-border/70 bg-card/60 px-1.5 py-px text-[11px] font-medium tabular-nums text-muted-foreground">
                                   {columnTasks.length}
                                 </span>
                               </div>
@@ -1581,7 +1581,7 @@ export default function TasksView() {
                                   <span
                                     className={cn(
                                       'flex h-9 w-9 items-center justify-center rounded-2xl border border-border/70 bg-card/60',
-                                      isOver ? 'text-brand' : 'text-muted-foreground/60',
+                                      isOver ? 'text-brand' : 'text-muted-foreground',
                                     )}
                                     aria-hidden="true"
                                   >
@@ -1606,7 +1606,7 @@ export default function TasksView() {
                   ) : viewMode === 'list' ? (
                     <div className="orbit-scroll min-h-0 flex-1 pr-0.5">
                       <div className="orbit-panel overflow-hidden">
-                        <div className="flex items-center justify-between gap-2 border-b border-border/60 px-3 py-2.5 text-[10.5px] font-medium uppercase tracking-[0.12em] text-muted-foreground/80 sm:px-4">
+                        <div className="flex items-center justify-between gap-2 border-b border-border/60 px-3 py-2.5 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground sm:px-4">
                           <span>
                             {filtered.length} 项任务{activeList ? ` · ${activeList.name}` : ''}
                           </span>

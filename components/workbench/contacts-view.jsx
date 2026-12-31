@@ -238,7 +238,7 @@ function SearchField({ value, onChange, placeholder, ariaLabel, className }) {
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className="min-w-0 flex-1 bg-transparent text-[12.5px] text-foreground outline-none placeholder:text-muted-foreground/80 [&::-webkit-search-cancel-button]:hidden"
+        className="min-w-0 flex-1 bg-transparent text-[12.5px] text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button
@@ -866,7 +866,7 @@ export default function ContactsView() {
         {/* Filters */}
         <div className="orbit-panel mb-4 flex flex-col gap-2.5 p-3">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               关系
             </span>
             <ToggleChip active={!relationFilter} onClick={() => setRelationFilter('')}>
@@ -878,7 +878,7 @@ export default function ContactsView() {
               </ToggleChip>
             ))}
             <span className="mx-0.5 hidden h-4 w-px bg-border sm:block" />
-            <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               范围
             </span>
             <ToggleChip active={!scopeFilter} onClick={() => setScopeFilter('')}>
@@ -935,7 +935,7 @@ export default function ContactsView() {
                 </option>
               ))}
             </NativeSelect>
-            <span className="text-[10.5px] text-muted-foreground">
+            <span className="text-[11px] text-muted-foreground">
               首选渠道可在卡片、表格或详情中一键复制
             </span>
           </div>
@@ -1058,7 +1058,7 @@ export default function ContactsView() {
                     <KindBadge kind={c.kind} />
                     {local ? (
                       <span
-                        className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/50 px-2 py-[2px] text-[10.5px] text-muted-foreground"
+                        className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/50 px-2 py-[2px] text-[11px] text-muted-foreground"
                         title={`时区：${c.timezone}`}
                       >
                         <Clock size={10} /> 对方 {local.time}
@@ -1072,7 +1072,7 @@ export default function ContactsView() {
                       {(c.tags || []).map((t) => (
                         <span
                           key={t}
-                          className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/40 px-2 py-[2px] text-[10.5px] text-muted-foreground"
+                          className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/40 px-2 py-[2px] text-[11px] text-muted-foreground"
                         >
                           <Tag size={9} /> {t}
                         </span>
@@ -1160,7 +1160,7 @@ export default function ContactsView() {
             <div className="w-full overflow-x-auto">
               <table className="w-full min-w-[880px] border-collapse text-left text-[12px]">
                 <thead>
-                  <tr className="border-b border-border/70 text-[10.5px] uppercase tracking-[0.08em] text-muted-foreground">
+                  <tr className="border-b border-border/70 text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
                     <th scope="col" className="w-9 px-3 py-2.5">
                       <CheckBox
                         checked={allVisibleSelected}
@@ -1219,7 +1219,7 @@ export default function ContactsView() {
                                 <span className="max-w-[150px] truncate">{c.name}</span>
                                 {c.pinned ? <Pin size={10} className="shrink-0 text-brand" /> : null}
                               </span>
-                              <span className="mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground">
+                              <span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
                                 <span>{rel.label}</span>
                                 <span>·</span>
                                 <span>{SCOPE_META[c.scope]?.label || '内部'}</span>
@@ -1259,7 +1259,7 @@ export default function ContactsView() {
                             )}
                           </div>
                           {c.timezone ? (
-                            <div className="mt-0.5 max-w-[150px] truncate text-[10px] text-muted-foreground" title={c.timezone}>
+                            <div className="mt-0.5 max-w-[150px] truncate text-[11px] text-muted-foreground" title={c.timezone}>
                               {c.timezone}
                             </div>
                           ) : null}
@@ -1435,7 +1435,7 @@ export default function ContactsView() {
                 <span className="text-muted-foreground">未设置时区</span>
               )}
               {detailContact.timezone ? (
-                <span className="rounded-full border border-border/70 bg-card/60 px-2 py-[2px] text-[10.5px] text-muted-foreground">
+                <span className="rounded-full border border-border/70 bg-card/60 px-2 py-[2px] text-[11px] text-muted-foreground">
                   {detailContact.timezone}
                 </span>
               ) : null}
@@ -1447,7 +1447,7 @@ export default function ContactsView() {
                 <h4 className="text-[12px] font-semibold tracking-tight text-foreground">
                   通信渠道 <span className="font-normal text-muted-foreground">（{(detailContact.channels || []).length}）</span>
                 </h4>
-                <span className="text-[10.5px] text-muted-foreground">点击值即可复制</span>
+                <span className="text-[11px] text-muted-foreground">点击值即可复制</span>
               </div>
               {(detailContact.channels || []).length === 0 ? (
                 <div className="rounded-[12px] border border-dashed border-border px-3 py-4 text-center text-[11.5px] text-muted-foreground">
@@ -1479,7 +1479,7 @@ export default function ContactsView() {
                             <Icon size={13} />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] text-muted-foreground">
+                            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                               <span className="font-medium uppercase tracking-[0.06em]">{meta.label}</span>
                               {ch.label ? <span>· {ch.label}</span> : null}
                               {isPrimary ? (
@@ -1581,7 +1581,7 @@ export default function ContactsView() {
             ) : null}
 
             {/* Location & metadata */}
-            <div className="space-y-1 border-t border-border/60 pt-3 text-[10.5px] text-muted-foreground">
+            <div className="space-y-1 border-t border-border/60 pt-3 text-[11px] text-muted-foreground">
               {detailContact.location ? <div>所在地：{detailContact.location}</div> : null}
               <div>创建于 {formatDate(detailContact.createdAt, true) || '—'}</div>
               <div>最近更新 {formatDate(detailContact.updatedAt, true) || '—'}</div>
@@ -1743,7 +1743,7 @@ export default function ContactsView() {
                 <div className="flex items-center gap-1.5 text-[12px] font-medium text-foreground">
                   <Pin size={12} /> 置顶联系人
                 </div>
-                <div className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">置顶的联系人会排在最前面。</div>
+                <div className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">置顶的联系人会排在最前面。</div>
               </div>
               <Switch
                 checked={form.pinned}
@@ -1769,7 +1769,7 @@ export default function ContactsView() {
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
                 <h4 className="text-[12px] font-semibold tracking-tight text-foreground">通信渠道</h4>
-                <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">
+                <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
                   支持 10 种渠道；标记「首选」的渠道会高亮显示，并用于一键复制。
                 </p>
               </div>
@@ -1897,11 +1897,11 @@ export default function ContactsView() {
                   setParsed([]);
                   setParseError('');
                 }}
-                className="text-[10.5px] font-medium text-brand underline-offset-2 hover:underline"
+                className="text-[11px] font-medium text-brand underline-offset-2 hover:underline"
               >
                 填入示例
               </button>
-              <span className="text-[10.5px] text-muted-foreground">支持 `姓名 &lt;邮箱&gt;` 与纯邮箱</span>
+              <span className="text-[11px] text-muted-foreground">支持 `姓名 &lt;邮箱&gt;` 与纯邮箱</span>
               {parseText ? (
                 <button
                   type="button"
@@ -1910,7 +1910,7 @@ export default function ContactsView() {
                     setParsed([]);
                     setParseError('');
                   }}
-                  className="ml-auto inline-flex items-center gap-1 text-[10.5px] text-muted-foreground hover:text-foreground"
+                  className="ml-auto inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
                 >
                   <X size={11} /> 清空
                 </button>
@@ -1943,7 +1943,7 @@ export default function ContactsView() {
                     <CheckBox checked={allParseChecked} indeterminate={someParseChecked} onChange={toggleAllParse} label="全选解析结果" />
                     全选
                   </label>
-                  <span className="text-[10.5px] text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground">
                     已选 {pickedParse.length} / {parsed.length}
                   </span>
                 </div>
@@ -1981,7 +1981,7 @@ export default function ContactsView() {
             </>
           ) : null}
 
-          <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
             解析只在本机进行，不会写入任何联系人，除非你点击「加入新联系人」。
           </p>
         </div>

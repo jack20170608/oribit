@@ -1822,7 +1822,7 @@ export default function NotesView() {
     return (
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
         {activeDoc.folderIndex ? (
-          <div className="flex h-7 shrink-0 items-center gap-1.5 border-b border-brand/20 bg-brand/5 px-3 text-[10.5px] text-brand">
+          <div className="flex h-7 shrink-0 items-center gap-1.5 border-b border-brand/20 bg-brand/5 px-3 text-[11px] text-brand">
             <NotebookText size={12} strokeWidth={1.75} /> 目录主页（MOC）· 自动维护
             <span className="text-brand/60">锚点外的内容可自由编辑</span>
           </div>
@@ -1873,7 +1873,7 @@ export default function NotesView() {
                   placeholder="笔记标题"
                   aria-label="笔记标题"
                   spellCheck={false}
-                  className="min-w-0 flex-1 bg-transparent text-base font-semibold tracking-tight text-foreground outline-none placeholder:text-muted-foreground/35"
+                  className="min-w-0 flex-1 bg-transparent text-base font-semibold text-foreground outline-none placeholder:text-muted-foreground"
                 />
                 <div className="flex h-7 shrink-0 items-center gap-0.5">
                   <button
@@ -1882,7 +1882,7 @@ export default function NotesView() {
                     title={activeDoc.isPublic ? '已公开到数字花园 · 点击设为私密' : '私密 · 点击设为公开'}
                     aria-label="切换公开状态"
                     className={cn(
-                      'inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[10.5px] font-medium transition-colors',
+                      'inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-colors',
                       activeDoc.isPublic
                         ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/15'
                         : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground',
@@ -1964,7 +1964,7 @@ export default function NotesView() {
                   }}
                   placeholder="标签（逗号分隔）"
                   aria-label="标签"
-                  className="h-6 w-[170px] min-w-0 flex-1 rounded-md border border-input bg-background/50 px-2 font-mono text-[11px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-brand/60"
+                  className="h-6 w-[170px] min-w-0 flex-1 rounded-md border border-input bg-background/50 px-2 font-mono text-[11px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60"
                 />
                 <input
                   list="orbit-series-list"
@@ -1975,7 +1975,7 @@ export default function NotesView() {
                   }}
                   placeholder="所属系列…"
                   aria-label="所属系列"
-                  className="h-6 w-[128px] rounded-md border border-input bg-background/50 px-2 text-[11px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-brand/60"
+                  className="h-6 w-[128px] rounded-md border border-input bg-background/50 px-2 text-[11px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60"
                 />
                 <datalist id="orbit-series-list">
                   {seriesOptions.map((s) => (
@@ -1994,10 +1994,10 @@ export default function NotesView() {
                     placeholder="#"
                     aria-label="系列序号"
                     title="本章在系列中的序号"
-                    className="h-6 w-14 rounded-md border border-input bg-background/50 px-1.5 text-center font-mono text-[11px] tabular-nums text-foreground outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-brand/60"
+                    className="h-6 w-14 rounded-md border border-input bg-background/50 px-1.5 text-center font-mono text-[11px] tabular-nums text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60"
                   />
                 ) : null}
-                <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[10.5px]">
+                <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[11px]">
                   {saving ? (
                     <>
                       <Loader2 size={11} className="animate-spin-slow text-warning" />
@@ -2019,11 +2019,11 @@ export default function NotesView() {
 
               {keywords.length ? (
                 <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                  <span className="mr-1 text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground/55">关键词</span>
+                  <span className="mr-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">关键词</span>
                   {keywords.map((kw) => (
                     <span
                       key={kw}
-                      className="rounded border border-border/70 bg-muted/50 px-1.5 py-px font-mono text-[9.5px] text-muted-foreground"
+                      className="rounded border border-border/70 bg-muted/50 px-1.5 py-px font-mono text-[11px] text-muted-foreground"
                     >
                       {kw}
                     </span>
@@ -2137,8 +2137,8 @@ export default function NotesView() {
             <span className="inline-flex items-center gap-1">
               <ListChecks size={11} strokeWidth={1.75} /> 关联任务 ({linkedTaskCount})
             </span>
-            <span className="hidden min-w-0 truncate text-muted-foreground/60 lg:inline">{folderLabel}</span>
-            <span className="ml-auto inline-flex items-center gap-2 font-mono text-[10px] text-muted-foreground/60">
+            <span className="hidden min-w-0 truncate text-muted-foreground lg:inline">{folderLabel}</span>
+            <span className="ml-auto inline-flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
               <span className="hidden md:inline">⌘S 保存 · / 命令 · [[ 双链</span>
               {saving ? (
                 <>
@@ -2518,7 +2518,7 @@ export default function NotesView() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[12px] font-medium text-foreground">{asset.filename}</div>
-                      <div className="mt-0.5 text-[10.5px] text-muted-foreground">
+                      <div className="mt-0.5 text-[11px] text-muted-foreground">
                         {(asset.size / 1024).toFixed(1)} KB · {relativeTime(asset.updatedAt || asset.mtimeMs)}
                       </div>
                     </div>
@@ -2625,10 +2625,10 @@ export default function NotesView() {
                   )}
                   style={{ background: color || 'var(--brand)' }}
                 >
-                  {!color ? <span className="text-[9px] font-semibold text-[var(--brand-foreground)]">A</span> : null}
+                  {!color ? <span className="text-[11px] font-semibold text-[var(--brand-foreground)]">A</span> : null}
                 </button>
               ))}
-              <label className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 text-[10.5px] text-muted-foreground">
+              <label className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 text-[11px] text-muted-foreground">
                 <input
                   type="color"
                   aria-label="自定义目录颜色"

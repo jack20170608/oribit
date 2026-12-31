@@ -29,10 +29,14 @@
 }
 
 :root {
-  --font-ui: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-content-sans: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-  --font-content-serif: Georgia, 'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', serif;
-  --font-content-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-ui: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC',
+    'Noto Sans CJK SC', system-ui, sans-serif;
+  --font-content-sans: var(--font-ui);
+  --font-content-serif: Georgia, 'Source Han Serif SC', 'Noto Serif CJK SC', 'Noto Serif SC',
+    'Songti SC', 'STSong', 'SimSun', serif;
+  --font-content-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Cascadia Mono', 'SF Mono', ui-monospace,
+    'SFMono-Regular', Menlo, Consolas, monospace;
   --font-stack: var(--font-ui);
   --content-font: var(--font-content-sans);
   --font-mono: var(--font-content-mono);
@@ -412,7 +416,7 @@
   --muted: #f0f1f4;
   --accent: #eceef3;
   --foreground: #14151a;
-  --muted-foreground: #6b7280;
+  --muted-foreground: #5f6877;
   --border: rgba(15, 23, 42, 0.10);
   --input: rgba(15, 23, 42, 0.14);
   --brand: #5e6ad2;
@@ -436,7 +440,7 @@
   --muted: #eef0f5;
   --accent: #eceef5;
   --foreground: #111827;
-  --muted-foreground: #667085;
+  --muted-foreground: #5f6877;
   --border: rgba(15, 23, 42, 0.09);
   --input: rgba(15, 23, 42, 0.14);
   --brand: #4f46e5;
@@ -460,7 +464,7 @@
   --muted: #efe7d8;
   --accent: #f0e7d7;
   --foreground: #2b241b;
-  --muted-foreground: #7d6f5c;
+  --muted-foreground: #6f6251;
   --border: rgba(43, 36, 27, 0.10);
   --input: rgba(43, 36, 27, 0.16);
   --brand: #d97706;
@@ -484,7 +488,7 @@
   --muted: #e5efe9;
   --accent: #e1ece6;
   --foreground: #1f2f28;
-  --muted-foreground: #5f756c;
+  --muted-foreground: #52675f;
   --border: rgba(31, 47, 40, 0.10);
   --input: rgba(31, 47, 40, 0.15);
   --brand: #059669;
@@ -508,7 +512,7 @@
   --muted: #f3e8e0;
   --accent: #f3e6de;
   --foreground: #392a2f;
-  --muted-foreground: #8a6f76;
+  --muted-foreground: #7c616a;
   --border: rgba(57, 42, 47, 0.10);
   --input: rgba(57, 42, 47, 0.15);
   --brand: #b4637a;
@@ -571,6 +575,11 @@ html[data-accent='teal'] {
 /* ==========================================================================
    Base
    ========================================================================== */
+
+/* CJK headlines should not inherit Latin display negative tracking. */
+html[lang='zh-CN'] :is(h1, h2, h3, h4, h5, h6) {
+  letter-spacing: 0;
+}
 
 * {
   border-color: var(--border);
@@ -730,8 +739,8 @@ button {
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--card) 70%, transparent);
   color: var(--muted-foreground);
-  font-size: 10.5px;
-  font-weight: 550;
+  font-size: 10px;
+  font-weight: 500;
   letter-spacing: 0.02em;
   font-family: var(--font-content-mono);
 }
@@ -749,7 +758,7 @@ button {
   color: var(--muted-foreground);
   font-family: var(--font-content-mono);
   font-size: 10px;
-  font-weight: 550;
+  font-weight: 500;
   line-height: 1;
   box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--foreground) 8%, transparent);
 }
@@ -959,8 +968,9 @@ button {
 
 .md-preview {
   font-family: var(--content-font);
-  font-size: 15.5px;
-  line-height: 1.82;
+  /* Keep the editor and preview on exactly the same reading metrics. */
+  font-size: 14.5px;
+  line-height: 1.93;
   color: var(--foreground);
   word-break: break-word;
 }
@@ -973,8 +983,8 @@ button {
 .md-preview h4,
 .md-preview h5,
 .md-preview h6 {
-  font-family: var(--font-content-sans);
-  font-weight: 680;
+  font-family: var(--content-font);
+  font-weight: 600;
   letter-spacing: -0.018em;
   line-height: 1.3;
   margin: 1.7em 0 0.7em;
@@ -1167,7 +1177,7 @@ button {
 }
 .md-preview th {
   background: color-mix(in srgb, var(--surface-elevated) 70%, transparent);
-  font-weight: 650;
+  font-weight: 600;
   font-size: 12.5px;
   letter-spacing: 0.01em;
 }
@@ -1183,7 +1193,7 @@ button {
   border-left: 3px solid var(--callout-color, var(--brand));
 }
 .md-preview .callout-title {
-  font-weight: 680;
+  font-weight: 600;
   font-size: 12.5px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1416,14 +1426,14 @@ button {
   background: transparent;
   color: var(--foreground);
   font-family: var(--content-font);
-  font-size: 15.5px;
+  font-size: 14.5px;
 }
 .orbit-editor .cm-editor.cm-focused {
   outline: none;
 }
 .orbit-editor .cm-scroller {
   font-family: inherit;
-  line-height: 1.82;
+  line-height: 1.93;
   overflow: auto;
   padding: 4px 0 64px;
 }
@@ -1486,7 +1496,7 @@ button {
   font-size: 11px;
 }
 .orbit-editor .cm-completionLabel {
-  font-weight: 550;
+  font-weight: 500;
 }
 .orbit-editor .cm-completionIcon {
   color: var(--brand);

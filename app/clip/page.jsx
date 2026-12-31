@@ -169,7 +169,7 @@ export default function ClipPage() {
             <OrbitRing size={34} />
             <div className="leading-tight">
               <div className="text-[16px] font-semibold tracking-tight text-foreground">Orbit</div>
-              <div className="text-[9.5px] font-medium uppercase tracking-[0.16em] text-muted-foreground/60">
+              <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                 Local-first workspace
               </div>
             </div>
@@ -187,10 +187,10 @@ export default function ClipPage() {
             />
 
             <div className="relative flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 <Bookmark size={12} className="text-brand" /> Bookmarklet
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
                 <span className="h-1.5 w-1.5 rounded-full bg-brand" /> 本地收藏
               </span>
             </div>
@@ -211,7 +211,7 @@ export default function ClipPage() {
                 <div className="line-clamp-2 break-words text-[13px] font-semibold leading-snug text-foreground">
                   {displayTitle}
                 </div>
-                <div className="mt-1 flex min-w-0 items-center gap-1 text-[10.5px] text-muted-foreground">
+                <div className="mt-1 flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
                   <Link2 size={10} className="shrink-0" />
                   <span className="truncate" title={displayUrl}>
                     {displayUrl}
@@ -320,7 +320,7 @@ export default function ClipPage() {
             </div>
           </section>
 
-          <p className="mt-5 text-center text-[10.5px] leading-relaxed text-muted-foreground/60">
+          <p className="mt-5 text-center text-[11px] leading-relaxed text-muted-foreground">
             Orbit · 本地优先的个人知识与效率工作台 · 链接仅保存在本机
           </p>
         </div>

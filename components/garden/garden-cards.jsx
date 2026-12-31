@@ -107,7 +107,7 @@ export function SectionHeading({ eyebrow, title, description, action, className 
     <div className={cn('mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6', className)}>
       <div className="min-w-0">
         {eyebrow ? (
-          <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+          <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
             {eyebrow}
           </div>
         ) : null}
@@ -138,7 +138,7 @@ function NoteFlags({ note, className }) {
       {note.pinned ? (
         <span
           className={cn(
-            'inline-flex shrink-0 items-center gap-1 rounded-full border border-brand/25 bg-brand/10 px-2 py-0.5 text-[10px] font-medium text-brand',
+            'inline-flex shrink-0 items-center gap-1 rounded-full border border-brand/25 bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand',
             className,
           )}
         >
@@ -149,7 +149,7 @@ function NoteFlags({ note, className }) {
       {note.isPublic === false ? (
         <span
           className={cn(
-            'inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-surface px-2 py-0.5 text-[10px] font-medium text-muted-foreground',
+            'inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-muted-foreground',
             className,
           )}
         >
@@ -174,7 +174,7 @@ export function EssayCard({ note, folderPath, author, onOpen }) {
         aria-label={`阅读《${note.title || '未命名文章'}》`}
         className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-inset"
       />
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-muted-foreground">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
         <NoteFlags note={note} />
         {folderPath ? (
           <span className="inline-flex min-w-0 max-w-full items-center gap-1">
@@ -200,12 +200,12 @@ export function EssayCard({ note, folderPath, author, onOpen }) {
             {tags.map((tag) => (
               <span
                 key={tag}
-                className="max-w-full truncate rounded-full border border-border/70 bg-surface px-2 py-0.5 text-[10.5px] text-muted-foreground"
+                className="max-w-full truncate rounded-full border border-border/70 bg-surface px-2 py-0.5 text-[11px] text-muted-foreground"
               >
                 #{tag}
               </span>
             ))}
-            {more > 0 ? <span className="px-1 text-[10.5px] text-muted-foreground/70">+{more}</span> : null}
+            {more > 0 ? <span className="px-1 text-[11px] text-muted-foreground">+{more}</span> : null}
           </div>
         ) : null}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
@@ -238,10 +238,10 @@ export function EssayRow({ note, index = 0, seriesName, folderPath, onOpen }) {
         {String(index + 1).padStart(2, '0')}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-muted-foreground">
+        <span className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
           <NoteFlags note={note} />
           {seriesName ? (
-            <span className="inline-flex items-center gap-1 text-[10.5px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
               <BookOpen size={11} className="text-brand" />
               {seriesName}
             </span>
@@ -272,12 +272,12 @@ export function EssayRow({ note, index = 0, seriesName, folderPath, onOpen }) {
             {note.readingMinutes || 1} 分钟
           </span>
           {(note.tags || []).slice(0, 3).map((tag) => (
-            <span key={tag} className="max-w-full truncate text-muted-foreground/80">
+            <span key={tag} className="max-w-full truncate text-muted-foreground">
               #{tag}
             </span>
           ))}
           {note.tags && note.tags.length > 3 ? (
-            <span className="text-muted-foreground/60">+{note.tags.length - 3}</span>
+            <span className="text-muted-foreground">+{note.tags.length - 3}</span>
           ) : null}
         </span>
       </span>
@@ -311,7 +311,7 @@ export function SeriesBookCard({ series, onOpen, limit = 0 }) {
       <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               专题 · 共 {chapters.length} 章
             </div>
             <h3
@@ -339,7 +339,7 @@ export function SeriesBookCard({ series, onOpen, limit = 0 }) {
                   className="group/ch flex w-full min-w-0 items-center gap-2.5 rounded-lg px-1.5 py-2 text-left transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                 >
                   <span
-                    className="w-6 shrink-0 text-right font-mono text-[10.5px] tabular-nums text-muted-foreground/70"
+                    className="w-6 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-foreground"
                     aria-hidden="true"
                   >
                     {padOrder(chapter.seriesOrder, idx + 1)}
@@ -401,13 +401,13 @@ export function SparkCard({ spark, compact = false }) {
         style={{ background: `linear-gradient(90deg, ${tone.dot}, transparent 88%)`, opacity: 0.8 }}
       />
       <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="inline-flex min-w-0 items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+        <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: tone.dot }} aria-hidden="true" />
           <span className="truncate">{when || '闪念'}</span>
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
           {spark.isPublic === false ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/40 px-1.5 py-0.5 text-[9.5px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/40 px-1.5 py-0.5 text-[11px] text-muted-foreground">
               <Lock size={9} />
               私密
             </span>
@@ -435,7 +435,7 @@ export function SparkCard({ spark, compact = false }) {
           {tags.map((tag) => (
             <span
               key={tag}
-              className="max-w-full truncate rounded-full px-2 py-0.5 text-[10.5px] text-muted-foreground"
+              className="max-w-full truncate rounded-full px-2 py-0.5 text-[11px] text-muted-foreground"
               style={{ backgroundColor: 'color-mix(in srgb, var(--foreground) 6%, transparent)' }}
             >
               #{tag}
@@ -476,7 +476,7 @@ export function TagCloud({ tags = [], onTag, activeTag, limit = 0 }) {
             style={{ fontSize: `${size}px`, ...SERIF }}
           >
             <span className="break-words">#{tag}</span>
-            <span className="shrink-0 font-sans text-[9.5px] tabular-nums text-muted-foreground/70">{count}</span>
+            <span className="shrink-0 font-sans text-[11px] tabular-nums text-muted-foreground">{count}</span>
           </button>
         );
       })}
@@ -541,10 +541,10 @@ export function FeaturedLink({ item, compact = false }) {
               {item.description}
             </span>
           ) : null}
-          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-muted-foreground">
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
             {host ? <span className="max-w-full truncate">{host}</span> : null}
             {tags.map((tag) => (
-              <span key={tag} className="max-w-full truncate text-muted-foreground/70">
+              <span key={tag} className="max-w-full truncate text-muted-foreground">
                 #{tag}
               </span>
             ))}

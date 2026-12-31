@@ -250,7 +250,7 @@ export default function DashboardView() {
                 style={{ background: 'radial-gradient(circle, var(--brand), transparent 68%)' }}
               />
               <div className="relative flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                   <span className={cn('h-1.5 w-1.5 rounded-full', focus?.status === 'in_progress' ? 'animate-pulse-soft bg-brand' : 'bg-muted-foreground/50')} />
                   {focus?.status === 'in_progress' ? '正在进行' : '建议现在开始'}
                 </div>
@@ -334,7 +334,7 @@ export default function DashboardView() {
 
                   {(focusLinks.notes.length > 0 || focusLinks.bookmarks.length > 0) ? (
                     <div className="relative mt-4 flex flex-wrap items-center gap-1.5">
-                      <span className="mr-1 inline-flex items-center gap-1 text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground/70">
+                      <span className="mr-1 inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                         <Link2 size={11} /> 上下文
                       </span>
                       {focusLinks.notes.map((n) => (
@@ -381,7 +381,7 @@ export default function DashboardView() {
                         暂停
                       </Button>
                     ) : null}
-                    <span className="ml-auto hidden items-center gap-1 text-[10.5px] text-muted-foreground/70 sm:flex">
+                    <span className="ml-auto hidden items-center gap-1 text-[11px] text-muted-foreground sm:flex">
                       <Wand2 size={11} /> 完成当前任务后会自动推荐下一件最重要的事
                     </span>
                   </div>
@@ -453,7 +453,7 @@ export default function DashboardView() {
                             <span className="truncate text-[13px] font-medium text-foreground">{task.title}</span>
                             {task.priority === 'high' ? <Flame size={12} className="shrink-0 text-destructive/80" /> : null}
                           </div>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10.5px] text-muted-foreground">
+                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-muted-foreground">
                             <span>{listName(task.listId)}</span>
                             {due ? (
                               <span className={due.tone === 'danger' ? 'font-medium text-destructive' : due.tone === 'warning' ? 'font-medium text-warning' : ''}>
@@ -568,7 +568,7 @@ export default function DashboardView() {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="h-1.5 w-1.5 rounded-full" style={{ background: tone.dot }} />
-                          <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                          <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
                             {sticky.pinned ? <Pin size={10} /> : null}
                             {relativeTime(sticky.updatedAt)}
                           </span>
@@ -620,7 +620,7 @@ export default function DashboardView() {
                           <span className="truncate text-[12.5px] font-medium text-foreground">{note.title}</span>
                           {note.isPublic ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-success" title="已公开" /> : null}
                         </span>
-                        <span className="mt-0.5 block truncate text-[10.5px] text-muted-foreground">
+                        <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
                           {folderName(note.folderId)} · {relativeTime(note.updatedAt)}
                         </span>
                       </span>
@@ -660,7 +660,7 @@ export default function DashboardView() {
                       rel="noreferrer"
                       className="group flex items-center gap-2.5 rounded-[11px] px-2.5 py-2 transition-colors hover:bg-muted/60"
                     >
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-[7px] border border-border/70 bg-card/70 text-[10px] font-semibold uppercase text-muted-foreground">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-[7px] border border-border/70 bg-card/70 text-[11px] font-semibold uppercase text-muted-foreground">
                         {bm.favicon ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -677,7 +677,7 @@ export default function DashboardView() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[12.5px] font-medium text-foreground group-hover:text-brand">{bm.title}</span>
-                        <span className="block truncate text-[10px] text-muted-foreground">
+                        <span className="block truncate text-[11px] text-muted-foreground">
                           {(() => {
                             try {
                               return new URL(bm.url).hostname;

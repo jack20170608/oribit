@@ -221,9 +221,9 @@ export default function NoteEditorToolbar({
         </ToolButton>
         {openMenu === 'table' ? (
           <div className="animate-pop absolute left-0 top-8 z-40 w-52 rounded-lg border border-border bg-popover p-2.5 shadow-xl">
-            <div className="mb-2 flex items-center justify-between gap-2 text-[10.5px] text-muted-foreground">
+            <div className="mb-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
               <span className="font-medium text-foreground">插入表格</span>
-              <span className="font-mono text-[9.5px] tabular-nums">
+              <span className="font-mono text-[11px] tabular-nums">
                 {tableHover.rows ? `表头×${tableHover.rows}行 × ${tableHover.cols}列` : '表头×行 × 列'}
               </span>
             </div>
@@ -253,7 +253,7 @@ export default function NoteEditorToolbar({
                 }),
               )}
             </div>
-            <div className="mt-2 text-[9.5px] leading-relaxed text-muted-foreground/70">点击网格即插入标准 GFM 表格（自动补空行）</div>
+            <div className="mt-2 text-[11px] leading-relaxed text-muted-foreground">点击网格即插入标准 GFM 表格（自动补空行）</div>
           </div>
         ) : null}
       </div>
@@ -280,7 +280,7 @@ export default function NoteEditorToolbar({
                 <item.icon size={13} strokeWidth={1.75} className={cn('shrink-0', item.color)} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[11px] font-medium text-foreground">{item.label}</span>
-                  <span className="block truncate text-[9.5px] text-muted-foreground">{item.desc}</span>
+                  <span className="block truncate text-[11px] text-muted-foreground">{item.desc}</span>
                 </span>
               </button>
             ))}
@@ -317,7 +317,7 @@ export default function NoteEditorToolbar({
             </div>
             <div className="orbit-scroll max-h-56 overflow-y-auto">
               {filteredBookmarks.length === 0 ? (
-                <div className="px-2 py-3 text-center text-[10.5px] text-muted-foreground">没有匹配的书签</div>
+                <div className="px-2 py-3 text-center text-[11px] text-muted-foreground">没有匹配的书签</div>
               ) : (
                 filteredBookmarks.map((bm) => (
                   <button
@@ -333,7 +333,7 @@ export default function NoteEditorToolbar({
                     <BookmarkIcon size={12} strokeWidth={1.75} className="shrink-0 text-sky-400" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[11px] font-medium text-foreground">{bm.title}</span>
-                      <span className="block truncate font-mono text-[9.5px] text-muted-foreground">{bm.url}</span>
+                      <span className="block truncate font-mono text-[11px] text-muted-foreground">{bm.url}</span>
                     </span>
                   </button>
                 ))
@@ -351,7 +351,7 @@ export default function NoteEditorToolbar({
         </ToolButton>
         {openMenu === 'template' ? (
           <div className="animate-pop absolute left-0 top-8 z-40 w-[280px] rounded-lg border border-border bg-popover p-1 shadow-xl">
-            <div className="px-2.5 pb-1 pt-1.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60">
+            <div className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               从模板插入 · {NOTE_TEMPLATES.length} 套
             </div>
             <div className="orbit-scroll max-h-[320px]">
@@ -371,7 +371,7 @@ export default function NoteEditorToolbar({
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-[11.5px] font-medium text-foreground">{tpl.name}</span>
-                    <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">{tpl.description}</span>
+                    <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">{tpl.description}</span>
                   </span>
                 </button>
               ))}
@@ -386,7 +386,7 @@ export default function NoteEditorToolbar({
         <ToolButton icon={Hash} title={lineNumbers ? '隐藏行号' : '显示行号'} active={lineNumbers} onClick={onToggleLineNumbers} />
         <ToolButton icon={ListTree} title="文档大纲（TOC）" onClick={onOpenOutline}>
           <span className="hidden xl:inline">大纲</span>
-          {outlineCount ? <span className="font-mono text-[9px] tabular-nums opacity-60">{outlineCount}</span> : null}
+          {outlineCount ? <span className="font-mono text-[11px] tabular-nums opacity-60">{outlineCount}</span> : null}
         </ToolButton>
         <div className="relative">
           <ToolButton icon={Download} title="导出" active={openMenu === 'export'} onClick={() => toggleMenu('export')}>

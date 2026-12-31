@@ -31,7 +31,7 @@ function StatTile({ icon: Icon, label, value, sub, tone = 'text-muted-foreground
   return (
     <div className="min-w-0 rounded-[16px] border border-border/70 bg-card/55 p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-[10.5px] font-medium text-muted-foreground">{label}</span>
+        <span className="truncate text-[11px] font-medium text-muted-foreground">{label}</span>
         <span className={cn('shrink-0', tone)}>
           <Icon size={13} />
         </span>
@@ -39,7 +39,7 @@ function StatTile({ icon: Icon, label, value, sub, tone = 'text-muted-foreground
       <div className="mt-1.5 truncate text-[19px] font-semibold leading-tight tracking-tight text-foreground tabular-nums" title={String(value)}>
         {value}
       </div>
-      <div className="mt-0.5 h-3.5 truncate text-[10px] leading-[14px] text-muted-foreground">{sub || ''}</div>
+      <div className="mt-0.5 h-3.5 truncate text-[11px] leading-[14px] text-muted-foreground">{sub || ''}</div>
     </div>
   );
 }
@@ -250,7 +250,7 @@ function ActivityChart({ trend }) {
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-success" /> 新建
         </span>
-        <span className="text-[10.5px] opacity-70">悬停查看每日明细</span>
+        <span className="text-[11px] opacity-70">悬停查看每日明细</span>
       </div>
 
       <details className="mt-2">
@@ -490,20 +490,20 @@ export default function InsightsView() {
                       <span className={cn('h-2 w-2 shrink-0 rounded-full', row.dot)} />
                       <span className="min-w-0 flex-1 truncate text-muted-foreground">{row.label}</span>
                       <span className="shrink-0 tabular-nums text-foreground/85">{row.value}</span>
-                      <span className="w-10 shrink-0 text-right text-[10.5px] tabular-nums text-muted-foreground">
+                      <span className="w-10 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground">
                         {Math.round((row.value / Math.max(1, tasksTotal)) * 100)}%
                       </span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-3.5 flex flex-wrap gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/60 px-2.5 py-1 text-[10.5px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/60 px-2.5 py-1 text-[11px] text-muted-foreground">
                     总数 <span className="font-medium text-foreground/85">{tasksTotal}</span>
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/60 px-2.5 py-1 text-[10.5px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/60 px-2.5 py-1 text-[11px] text-muted-foreground">
                     进行中 <span className="font-medium text-foreground/85">{tasksInProgress}</span>
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/60 px-2.5 py-1 text-[10.5px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/60 px-2.5 py-1 text-[11px] text-muted-foreground">
                     今日到期 <span className="font-medium text-foreground/85">{tasksToday}</span>
                   </span>
                 </div>
@@ -546,14 +546,14 @@ export default function InsightsView() {
                       )}
                     >
                       #{tag.tag}
-                      <span className="ml-1 align-middle text-[10px] font-normal text-muted-foreground">{tag.count}</span>
+                      <span className="ml-1 align-middle text-[11px] font-normal text-muted-foreground">{tag.count}</span>
                     </button>
                   );
                 })}
               </div>
             )}
             {tags.length > 30 ? (
-              <p className="mt-3 text-[10.5px] text-muted-foreground">仅显示使用最多的 30 个标签（共 {tags.length} 个）。</p>
+              <p className="mt-3 text-[11px] text-muted-foreground">仅显示使用最多的 30 个标签（共 {tags.length} 个）。</p>
             ) : null}
           </section>
 
@@ -578,7 +578,7 @@ export default function InsightsView() {
                       <span className="min-w-0 truncate font-medium text-foreground/90" title={item.name}>
                         {item.name}
                       </span>
-                      <span className="shrink-0 text-[10.5px] tabular-nums text-muted-foreground">
+                      <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
                         {item.count} 篇
                         {item.publicCount ? ` · 公开 ${item.publicCount}` : ''}
                       </span>
@@ -592,7 +592,7 @@ export default function InsightsView() {
                   </div>
                 ))}
                 {series.length > topSeries.length ? (
-                  <p className="pt-1 text-[10.5px] text-muted-foreground">
+                  <p className="pt-1 text-[11px] text-muted-foreground">
                     仅显示前 {topSeries.length} 个系列（共 {series.length} 个）。
                   </p>
                 ) : null}
@@ -630,7 +630,7 @@ export default function InsightsView() {
                           {folder.path}
                         </span>
                       </span>
-                      <span className="shrink-0 text-[10.5px] tabular-nums text-muted-foreground">{folder.noteCount} 篇</span>
+                      <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{folder.noteCount} 篇</span>
                     </div>
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-foreground/8">
                       <div
@@ -644,7 +644,7 @@ export default function InsightsView() {
                   </div>
                 ))}
                 {folderRows.length > topFolders.length ? (
-                  <p className="pt-1 text-[10.5px] text-muted-foreground">
+                  <p className="pt-1 text-[11px] text-muted-foreground">
                     仅显示笔记最多的 {topFolders.length} 个目录。
                   </p>
                 ) : null}
@@ -690,7 +690,7 @@ export default function InsightsView() {
                         <span className="block truncate text-[12px] font-medium text-foreground group-hover:text-brand">
                           {item.title || '未命名'}
                         </span>
-                        <span className="mt-0.5 block truncate text-[10.5px] text-muted-foreground">
+                        <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
                           {meta.label} · {relativeTime(item.updatedAt)}
                         </span>
                       </span>
@@ -719,12 +719,12 @@ export default function InsightsView() {
           </SectionTitle>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">本地数据占用</div>
+              <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">本地数据占用</div>
               <div className="mt-1 text-[26px] font-semibold leading-none tracking-tight text-foreground tabular-nums">
                 {formatBytes(counts.diskBytes || 0)}
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-[10.5px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/60 px-2.5 py-1">
                 <FileText size={11} /> {counts.folders || 0} 个目录
               </span>
@@ -755,7 +755,7 @@ export default function InsightsView() {
                     <Icon size={13} />
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-[10px] text-muted-foreground">{row.label}</span>
+                    <span className="block truncate text-[11px] text-muted-foreground">{row.label}</span>
                     <span className="block truncate text-[13px] font-semibold tabular-nums text-foreground">{row.value}</span>
                   </span>
                 </div>

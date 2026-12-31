@@ -83,17 +83,17 @@ export default function ThemeSwitcher({
           style={{ width }}
         >
           <div className="flex items-center justify-between px-2 py-1">
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               外观主题
             </span>
-            <span className="font-mono text-[10px] text-muted-foreground/70">
+            <span className="font-mono text-[11px] text-muted-foreground">
               {THEMES.find((t) => t.id === theme)?.name || ''}
             </span>
           </div>
           <div className="orbit-scroll max-h-[360px] pr-0.5">
             {groups.map((group) => (
               <div key={group.id}>
-                <div className="px-2 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60">
+                <div className="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   {group.label}
                 </div>
                 <div className="grid grid-cols-2 gap-0.5">

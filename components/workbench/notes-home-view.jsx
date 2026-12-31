@@ -194,7 +194,7 @@ export default function NotesHomeView({
                     }
                   }}
                   aria-label="知识库标题"
-                  className="h-10 w-full rounded-md border border-brand/50 bg-background px-2 text-[24px] font-semibold tracking-tight text-foreground outline-none"
+                  className="h-10 w-full rounded-md border border-brand/50 bg-background px-2 text-[24px] font-semibold text-foreground outline-none"
                 />
                 <textarea
                   value={draftSubtitle}
@@ -210,7 +210,7 @@ export default function NotesHomeView({
                   <Button variant="ghost" size="sm" onClick={() => setEditingHero(false)}>
                     取消
                   </Button>
-                  <span className="text-[10.5px] text-muted-foreground">Esc 取消 · 仅保存在本机浏览器</span>
+                  <span className="text-[11px] text-muted-foreground">Esc 取消 · 仅保存在本机浏览器</span>
                 </div>
               </div>
             ) : (
@@ -235,7 +235,7 @@ export default function NotesHomeView({
                 </Button>
                 {templateMenu ? (
                   <div className="animate-pop absolute left-0 top-full z-30 mt-1 w-[280px] rounded-lg border border-border bg-popover p-1 shadow-2xl backdrop-blur-md">
-                    <div className="px-2.5 pb-1 pt-1.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60">
+                    <div className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                       选择模板
                     </div>
                     <div className="orbit-scroll max-h-[300px]">
@@ -254,7 +254,7 @@ export default function NotesHomeView({
                           </span>
                           <span className="min-w-0">
                             <span className="block truncate text-[11.5px] font-medium text-foreground">{tpl.name}</span>
-                            <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">{tpl.description}</span>
+                            <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">{tpl.description}</span>
                           </span>
                         </button>
                       ))}
@@ -266,7 +266,7 @@ export default function NotesHomeView({
                 <FolderPlus size={14} strokeWidth={1.75} /> 新建目录
               </Button>
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-muted-foreground/75">
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 <Sparkles size={11} className="text-brand" /> {totalCount} 篇笔记
               </span>
@@ -331,8 +331,8 @@ export default function NotesHomeView({
                             <Folder size={17} strokeWidth={1.9} />
                           </span>
                           <span className="min-w-0">
-                            <span className="block truncate text-[14px] font-semibold tracking-tight text-foreground">{node.name}</span>
-                            <span className="mt-0.5 block text-[10.5px] text-muted-foreground">
+                            <span className="block truncate text-[14px] font-semibold text-foreground">{node.name}</span>
+                            <span className="mt-0.5 block text-[11px] text-muted-foreground">
                               {stats.total} 篇笔记{node.children?.length ? ` · ${node.children.length} 个子目录` : ''}
                             </span>
                           </span>
@@ -357,21 +357,21 @@ export default function NotesHomeView({
                               key={child.id}
                               type="button"
                               onClick={() => onSelectFolder?.({ kind: 'folder', folderId: child.id })}
-                              className="inline-flex max-w-[140px] items-center gap-1 rounded-full border border-border/70 bg-muted/40 px-2 py-0.5 text-[10.5px] text-muted-foreground transition-colors hover:border-brand/30 hover:text-foreground"
+                              className="inline-flex max-w-[140px] items-center gap-1 rounded-full border border-border/70 bg-muted/40 px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:border-brand/30 hover:text-foreground"
                             >
                               <Folder size={10} />
                               <span className="truncate">{child.name}</span>
                             </button>
                           ))}
                           {node.children.length > 4 ? (
-                            <span className="px-1 text-[10.5px] text-muted-foreground/60">+{node.children.length - 4}</span>
+                            <span className="px-1 text-[11px] text-muted-foreground">+{node.children.length - 4}</span>
                           ) : null}
                         </div>
                       ) : null}
 
                       <div className="mt-3.5 min-h-[64px] space-y-0.5">
                         {stats.recent.length === 0 ? (
-                          <div className="flex h-[64px] items-center justify-center rounded-lg border border-dashed border-border/60 text-[11px] text-muted-foreground/70">
+                          <div className="flex h-[64px] items-center justify-center rounded-lg border border-dashed border-border/60 text-[11px] text-muted-foreground">
                             这个目录还是空的
                           </div>
                         ) : (
@@ -382,9 +382,9 @@ export default function NotesHomeView({
                               onClick={() => onOpenNote?.(n.id)}
                               className="flex w-full items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-muted/60"
                             >
-                              <FileText size={11} className="shrink-0 text-muted-foreground/70" />
+                              <FileText size={11} className="shrink-0 text-muted-foreground" />
                               <span className="min-w-0 flex-1 truncate text-[11.5px] text-foreground/85">{n.title}</span>
-                              <span className="shrink-0 text-[10px] text-muted-foreground/60">{relativeTime(n.updatedAt)}</span>
+                              <span className="shrink-0 text-[11px] text-muted-foreground">{relativeTime(n.updatedAt)}</span>
                             </button>
                           ))
                         )}
@@ -398,7 +398,7 @@ export default function NotesHomeView({
                         >
                           <NotebookText size={12} strokeWidth={1.75} /> 打开目录主页
                         </button>
-                        <span className="font-mono text-[9.5px] text-muted-foreground/50">{stats.total || 0} notes</span>
+                        <span className="font-mono text-[11px] text-muted-foreground">{stats.total || 0} notes</span>
                       </div>
                     </div>
                   </article>
@@ -423,7 +423,7 @@ export default function NotesHomeView({
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <h3 className="truncate text-[13.5px] font-semibold tracking-tight">{s.name}</h3>
-                        <p className="mt-0.5 text-[10.5px] text-muted-foreground">共 {s.notes.length} 篇</p>
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">共 {s.notes.length} 篇</p>
                       </div>
                       <Badge tone="brand">Series</Badge>
                     </div>
@@ -435,14 +435,14 @@ export default function NotesHomeView({
                           onClick={() => onOpenNote?.(n.id)}
                           className="flex w-full items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-muted/60"
                         >
-                          <span className="w-4 shrink-0 text-right font-mono text-[10px] tabular-nums text-muted-foreground/60">
+                          <span className="w-4 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-foreground">
                             {n.seriesOrder ?? i + 1}
                           </span>
                           <span className="min-w-0 flex-1 truncate text-[11.5px] text-foreground/85">{n.title}</span>
                         </button>
                       ))}
                       {s.notes.length > 4 ? (
-                        <div className="px-1.5 pt-1 text-[10.5px] text-muted-foreground/60">还有 {s.notes.length - 4} 篇…</div>
+                        <div className="px-1.5 pt-1 text-[11px] text-muted-foreground">还有 {s.notes.length - 4} 篇…</div>
                       ) : null}
                     </div>
                     <button
@@ -495,7 +495,7 @@ export default function NotesHomeView({
                     >
                       <Pin size={12} className="shrink-0 text-brand" />
                       <span className="min-w-0 flex-1 truncate text-[12px] font-medium">{n.title}</span>
-                      <span className="shrink-0 text-[10px] text-muted-foreground/60">{relativeTime(n.updatedAt)}</span>
+                      <span className="shrink-0 text-[11px] text-muted-foreground">{relativeTime(n.updatedAt)}</span>
                     </button>
                   ))}
                 </div>
@@ -521,11 +521,11 @@ export default function NotesHomeView({
                       onClick={() => onOpenNote?.(n.id)}
                       className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-muted/55"
                     >
-                      <FileText size={12} className="shrink-0 text-muted-foreground/70" />
+                      <FileText size={12} className="shrink-0 text-muted-foreground" />
                       <span className="min-w-0 flex-1 truncate text-[12px] text-foreground/90">{n.title}</span>
                       {n.isPublic ? <Globe2 size={10} className="shrink-0 text-success" /> : null}
                       {n.pinned ? <Pin size={10} className="shrink-0 text-brand" /> : null}
-                      <span className="shrink-0 font-mono text-[9.5px] tabular-nums text-muted-foreground/55">{relativeTime(n.updatedAt)}</span>
+                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">{relativeTime(n.updatedAt)}</span>
                     </button>
                   ))}
                 </div>

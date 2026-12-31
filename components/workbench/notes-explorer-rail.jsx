@@ -494,7 +494,7 @@ export default function NotesExplorerRail({
             onToggleFolder?.(folder.id);
           }}
           className={cn(
-            'flex h-7 w-4 shrink-0 items-center justify-center rounded text-muted-foreground/60 transition-colors hover:text-foreground',
+            'flex h-7 w-4 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground',
             !expandable && 'pointer-events-none opacity-0',
           )}
         >
@@ -555,7 +555,7 @@ export default function NotesExplorerRail({
         )}
         {renaming?.kind === 'folder' && renaming.id === folder.id ? null : (
           <>
-            <span className="shrink-0 px-1 font-mono text-[9.5px] tabular-nums text-muted-foreground/50 group-hover:hidden">
+            <span className="shrink-0 px-1 font-mono text-[11px] tabular-nums text-muted-foreground group-hover:hidden">
               {count || ''}
             </span>
             <span className="hidden shrink-0 items-center gap-0.5 group-hover:flex">
@@ -600,11 +600,11 @@ export default function NotesExplorerRail({
       <div className="relative">
         <span className="pointer-events-none absolute top-0.5 bottom-1 w-px bg-border/55" style={{ left: depth * 14 + 13 }} />
         {info?.loading ? (
-          <div className="flex h-6 items-center gap-1.5 text-[10.5px] text-muted-foreground/70" style={{ paddingLeft: (depth + 1) * 14 + 6 }}>
+          <div className="flex h-6 items-center gap-1.5 text-[11px] text-muted-foreground" style={{ paddingLeft: (depth + 1) * 14 + 6 }}>
             <Loader2 size={11} className="animate-spin-slow" /> 读取附件…
           </div>
         ) : assets.length === 0 ? (
-          <div className="flex h-6 items-center text-[10.5px] text-muted-foreground/60" style={{ paddingLeft: (depth + 1) * 14 + 6 }}>
+          <div className="flex h-6 items-center text-[11px] text-muted-foreground" style={{ paddingLeft: (depth + 1) * 14 + 6 }}>
             暂无附件
           </div>
         ) : (
@@ -628,7 +628,7 @@ export default function NotesExplorerRail({
                 <button
                   type="button"
                   onClick={() => setLightbox({ note, asset })}
-                  className="min-w-0 flex-1 truncate text-left font-mono text-[10.5px] text-foreground/75 transition-colors hover:text-foreground"
+                  className="min-w-0 flex-1 truncate text-left font-mono text-[11px] text-foreground/75 transition-colors hover:text-foreground"
                   title={`预览 ${asset.filename}`}
                 >
                   {asset.filename}
@@ -717,7 +717,7 @@ export default function NotesExplorerRail({
                 e.stopPropagation();
                 toggleAssets(note);
               }}
-              className="flex h-7 w-4 shrink-0 items-center justify-center rounded text-muted-foreground/60 transition-colors hover:text-foreground"
+              className="flex h-7 w-4 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground"
             >
               {assetOpen.has(note.id) ? <ChevronDown size={10} strokeWidth={1.75} /> : <ChevronRight size={10} strokeWidth={1.75} />}
             </button>
@@ -729,7 +729,7 @@ export default function NotesExplorerRail({
           <FileText
             size={14}
             strokeWidth={1.75}
-            className={cn('shrink-0', selected ? 'text-violet-400' : 'text-muted-foreground/70')}
+            className={cn('shrink-0', selected ? 'text-violet-400' : 'text-muted-foreground')}
           />
           {renaming?.kind === 'note' && renaming.id === note.id ? (
             <input
@@ -753,19 +753,19 @@ export default function NotesExplorerRail({
           ) : (
             <span className="min-w-0 flex-1 truncate text-[12px] select-none">{note.title}</span>
           )}
-          <span className="flex shrink-0 items-center gap-1 pl-1 text-muted-foreground/60">
+          <span className="flex shrink-0 items-center gap-1 pl-1 text-muted-foreground">
             {note.seriesOrder && note.series ? (
-              <span className="font-mono text-[9.5px] tabular-nums" title={`系列第 ${note.seriesOrder} 章`}>
+              <span className="font-mono text-[11px] tabular-nums" title={`系列第 ${note.seriesOrder} 章`}>
                 #{note.seriesOrder}
               </span>
             ) : null}
             {opts.showTime ? (
-              <span className="font-mono text-[9px] tabular-nums opacity-70">{relativeTime(note.updatedAt)}</span>
+              <span className="font-mono text-[11px] tabular-nums opacity-70">{relativeTime(note.updatedAt)}</span>
             ) : null}
             {note.pinned ? <Pin size={10} strokeWidth={1.75} className="text-amber-400" /> : null}
             {note.isPublic ? <Globe2 size={10} strokeWidth={1.75} className="text-emerald-400" /> : null}
             {hasAssets && !isTrashRow ? (
-              <span className="inline-flex items-center gap-0.5 font-mono text-[9px] tabular-nums" title={`${note.assetCount || 0} 个附件`}>
+              <span className="inline-flex items-center gap-0.5 font-mono text-[11px] tabular-nums" title={`${note.assetCount || 0} 个附件`}>
                 <Paperclip size={9} strokeWidth={1.75} />
                 {note.assetCount || 0}
               </span>
@@ -830,7 +830,7 @@ export default function NotesExplorerRail({
       return (
         <div className="mx-1 rounded-lg border border-dashed border-border/70 px-3 py-6 text-center">
           <p className="text-[11.5px] font-medium text-foreground/80">{emptyTitle}</p>
-          <p className="mt-1 text-[10.5px] leading-relaxed text-muted-foreground">{emptyDescription}</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{emptyDescription}</p>
         </div>
       );
     }
@@ -958,15 +958,15 @@ export default function NotesExplorerRail({
       <div className="shrink-0 px-2 pt-2">
         <div className="flex h-7 items-center gap-1.5 px-1">
           <Folder size={14} strokeWidth={1.75} className="shrink-0 text-violet-400" />
-          <span className="shrink-0 text-[12px] font-semibold tracking-tight text-foreground">笔记目录</span>
-          <span className="kbd-cap !min-w-[26px] font-mono text-[9.5px] tabular-nums text-muted-foreground/75">{totalNotes}</span>
+          <span className="shrink-0 text-[12px] font-semibold text-foreground">笔记目录</span>
+          <span className="kbd-cap !min-w-[26px] font-mono text-[11px] tabular-nums text-muted-foreground">{totalNotes}</span>
           <span className="min-w-0 flex-1" />
           <button
             type="button"
             onClick={() => onCreateNote?.(null)}
             title="新建笔记"
             aria-label="新建笔记"
-            className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-card/60 px-1.5 text-[10.5px] font-medium text-muted-foreground transition-colors hover:border-brand/40 hover:bg-accent hover:text-foreground"
+            className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-card/60 px-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-brand/40 hover:bg-accent hover:text-foreground"
           >
             <Plus size={12} strokeWidth={1.75} /> 新建
           </button>
@@ -987,7 +987,7 @@ export default function NotesExplorerRail({
             onClick={locateActive}
             title="定位当前笔记"
             aria-label="定位当前笔记"
-            className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground/75 transition-colors hover:bg-accent hover:text-foreground"
+            className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <Crosshair size={13} strokeWidth={1.75} />
           </button>
@@ -996,7 +996,7 @@ export default function NotesExplorerRail({
             onClick={onExpandAll}
             title="展开全部目录"
             aria-label="展开全部目录"
-            className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground/75 transition-colors hover:bg-accent hover:text-foreground"
+            className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <ChevronsUpDown size={13} strokeWidth={1.75} />
           </button>
@@ -1005,7 +1005,7 @@ export default function NotesExplorerRail({
             onClick={onCollapseAll}
             title="折叠全部目录"
             aria-label="折叠全部目录"
-            className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground/75 transition-colors hover:bg-accent hover:text-foreground"
+            className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <ChevronsDownUp size={13} strokeWidth={1.75} />
           </button>
@@ -1014,11 +1014,11 @@ export default function NotesExplorerRail({
             onClick={() => onCreateFolder?.(null)}
             title="新建目录"
             aria-label="新建目录"
-            className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground/75 transition-colors hover:bg-accent hover:text-foreground"
+            className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <FolderPlus size={13} strokeWidth={1.75} />
           </button>
-          <span className="ml-auto font-mono text-[9.5px] tabular-nums text-muted-foreground/50">{totalFolders} 目录</span>
+          <span className="ml-auto font-mono text-[11px] tabular-nums text-muted-foreground">{totalFolders} 目录</span>
         </div>
 
         <div className="relative mt-1">
@@ -1032,7 +1032,7 @@ export default function NotesExplorerRail({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="搜索笔记（标题 / 正文 / 标签）…"
             aria-label="搜索笔记"
-            className="h-7 w-full rounded-md border border-border bg-card pl-6 pr-6 text-[11.5px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/55 focus:border-brand/60"
+            className="h-7 w-full rounded-md border border-border bg-card pl-6 pr-6 text-[11.5px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60"
           />
           {query ? (
             <button
@@ -1060,13 +1060,13 @@ export default function NotesExplorerRail({
                 key={tab.value}
                 value={tab.value}
                 className={cn(
-                  'inline-flex items-center justify-center gap-1 rounded-[5px] text-[10.5px] font-medium transition-colors',
+                  'inline-flex items-center justify-center gap-1 rounded-[5px] text-[11px] font-medium transition-colors',
                   'data-[state=active]:bg-accent data-[state=active]:text-foreground data-[state=inactive]:text-muted-foreground hover:text-foreground',
                 )}
               >
                 {tab.label}
                 {tab.value === 'pinned' ? (
-                  <span className="font-mono text-[9px] tabular-nums opacity-60">{pinnedNotes.length}</span>
+                  <span className="font-mono text-[11px] tabular-nums opacity-60">{pinnedNotes.length}</span>
                 ) : null}
               </Tabs.Trigger>
             ))}
@@ -1085,10 +1085,10 @@ export default function NotesExplorerRail({
         {dragFolder ? (
           <div
             className={cn(
-              'mb-1.5 flex h-8 items-center justify-center rounded-md border border-dashed text-[10.5px] transition-colors',
+              'mb-1.5 flex h-8 items-center justify-center rounded-md border border-dashed text-[11px] transition-colors',
               dropKey === 'root'
                 ? 'border-brand bg-brand/10 text-brand'
-                : 'border-border/80 text-muted-foreground/70',
+                : 'border-border/80 text-muted-foreground',
             )}
             onDragOver={(e) => acceptDrag(e, 'root')}
             onDrop={(e) => handleDrop(e, 'root')}
@@ -1122,20 +1122,20 @@ export default function NotesExplorerRail({
 
         {searchActive ? (
           <div>
-            <div className="mb-1 flex h-7 items-center justify-between px-1 text-[10.5px] text-muted-foreground">
+            <div className="mb-1 flex h-7 items-center justify-between px-1 text-[11px] text-muted-foreground">
               <span>搜索结果</span>
               {searching || searchResults === null ? (
                 <span className="inline-flex items-center gap-1">
                   <Loader2 size={11} className="animate-spin-slow" /> 检索中…
                 </span>
               ) : (
-                <span className="font-mono text-[9.5px] tabular-nums">{visibleSearch.length} 条</span>
+                <span className="font-mono text-[11px] tabular-nums">{visibleSearch.length} 条</span>
               )}
             </div>
             {visibleSearch.length === 0 ? (
               <div className="mx-1 rounded-lg border border-dashed border-border/70 px-3 py-5 text-center">
                 <p className="text-[11.5px] font-medium text-foreground/80">没有找到匹配的笔记</p>
-                <p className="mt-1 text-[10.5px] leading-relaxed text-muted-foreground">
+                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
                   支持空格多词 AND、引号短语、<code className="rounded bg-muted px-1">tag:架构</code>、
                   <code className="rounded bg-muted px-1">-草稿</code> 排除词。
                 </p>
@@ -1163,23 +1163,23 @@ export default function NotesExplorerRail({
               </div>
             ) : (
               <div className="mx-1 mt-1 rounded-lg border border-dashed border-border/70 px-3 py-6 text-center">
-                <FolderPlus size={18} className="mx-auto mb-2 text-muted-foreground/60" />
+                <FolderPlus size={18} className="mx-auto mb-2 text-muted-foreground" />
                 <p className="text-[11.5px] font-medium text-foreground/80">知识库还是空的</p>
-                <p className="mt-1 text-[10.5px] leading-relaxed text-muted-foreground">
+                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
                   新建顶级目录来组织笔记，或直接创建一篇草稿。
                 </p>
                 <div className="mt-2.5 flex items-center justify-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => onCreateFolder?.(null)}
-                    className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-card px-2 text-[10.5px] text-foreground hover:border-brand/40"
+                    className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-card px-2 text-[11px] text-foreground hover:border-brand/40"
                   >
                     <FolderPlus size={11} strokeWidth={1.75} /> 新建目录
                   </button>
                   <button
                     type="button"
                     onClick={() => onCreateNote?.(null)}
-                    className="inline-flex h-6 items-center gap-1 rounded-md bg-brand/12 px-2 text-[10.5px] font-medium text-brand hover:bg-brand/20"
+                    className="inline-flex h-6 items-center gap-1 rounded-md bg-brand/12 px-2 text-[11px] font-medium text-brand hover:bg-brand/20"
                   >
                     <Plus size={11} strokeWidth={1.75} /> 新建草稿
                   </button>
@@ -1264,9 +1264,9 @@ export default function NotesExplorerRail({
                 />
                 <dock.Icon size={13} strokeWidth={1.75} className={dock.iconClass} />
                 <span className="font-medium">{dock.label}</span>
-                <span className="kbd-cap !min-w-[18px] font-mono text-[9.5px] tabular-nums">{dock.count}</span>
+                <span className="kbd-cap !min-w-[18px] font-mono text-[11px] tabular-nums">{dock.count}</span>
                 <span className="min-w-0 flex-1" />
-                <span className="font-mono text-[9px] text-muted-foreground/45">
+                <span className="font-mono text-[11px] text-muted-foreground/45">
                   {dock.key === 'trash' ? '拖入删除' : '拖入归档'}
                 </span>
               </div>
@@ -1275,7 +1275,7 @@ export default function NotesExplorerRail({
                   {dock.list.length === 0 ? (
                     <div className="px-2 py-3 text-center">
                       <p className="text-[11px] font-medium text-foreground/75">{dock.emptyTitle}</p>
-                      <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground/70">{dock.emptyDesc}</p>
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{dock.emptyDesc}</p>
                     </div>
                   ) : (
                     <div className="space-y-0.5">
@@ -1352,7 +1352,7 @@ function Chevron({ open }) {
     <ChevronRight
       size={11}
       strokeWidth={1.75}
-      className={cn('shrink-0 text-muted-foreground/60 transition-transform duration-150', open && 'rotate-90')}
+      className={cn('shrink-0 text-muted-foreground transition-transform duration-150', open && 'rotate-90')}
     />
   );
 }

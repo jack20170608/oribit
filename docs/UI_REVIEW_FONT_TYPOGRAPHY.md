@@ -1,7 +1,9 @@
 # Orbit 界面设计 Review：字体与排版
 
 > 评审对象：当前工作台 + 数字花园 + 便利贴桌面（Windows / Edge，1440×900，2026-12-30）
-> 范围：先聚焦字体系统与文字层级，最后附非字体类界面问题。**本次只做评审，未改 UI 代码。**
+> 范围：先聚焦字体系统与文字层级，最后附非字体类界面问题。
+>
+> **状态（2026-12-30 晚）**：本文的问题数据来自实施前审计。**P0 已开始落地并完成**（字体栈、中文小字与对比度、编辑/预览统一、字重收敛、中文标题字距）；P1/P2 仍待做。实施结果见 §11。
 
 ## 0. 结论先行
 
@@ -170,11 +172,11 @@
 ## 9. 建议的落地顺序
 
 ### P0（先做，收益最大，改动集中）
-- [ ] 重排 UI/内容/衬线/等宽字体栈并补 Windows 回退；或引入本地 Inter + JetBrains Mono。
-- [ ] 为 `muted` 文字新增明确 token，移除信息性文本上的 `/50`、`/60`、`/70`。
-- [ ] 中文微文案最低 11px，正文基础 13px、阅读正文 14.5/15px；统一编辑器与预览字号/行高。
-- [ ] 去掉 `font-weight: 550/680`，收敛为 400/500/600/700。
-- [ ] 中文标题取消负字距。
+- [x] 重排 UI/内容/衬线/等宽字体栈并补 Windows 回退（本轮采用系统栈方案，未打包 Web Font）。
+- [x] 提高信息性 `muted` 文本的实色对比度，移除 `/50`–`/80` 的文本透明度，并加深 5 套亮色主题的 `--muted-foreground`。
+- [x] 中文微文案最低 11px；编辑区与预览统一为 14.5px / 28px；幻灯片舞台 17px。
+- [x] 去掉 `font-weight: 550/650/680`，收敛为 500/600/700。
+- [x] 中文标题取消负字距（CSS 级对 `html[lang='zh-CN']` 下的 h1–h6 置零）。
 
 ### P1（建立系统，随后分批迁移）
 - [ ] 建立 8 级 Typographic Tokens/语义类（Display、Page Title、Section、Card Title、Body、Label、Meta、Micro）。
@@ -189,10 +191,35 @@
 
 ---
 
-## 10. 本次评审未做的事
+## 10. 评审边界
 
-- 未改 UI 源码、未改字号/字体栈（仅新增本 Review 文档）。
-- 未执行生产构建；字体实测来自正在运行的 Windows dev server（Edge）+ 当前源码的静态统计。
+- 本文 §2–§7 的统计数据是 P0 实施前的审计基线；部分代码示例/描述（如 550/680 字重、15.5px 阅读字号）已在 P0 中修正。
+- 未执行生产构建；问题定位基于当前 Windows dev server（Edge）+ 源码静态统计。
 - 现有功能验证基线（`check`、`tsc`、Node 测试）保持通过。
 
-> 若要直接落地，建议先做 P0；P0 的改动基本集中在 `app/globals.css` 与少量高频组件，不会改动数据层与 API。
+## 11. P0 实施记录（2026-12-30）
+
+### 已完成
+
+| 项 | 结果 |
+| --- | --- |
+| 字体栈 | UI/正文栈改为 `Inter → Segoe UI Variable Text → Segoe UI → … → PingFang SC → Microsoft YaHei UI`；serif 增加 `Noto Serif CJK SC / STSong / SimSun`；mono 增加 `Cascadia Code / Cascadia Mono`。Windows Edge 实测：中文标题实际字体从 **Microsoft YaHei → Microsoft YaHei UI**，拉丁品牌字从 YaHei → **Segoe UI Variable**。 |
+| 中文小字 | 全站 JSX 中 8–10.5px 的 `text-[Npx]` 已清零，统一提升至 11px；`text-[11px]` 现约 438 处。 |
+| 对比度 | `text-muted-foreground/50`–`/80` 全部移除（0 处）；亮色主题 muted 基色加深（linear-light/daylight `#5f6877`、warm-paper `#6f6251`、matcha-sage `#52675f`、rose-dawn `#7c616a`），全不透明时 5 套亮色对比度达 5.0–5.5:1。 |
+| 阅读字号 | `.cm-editor` 与 `.md-preview` 统一为 14.5px / 1.93（≈28px）；笔记视图不再出现编辑器 15.5 / 预览 14.5 的错位；幻灯片主舞台为 17px。 |
+| 标题字体 | `.md-preview` 标题改为继承 `--content-font`，不再固定 sans。 |
+| 字重 | CSS 中仅保留 500 / 600 / 700；移除 550 / 650 / 680。 |
+| 中文标题字距 | `html[lang='zh-CN']` 下 h1–h6 `letter-spacing: 0`；笔记标题输入框、目录标题、系列标题等同步清理 `tracking-tight`。 |
+
+### 验证
+
+- Windows Edge（1440×900）实际加载 focus / notes（编辑+预览）/ tasks / settings / stickies / contacts / showcase；页面无 console/page error。
+- 实测编辑器 14.5px / 27.985px，预览 14.5px / 27.985px；`.md-preview h1` 600、letter-spacing normal。
+- `node scripts/check-imports.mjs`：134 个文件 0 错误 0 告警；`npx tsc --noEmit` 通过；`node --test tests/` 62 个用例全部通过。
+
+### 仍待做（未在本次 P0 范围）
+
+- 建立完整的 Typographic Tokens，迁移剩余 11.5/12.5/13.5 等半像素字号与工作台页面标题的 18–50px 差异（P1）。
+- 明确"正文字体"切换是否要变成全局 UI 字体；当前仍只作用于内容区（P1）。
+- 真正的品牌字体打包（Inter Variable / JetBrains Mono）仍未做；目前使用系统回退。若要跨机器一致的 Linear 风格，需要本地逐字体文件自托管（不走网络 CDN）。
+- 扩大 20×24px 的便利贴动作按钮、10px 色点的命中区域；收敛首屏说明性长句（P2）。

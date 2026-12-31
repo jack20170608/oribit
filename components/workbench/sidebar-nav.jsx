@@ -92,7 +92,7 @@ function AccordionSection({ title, open, onToggle, right, children }) {
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          className="group flex min-w-0 items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/65 transition-colors hover:text-foreground"
+          className="group flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
         >
           <ChevronDown
             size={12}
@@ -256,7 +256,7 @@ function GitCapsule() {
     >
       <GitBranch size={12} strokeWidth={1.75} className="shrink-0" />
       <span className="min-w-0 flex-1 truncate font-mono">{status.branch || 'main'}</span>
-      <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-px font-mono text-[9.5px] tabular-nums">{label}</span>
+      <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-px font-mono text-[11px] tabular-nums">{label}</span>
       <RefreshCw
         size={11}
         strokeWidth={1.75}
@@ -352,7 +352,7 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
               onClick={onToggleCollapsed}
               title="折叠侧栏"
               aria-label="折叠侧栏"
-              className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-accent hover:text-foreground"
+              className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <PanelLeftClose size={14} strokeWidth={1.75} />
             </button>
@@ -375,13 +375,13 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
                 <button
                   type="button"
                   onClick={resetTag}
-                  className="inline-flex h-5 items-center gap-1 rounded px-1.5 text-[10px] text-brand transition-colors hover:bg-brand/10"
+                  className="inline-flex h-5 items-center gap-1 rounded px-1.5 text-[11px] text-brand transition-colors hover:bg-brand/10"
                   title="清除全局标签筛选"
                 >
                   <RotateCcw size={10} strokeWidth={1.75} /> 重置
                 </button>
               ) : (
-                <span className="font-mono text-[9.5px] tabular-nums text-muted-foreground/50">{tags.length}</span>
+                <span className="font-mono text-[11px] tabular-nums text-muted-foreground">{tags.length}</span>
               )
             }
           >
@@ -398,13 +398,13 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
                     onChange={(e) => setTagQuery(e.target.value)}
                     placeholder="筛选标签…"
                     aria-label="筛选全局标签"
-                    className="h-6 w-full rounded-md border border-border bg-card pl-6 pr-2 font-mono text-[10.5px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-brand/60"
+                    className="h-6 w-full rounded-md border border-border bg-card pl-6 pr-2 font-mono text-[11px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60"
                   />
                 </div>
               ) : null}
               <div className="orbit-scroll flex max-h-[132px] flex-wrap gap-1 overflow-y-auto pr-0.5">
                 {filteredTags.length === 0 ? (
-                  <span className="px-1 text-[10.5px] text-muted-foreground/60">没有匹配的标签</span>
+                  <span className="px-1 text-[11px] text-muted-foreground">没有匹配的标签</span>
                 ) : (
                   filteredTags.map(([tag, count]) => {
                     const active = tagFilter === tag;
@@ -414,7 +414,7 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
                         type="button"
                         onClick={() => selectTag(tag)}
                         className={cn(
-                          'inline-flex h-5 max-w-full items-center gap-1 rounded border px-1.5 font-mono text-[10px] tabular-nums transition-all duration-150',
+                          'inline-flex h-5 max-w-full items-center gap-1 rounded border px-1.5 font-mono text-[11px] tabular-nums transition-all duration-150',
                           active
                             ? 'border-brand/45 bg-brand/12 text-brand'
                             : 'border-border/70 bg-card/50 text-muted-foreground hover:translate-x-[1px] hover:border-brand/30 hover:text-foreground',
@@ -437,17 +437,17 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
             <a href="/api/backup/zip" className={toolRowClass} title="导出整库 ZIP 快照">
               <Archive size={13} strokeWidth={1.75} className="shrink-0 transition-transform duration-150 group-hover:scale-110" />
               <span className="min-w-0 flex-1 truncate">ZIP 备份</span>
-              <span className="font-mono text-[9.5px] text-muted-foreground/50">.zip</span>
+              <span className="font-mono text-[11px] text-muted-foreground">.zip</span>
             </a>
             <a href="/api/export" className={toolRowClass} title="导出 JSON 备份">
               <FileJson size={13} strokeWidth={1.75} className="shrink-0 transition-transform duration-150 group-hover:scale-110" />
               <span className="min-w-0 flex-1 truncate">JSON 备份</span>
-              <span className="font-mono text-[9.5px] text-muted-foreground/50">.json</span>
+              <span className="font-mono text-[11px] text-muted-foreground">.json</span>
             </a>
             <Link href="/showcase" target="_blank" rel="noreferrer" className={toolRowClass} title="打开数字花园">
               <Sparkles size={13} strokeWidth={1.75} className="shrink-0 transition-transform duration-150 group-hover:scale-110" />
               <span className="min-w-0 flex-1 truncate">数字花园</span>
-              <span className="text-[9.5px] text-muted-foreground/50">↗</span>
+              <span className="text-[11px] text-muted-foreground">↗</span>
             </Link>
           </div>
         </AccordionSection>

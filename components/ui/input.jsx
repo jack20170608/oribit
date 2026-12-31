@@ -14,7 +14,7 @@ export const Textarea = forwardRef(function Textarea({ className, rows = 4, ...p
 export const Label = ({ className, children, htmlFor, hint, ...props }) => (
   <label htmlFor={htmlFor} className={cn('mb-1.5 flex items-center justify-between gap-2 text-[11.5px] font-medium text-muted-foreground', className)} {...props}>
     <span>{children}</span>
-    {hint ? <span className="text-[10.5px] opacity-70">{hint}</span> : null}
+    {hint ? <span className="text-[11px] opacity-70">{hint}</span> : null}
   </label>
 );
 

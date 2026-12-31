@@ -107,7 +107,7 @@ function GardenHeader({ garden, updatedLabel, tab, onTab, themeId, onThemeChange
                 >
                   Orbit Garden
                 </span>
-                <span className="hidden text-[9.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/70 lg:inline">
+                <span className="hidden text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground lg:inline">
                   Journal
                 </span>
               </span>
@@ -220,7 +220,7 @@ function GardenFooter({ stats, garden }) {
           <dl className="flex flex-wrap items-start gap-x-8 gap-y-4">
             {values.map((item) => (
               <div key={item.label} className="min-w-0">
-                <dt className="text-[10.5px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                <dt className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                   {item.label}
                 </dt>
                 <dd className="mt-0.5 whitespace-nowrap text-[21px] font-semibold leading-tight tracking-[-0.01em] text-foreground" style={SERIF}>
@@ -309,7 +309,7 @@ function ErrorState({ message, onRetry }) {
       <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-card text-muted-foreground">
         <AlertTriangle size={22} aria-hidden="true" />
       </span>
-      <p className="mt-6 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">Offline</p>
+      <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">Offline</p>
       <h1 className="mt-2 text-[26px] font-semibold tracking-[-0.01em] text-foreground sm:text-[30px]" style={SERIF}>
         花园的门暂时打不开
       </h1>
@@ -341,7 +341,7 @@ function EmptyGarden() {
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col items-center justify-center px-6 py-20 text-center">
       <GardenMark size={54} />
-      <p className="mt-6 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+      <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
         Nothing here yet
       </p>
       <h1 className="mt-2 text-[26px] font-semibold tracking-[-0.01em] text-foreground sm:text-[30px]" style={SERIF}>
@@ -759,7 +759,7 @@ function ArticlesTab({
             onChange={(event) => onQuery(event.target.value)}
             placeholder="搜索标题、摘要、正文或标签…"
             aria-label="搜索文章"
-            className="h-11 w-full min-w-0 rounded-xl border border-border bg-surface pl-10 pr-10 text-[13px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-brand/60 focus:ring-2 focus:ring-brand/15"
+            className="h-11 w-full min-w-0 rounded-xl border border-border bg-surface pl-10 pr-10 text-[13px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60 focus:ring-2 focus:ring-brand/15"
           />
           {query ? (
             <button

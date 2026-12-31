@@ -158,11 +158,11 @@ function AssetCard({ asset, selected, onSelect }) {
             <Icon size={30} className="text-muted-foreground" />
           </div>
         )}
-        <span className="absolute left-2 top-2 max-w-[calc(100%-16px)] truncate rounded-full border border-border/60 bg-background/80 px-2 py-[2px] text-[9.5px] font-medium text-muted-foreground backdrop-blur">
+        <span className="absolute left-2 top-2 max-w-[calc(100%-16px)] truncate rounded-full border border-border/60 bg-background/80 px-2 py-[2px] text-[11px] font-medium text-muted-foreground backdrop-blur">
           {asset.source === 'note' ? '笔记附件' : '资料库'}
         </span>
         {asset.kind === 'pdf' || asset.kind === 'video' || asset.kind === 'audio' ? (
-          <span className="absolute right-2 top-2 rounded-md border border-border/70 bg-background/85 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-foreground">
+          <span className="absolute right-2 top-2 rounded-md border border-border/70 bg-background/85 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-foreground">
             {asset.kind === 'pdf' ? 'PDF' : asset.kind === 'video' ? 'VIDEO' : 'AUDIO'}
           </span>
         ) : null}
@@ -171,7 +171,7 @@ function AssetCard({ asset, selected, onSelect }) {
         <div className="truncate text-[12px] font-medium text-foreground" title={asset.title || asset.filename}>
           {asset.title || asset.filename}
         </div>
-        <div className="mt-1 flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+        <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
           <span className="min-w-0 truncate">
             {meta.label}
             {asset.source === 'note' && asset.noteTitle ? ` · ${asset.noteTitle}` : ''}
@@ -183,12 +183,12 @@ function AssetCard({ asset, selected, onSelect }) {
             {tags.slice(0, 2).map((tag) => (
               <span
                 key={tag}
-                className="max-w-[82px] truncate rounded-full border border-border/60 bg-muted/50 px-1.5 py-[1px] text-[9.5px] text-muted-foreground"
+                className="max-w-[82px] truncate rounded-full border border-border/60 bg-muted/50 px-1.5 py-[1px] text-[11px] text-muted-foreground"
               >
                 #{tag}
               </span>
             ))}
-            {tags.length > 2 ? <span className="text-[9.5px] leading-5 text-muted-foreground">+{tags.length - 2}</span> : null}
+            {tags.length > 2 ? <span className="text-[11px] leading-5 text-muted-foreground">+{tags.length - 2}</span> : null}
           </div>
         ) : null}
       </div>
@@ -342,7 +342,7 @@ function AssetInspector({
             />
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="min-w-0 truncate text-[10.5px] text-muted-foreground">
+            <span className="min-w-0 truncate text-[11px] text-muted-foreground">
               {dirty ? '有未保存的修改' : '修改已同步'}
             </span>
             <Button
@@ -363,7 +363,7 @@ function AssetInspector({
           <span className="inline-flex items-center gap-1">
             <Link2 size={12} /> 被以下笔记引用
           </span>
-          <span className="text-[10.5px] tabular-nums">{refs.length} 篇</span>
+          <span className="text-[11px] tabular-nums">{refs.length} 篇</span>
         </div>
         {refs.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
@@ -854,7 +854,7 @@ export default function AssetsView() {
           <Icon size={14} className={active ? 'shrink-0 text-brand' : 'shrink-0'} />
           <span className="truncate">{cat.label}</span>
         </span>
-        <span className={cn('text-[10.5px] tabular-nums', active ? 'text-brand' : 'text-muted-foreground/80')}>
+        <span className={cn('text-[11px] tabular-nums', active ? 'text-brand' : 'text-muted-foreground')}>
           {categoryCounts[cat.id] ?? 0}
         </span>
       </button>
@@ -877,8 +877,8 @@ export default function AssetsView() {
               <Images size={14} />
             </span>
             <div className="min-w-0">
-              <div className="truncate text-[13px] font-semibold tracking-tight">资源库</div>
-              <div className="truncate text-[10px] text-muted-foreground">
+              <div className="truncate text-[13px] font-semibold">资源库</div>
+              <div className="truncate text-[11px] text-muted-foreground">
                 {stats.total} 个文件 · {formatBytes(stats.totalSize)}
               </div>
             </div>
@@ -980,7 +980,7 @@ export default function AssetsView() {
                       </span>
                       <span
                         className={cn(
-                          'min-w-0 max-w-[55%] shrink-0 truncate text-[10.5px]',
+                          'min-w-0 max-w-[55%] shrink-0 truncate text-[11px]',
                           item.status === 'error' ? 'text-destructive' : 'text-muted-foreground',
                         )}
                         title={item.status === 'error' ? item.error : formatBytes(item.size)}
@@ -1296,7 +1296,7 @@ export default function AssetsView() {
                 <div key={source}>
                   <div className="mb-1.5 flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
                     <span>{source === 'note' ? '笔记附件中未被正文引用' : '资料库中未被笔记引用 / 游离文件'}</span>
-                    <span className="text-[10.5px] tabular-nums">{list.length}</span>
+                    <span className="text-[11px] tabular-nums">{list.length}</span>
                   </div>
                   <ul className="space-y-1 rounded-[12px] border border-border/70 bg-card/40 p-2">
                     {list.map((item) => (
@@ -1308,7 +1308,7 @@ export default function AssetsView() {
                           <div className="truncate font-medium text-foreground/90" title={item.title || item.filename}>
                             {item.title || item.filename}
                           </div>
-                          <div className="truncate text-[10.5px] text-muted-foreground" title={item.relPath || item.path || item.noteTitle}>
+                          <div className="truncate text-[11px] text-muted-foreground" title={item.relPath || item.path || item.noteTitle}>
                             {source === 'note'
                               ? `${item.noteTitle || '笔记'} · ${item.path || item.filename}`
                               : item.relPath || item.filename}
@@ -1316,7 +1316,7 @@ export default function AssetsView() {
                         </div>
                         <div className="flex shrink-0 items-center gap-1.5">
                           {item.stray ? <Badge tone="warning">游离文件</Badge> : null}
-                          <span className="text-[10.5px] tabular-nums text-muted-foreground">{formatBytes(item.size)}</span>
+                          <span className="text-[11px] tabular-nums text-muted-foreground">{formatBytes(item.size)}</span>
                         </div>
                       </li>
                     ))}

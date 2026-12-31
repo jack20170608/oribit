@@ -315,7 +315,7 @@ export function BookmarkEditorDialog({ open, bookmark = null, groups = [], notes
               {error}
             </p>
           ) : null}
-          <p className="mt-1.5 text-[10.5px] leading-relaxed text-muted-foreground/70">
+          <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
             仅支持 http / https，未填写协议时会自动补全 https://。
           </p>
         </Field>
@@ -433,12 +433,12 @@ export function BookmarkEditorDialog({ open, bookmark = null, groups = [], notes
                   />
                   <FileText size={12} className="shrink-0 text-muted-foreground" />
                   <span className="min-w-0 flex-1 truncate">{note.title || '未命名笔记'}</span>
-                  <span className="shrink-0 text-[10px] text-muted-foreground">{relativeTime(note.updatedAt)}</span>
+                  <span className="shrink-0 text-[11px] text-muted-foreground">{relativeTime(note.updatedAt)}</span>
                 </label>
               ))
             )}
             {candidates.length >= 50 ? (
-              <div className="px-2 pb-1 pt-1.5 text-[10.5px] text-muted-foreground">
+              <div className="px-2 pb-1 pt-1.5 text-[11px] text-muted-foreground">
                 仅显示前 50 篇，输入关键词可缩小范围
               </div>
             ) : null}
@@ -564,7 +564,7 @@ export function GroupDialog({ open, mode = 'create', group = null, groups = [], 
           </Select>
         </Field>
         {editing ? (
-          <p className="text-[10.5px] leading-relaxed text-muted-foreground/70">
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
             移动分组只会改变它在分组树中的位置，分组内的书签保持不变。
           </p>
         ) : null}
@@ -709,7 +709,7 @@ export function ImportBookmarksDialog({ open, groups = [], defaultGroupId = '', 
               ].map(([label, value]) => (
                 <div key={label} className="rounded-[10px] border border-border/70 bg-card/60 px-3 py-2.5">
                   <div className="text-[18px] font-semibold leading-none tabular-nums text-foreground">{value}</div>
-                  <div className="mt-1.5 text-[10.5px] text-muted-foreground">{label}</div>
+                  <div className="mt-1.5 text-[11px] text-muted-foreground">{label}</div>
                 </div>
               ))}
             </div>
@@ -744,7 +744,7 @@ export function ImportBookmarksDialog({ open, groups = [], defaultGroupId = '', 
                 <span className="block truncate text-[12.5px] font-medium text-foreground">
                   {fileName || (reading ? '正在读取文件…' : '选择书签 HTML 文件')}
                 </span>
-                <span className="mt-0.5 block text-[10.5px] text-muted-foreground">
+                <span className="mt-0.5 block text-[11px] text-muted-foreground">
                   {fileName
                     ? `${Math.max(1, Math.round(html.length / 1024))} KB · 点击可更换文件`
                     : '支持 .html / .htm，文件只在本机读取'}
@@ -756,7 +756,7 @@ export function ImportBookmarksDialog({ open, groups = [], defaultGroupId = '', 
 
           <div className="flex items-center gap-3">
             <div className="h-px flex-1 bg-border/70" />
-            <span className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground/60">或粘贴 HTML</span>
+            <span className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">或粘贴 HTML</span>
             <div className="h-px flex-1 bg-border/70" />
           </div>
 
@@ -794,7 +794,7 @@ export function ImportBookmarksDialog({ open, groups = [], defaultGroupId = '', 
             </p>
           ) : null}
 
-          <p className="rounded-[12px] border border-border/60 bg-card/40 px-3 py-2.5 text-[10.5px] leading-relaxed text-muted-foreground">
+          <p className="rounded-[12px] border border-border/60 bg-card/40 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
             <span className="font-medium text-foreground/80">怎么导出？</span> Chrome / Edge：书签管理器 → 右上角 ⋮ → 导出书签；Firefox：书签 → 管理书签 → 导入和备份 → 导出书签为 HTML。
           </p>
         </div>
@@ -922,7 +922,7 @@ export function DuplicatesDialog({ open, onClose, onMerged }) {
               </Badge>
               <span>共 {totalDupes} 条书签，合并后只保留每组 1 条</span>
               {loading ? (
-                <span className="inline-flex items-center gap-1.5 text-[10.5px] text-muted-foreground/70">
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <Spinner size={10} /> 刷新中…
                 </span>
               ) : null}
@@ -932,7 +932,7 @@ export function DuplicatesDialog({ open, onClose, onMerged }) {
                 <div key={g.url || gi} className="orbit-card overflow-hidden">
                   <div className="flex items-center gap-2 border-b border-border/70 bg-muted/25 px-3 py-2">
                     <Link2 size={12} className="shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 flex-1 truncate font-mono text-[10.5px] text-muted-foreground" title={g.url}>
+                    <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground" title={g.url}>
                       {g.url}
                     </span>
                     <Badge tone="warning">{g.count ?? g.bookmarks?.length ?? 0} 条</Badge>
@@ -949,7 +949,7 @@ export function DuplicatesDialog({ open, onClose, onMerged }) {
                               <Star size={11} className="shrink-0 text-warning" fill="currentColor" aria-label="已置顶" />
                             ) : null}
                           </div>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10.5px] text-muted-foreground">
+                          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-muted-foreground">
                             <span>添加于 {relativeTime(b.createdAt)}</span>
                             {b.tags?.length ? <span className="truncate">· {b.tags.slice(0, 4).join('、')}</span> : null}
                             {b.linkedNoteIds?.length ? <span>· 关联 {b.linkedNoteIds.length} 篇笔记</span> : null}
@@ -1118,13 +1118,13 @@ export function DeadLinksDialog({ open, ids = [], visibleCount = 0, onClose }) {
                 失效 {data.broken}
               </Badge>
               {running ? (
-                <span className="inline-flex items-center gap-1.5 text-[10.5px] text-muted-foreground/70">
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <Spinner size={10} /> 重新检测中…
                 </span>
               ) : null}
             </span>
           </div>
-          {capNote ? <p className="text-[10.5px] leading-relaxed text-muted-foreground/70">{capNote}</p> : null}
+          {capNote ? <p className="text-[11px] leading-relaxed text-muted-foreground">{capNote}</p> : null}
           {data.broken > 0 ? (
             <div className="flex flex-wrap items-center gap-1.5">
               <ToggleChip active={filter === 'all'} onClick={() => setFilter('all')}>
@@ -1167,13 +1167,13 @@ export function DeadLinksDialog({ open, ids = [], visibleCount = 0, onClose }) {
                     <span className="block truncate text-[12px] font-medium text-foreground">
                       {r.title || hostOf(r.url) || r.url}
                     </span>
-                    <span className="mt-0.5 block truncate font-mono text-[10px] text-muted-foreground">{r.url}</span>
+                    <span className="mt-0.5 block truncate font-mono text-[11px] text-muted-foreground">{r.url}</span>
                   </span>
                   <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
                     {!r.ok && r.status ? <Badge tone="danger">HTTP {r.status}</Badge> : null}
                     {r.ok && r.status ? <Badge tone="neutral">HTTP {r.status}</Badge> : null}
                     {!r.ok && r.error ? (
-                      <span className="max-w-[150px] truncate text-[10.5px] text-destructive" title={r.error}>
+                      <span className="max-w-[150px] truncate text-[11px] text-destructive" title={r.error}>
                         {r.error}
                       </span>
                     ) : null}
@@ -1183,7 +1183,7 @@ export function DeadLinksDialog({ open, ids = [], visibleCount = 0, onClose }) {
               ))}
             </div>
           )}
-          <p className="text-[10.5px] leading-relaxed text-muted-foreground/70">
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
             失效可能是对方网站临时故障、做了反爬限制或需要登录；确认无法访问后，可以在书签卡片上删除或编辑地址。
           </p>
         </div>
@@ -1241,7 +1241,7 @@ export function BookmarkletDialog({ open, onClose }) {
     >
       <div className="space-y-4">
         <div className="rounded-[14px] border border-border/70 bg-card/50 p-4">
-          <div className="mb-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
+          <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             ① 拖到浏览器书签栏
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -1264,12 +1264,12 @@ export function BookmarkletDialog({ open, onClose }) {
             >
               <Zap size={14} /> Bookmarklet · 收藏到 Orbit
             </a>
-            <span className="inline-flex items-center gap-1.5 text-[10.5px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
               <MousePointerClick size={12} /> 按住按钮，拖到书签栏后松手
             </span>
           </div>
           <p className="mt-3 break-words text-[11px] leading-relaxed text-muted-foreground">
-            收藏地址为 <code className="rounded bg-muted px-1 py-0.5 font-mono text-[10.5px] text-foreground/80">{origin || '…'}</code>
+            收藏地址为 <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px] text-foreground/80">{origin || '…'}</code>
             ，点击后会打开「收藏到 Orbit」页面，自动保存当前网页的标题和链接。
           </p>
         </div>
@@ -1282,29 +1282,29 @@ export function BookmarkletDialog({ open, onClose }) {
           ].map(([step, title, text]) => (
             <div key={step} className="rounded-[12px] border border-border/60 bg-background/30 p-3">
               <div className="flex items-center gap-2">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/12 text-[10px] font-semibold text-brand">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/12 text-[11px] font-semibold text-brand">
                   {step}
                 </span>
                 <span className="text-[11.5px] font-semibold text-foreground">{title}</span>
               </div>
-              <p className="mt-1.5 text-[10.5px] leading-relaxed text-muted-foreground">{text}</p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">{text}</p>
             </div>
           ))}
         </div>
 
         <div>
           <div className="mb-1.5 flex items-center justify-between gap-2">
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               或手动创建书签
             </span>
             <Button variant="outline" size="xs" onClick={copyCode} disabled={!code}>
               <Copy size={12} /> 复制代码
             </Button>
           </div>
-          <pre className="orbit-scroll max-h-28 whitespace-pre-wrap break-all rounded-[12px] border border-border/70 bg-background/60 p-3 font-mono text-[10px] leading-relaxed text-muted-foreground">
+          <pre className="orbit-scroll max-h-28 whitespace-pre-wrap break-all rounded-[12px] border border-border/70 bg-background/60 p-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
             {code || '生成中…'}
           </pre>
-          <p className="mt-1.5 text-[10.5px] leading-relaxed text-muted-foreground/70">
+          <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
             手动创建：在浏览器新建一个书签，名称填「收藏到 Orbit」，网址粘贴上面的整段代码即可。若点击后没有弹出页面，请在浏览器地址栏允许本站弹出窗口。
           </p>
         </div>
@@ -1411,10 +1411,10 @@ export function ClipNoteDialog({ open, folders = [], onClose, onClipped }) {
               {result.note?.title || '剪藏笔记'}
             </div>
             {result.page?.url ? (
-              <div className="mt-1 break-all font-mono text-[10px] text-muted-foreground">{result.page.url}</div>
+              <div className="mt-1 break-all font-mono text-[11px] text-muted-foreground">{result.page.url}</div>
             ) : null}
             <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-              正文已转为 Markdown，并打好 <code className="rounded bg-muted px-1 py-0.5 text-[10px]">clipped</code> 标签，可以在笔记模块里继续编辑。
+              正文已转为 Markdown，并打好 <code className="rounded bg-muted px-1 py-0.5 text-[11px]">clipped</code> 标签，可以在笔记模块里继续编辑。
             </p>
           </div>
         </div>
@@ -1463,7 +1463,7 @@ export function ClipNoteDialog({ open, folders = [], onClose, onClipped }) {
               </Select>
             </Field>
           </div>
-          <p className="rounded-[12px] border border-border/60 bg-card/40 px-3 py-2.5 text-[10.5px] leading-relaxed text-muted-foreground">
+          <p className="rounded-[12px] border border-border/60 bg-card/40 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
             仅支持 http / https 链接。抓取正文需要网页可以公开访问，可能需要几秒钟；付费墙、登录页或纯动态渲染的页面可能只能剪藏到很少的内容。
           </p>
         </div>

@@ -138,7 +138,7 @@ function ThemePreview({ theme }) {
       style={{ background: bg, boxShadow: 'inset 0 0 0 1px var(--border)' }}
     >
       <div
-        className="absolute left-1.5 top-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-[5px] text-[8px] font-bold"
+        className="absolute left-1.5 top-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-[5px] text-[11px] font-bold"
         style={{ background: brand, color: brandText }}
       >
         O
@@ -174,7 +174,7 @@ function ThemeCard({ theme, active, onSelect }) {
         <span className="min-w-0 truncate text-[11px] font-medium text-foreground">{theme.name}</span>
         {active ? <CheckCircle2 size={12} className="shrink-0 text-brand" /> : null}
       </div>
-      <div className="mt-0.5 truncate text-[9.5px] text-muted-foreground">{theme.hint}</div>
+      <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{theme.hint}</div>
     </button>
   );
 }
@@ -771,7 +771,7 @@ export default function SettingsView() {
             </p>
           </div>
           {diag?.resolvedPaths?.dataRoot ? (
-            <div className="hidden max-w-full items-center gap-2 rounded-full border border-border/70 bg-card/50 px-3 py-1.5 text-[10.5px] text-muted-foreground md:flex">
+            <div className="hidden max-w-full items-center gap-2 rounded-full border border-border/70 bg-card/50 px-3 py-1.5 text-[11px] text-muted-foreground md:flex">
               <HardDrive size={12} className="shrink-0 text-brand" />
               <span className="truncate font-mono" title={diag.resolvedPaths.dataRoot}>
                 {diag.resolvedPaths.dataRoot}
@@ -824,7 +824,7 @@ export default function SettingsView() {
                 <div>
                   <div className="mb-2 flex flex-wrap items-center gap-2 text-[11.5px] font-medium text-muted-foreground">
                     <Moon size={12} /> 暗色主题
-                    <span className="text-[10.5px] font-normal opacity-70">{DARK_THEMES.length} 套</span>
+                    <span className="text-[11px] font-normal opacity-70">{DARK_THEMES.length} 套</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                     {DARK_THEMES.map((theme) => (
@@ -841,7 +841,7 @@ export default function SettingsView() {
                 <div>
                   <div className="mb-2 flex flex-wrap items-center gap-2 text-[11.5px] font-medium text-muted-foreground">
                     <Sun size={12} /> 亮色主题
-                    <span className="text-[10.5px] font-normal opacity-70">{LIGHT_THEMES.length} 套</span>
+                    <span className="text-[11px] font-normal opacity-70">{LIGHT_THEMES.length} 套</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                     {LIGHT_THEMES.map((theme) => (
@@ -860,7 +860,7 @@ export default function SettingsView() {
                 <div>
                   <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
                     <div className="text-[11.5px] font-medium text-muted-foreground">强调色</div>
-                    <div className="text-[10.5px] text-muted-foreground">「跟随主题」使用主题自带的品牌色</div>
+                    <div className="text-[11px] text-muted-foreground">「跟随主题」使用主题自带的品牌色</div>
                   </div>
                   <div className="flex flex-wrap gap-x-3 gap-y-3">
                     {ACCENTS.map((accent) => {
@@ -890,7 +890,7 @@ export default function SettingsView() {
                           >
                             {active ? <Check size={13} style={{ color: checkColor }} /> : null}
                           </span>
-                          <span className={cn('text-[10px]', active ? 'font-medium text-foreground' : 'text-muted-foreground')}>
+                          <span className={cn('text-[11px]', active ? 'font-medium text-foreground' : 'text-muted-foreground')}>
                             {accent.name}
                           </span>
                         </button>
@@ -930,7 +930,7 @@ export default function SettingsView() {
                             留一点空白，给想法生长。
                           </div>
                           <div
-                            className="mt-0.5 truncate text-[10px] text-muted-foreground"
+                            className="mt-0.5 truncate text-[11px] text-muted-foreground"
                             style={{ fontFamily: font.stack }}
                           >
                             The quick brown fox · 0123
@@ -1053,7 +1053,7 @@ export default function SettingsView() {
                     </div>
                   ) : null}
 
-                  <p className="mt-2.5 flex items-start gap-1.5 text-[10.5px] leading-relaxed text-muted-foreground">
+                  <p className="mt-2.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
                     <Info size={12} className="mt-0.5 shrink-0" />
                     更改数据根目录时，「保存」只写入配置，数据不会自动搬家；「保存并迁移」会把现有数据复制到新目录，目标目录必须为空或不存在，原目录会保留。
                   </p>
@@ -1073,7 +1073,7 @@ export default function SettingsView() {
                           ].map(([label, value]) => (
                             <div key={label} className="flex items-start justify-between gap-3 text-[11px]">
                               <dt className="shrink-0 text-muted-foreground">{label}</dt>
-                              <dd className="min-w-0 break-all text-right font-mono text-[10.5px] text-foreground/80">
+                              <dd className="min-w-0 break-all text-right font-mono text-[11px] text-foreground/80">
                                 {value || '—'}
                               </dd>
                             </div>
@@ -1097,7 +1097,7 @@ export default function SettingsView() {
                           <Badge tone="neutral">node {diag.node || '—'}</Badge>
                           <Badge tone="neutral">platform {diag.platform || '—'}</Badge>
                         </div>
-                        <div className="mt-3 text-[10.5px] text-muted-foreground">数据规模</div>
+                        <div className="mt-3 text-[11px] text-muted-foreground">数据规模</div>
                         {counts ? (
                           <div className="mt-1.5 grid grid-cols-3 gap-1.5">
                             {[
@@ -1112,7 +1112,7 @@ export default function SettingsView() {
                                 key={label}
                                 className="rounded-[9px] border border-border/60 bg-card/50 px-2 py-1.5 text-center"
                               >
-                                <div className="text-[10px] text-muted-foreground">{label}</div>
+                                <div className="text-[11px] text-muted-foreground">{label}</div>
                                 <div className="text-[12.5px] font-semibold tabular-nums text-foreground">{value ?? 0}</div>
                               </div>
                             ))}
@@ -1193,7 +1193,7 @@ export default function SettingsView() {
                     <div className="flex items-center gap-1.5 text-[12px] font-medium text-foreground">
                       <History size={13} className="text-brand" /> 本地滚动版本历史
                     </div>
-                    <div className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">
+                    <div className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
                       开启后每篇笔记的 .history/ 会保留最近快照
                     </div>
                   </div>
@@ -1459,7 +1459,7 @@ export default function SettingsView() {
                   </div>
                   <p className="mt-1.5 flex-1 text-[11px] leading-relaxed text-muted-foreground">
                     用整库 ZIP 覆盖当前数据目录中的全部数据文件。系统会在覆盖前自动把现有数据复制为
-                    <span className="mx-1 font-mono text-[10.5px] text-foreground/80">&lt;dataRoot&gt;.pre-restore-&lt;时间&gt;</span>
+                    <span className="mx-1 font-mono text-[11px] text-foreground/80">&lt;dataRoot&gt;.pre-restore-&lt;时间&gt;</span>
                     回滚备份，方便找回旧数据；存储路径配置保持不变。
                   </p>
                   <div className="mt-3">
@@ -1482,7 +1482,7 @@ export default function SettingsView() {
                     上次 ZIP 还原：{formatDate(lastRestore.restoredAt, true)} · {lastRestore.files} 个文件
                   </div>
                   {lastRestore.rollbackDir ? (
-                    <div className="mt-1 break-all font-mono text-[10.5px] opacity-80">
+                    <div className="mt-1 break-all font-mono text-[11px] opacity-80">
                       回滚备份：{lastRestore.rollbackDir}
                     </div>
                   ) : null}
@@ -1521,7 +1521,7 @@ export default function SettingsView() {
                       <p className="mt-1 max-w-xl text-[11.5px] leading-relaxed text-muted-foreground">
                         初始化后会生成 .gitignore（忽略 .bak、临时文件与本地历史），之后可以通过「同步提交」记录每次备份并推送到远程仓库。
                       </p>
-                      <div className="mt-2 flex items-start gap-1.5 text-[10.5px] text-muted-foreground">
+                      <div className="mt-2 flex items-start gap-1.5 text-[11px] text-muted-foreground">
                         <FolderOpen size={12} className="mt-0.5 shrink-0" />
                         <span className="min-w-0 break-all font-mono">{git.root}</span>
                       </div>
@@ -1560,7 +1560,7 @@ export default function SettingsView() {
                           key={tile.label}
                           className="min-w-0 rounded-[13px] border border-border/70 bg-card/45 p-2.5"
                         >
-                          <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
                             <span className="truncate">{tile.label}</span>
                             <Icon size={12} className="shrink-0" />
                           </div>
@@ -1585,13 +1585,13 @@ export default function SettingsView() {
 
                   {git.lastCommit ? (
                     <div className="rounded-[13px] border border-border/70 bg-card/40 p-3">
-                      <div className="flex items-center gap-1.5 text-[10.5px] text-muted-foreground">
+                      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                         <GitCommitHorizontal size={12} /> 最近一次提交
                       </div>
                       <div className="mt-1 break-words text-[12px] font-medium text-foreground">
                         {git.lastCommit.subject}
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-muted-foreground">
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
                         <span className="font-mono">{String(git.lastCommit.hash || '').slice(0, 7)}</span>
                         {git.lastCommit.author ? <span>{git.lastCommit.author}</span> : null}
                         <span>{formatDate(git.lastCommit.date, true)}</span>
@@ -1608,7 +1608,7 @@ export default function SettingsView() {
                       <summary className="cursor-pointer select-none text-[11px] text-muted-foreground transition-colors hover:text-foreground">
                         查看变更文件（{git.dirtyCount}）
                       </summary>
-                      <ul className="orbit-scroll mt-2 max-h-40 space-y-1 overflow-y-auto rounded-[11px] border border-border/60 bg-card/40 p-2.5 font-mono text-[10.5px] text-foreground/80">
+                      <ul className="orbit-scroll mt-2 max-h-40 space-y-1 overflow-y-auto rounded-[11px] border border-border/60 bg-card/40 p-2.5 font-mono text-[11px] text-foreground/80">
                         {dirtyFiles.map((line) => (
                           <li key={line} className="break-all">
                             {line}
@@ -1618,7 +1618,7 @@ export default function SettingsView() {
                     </details>
                   ) : null}
 
-                  <div className="flex items-start gap-1.5 text-[10.5px] text-muted-foreground">
+                  <div className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
                     <FolderOpen size={12} className="mt-0.5 shrink-0" />
                     <span className="min-w-0 break-all font-mono">仓库位置：{git.root}</span>
                   </div>
@@ -1654,12 +1654,12 @@ export default function SettingsView() {
                         <span className="text-[11.5px] text-muted-foreground">提交后推送到远程</span>
                       </div>
                       {!git.hasRemote ? (
-                        <span className="text-[10.5px] text-muted-foreground">
+                        <span className="text-[11px] text-muted-foreground">
                           未配置远程仓库，只做本地提交
                         </span>
                       ) : null}
                     </div>
-                    <p className="mt-2 text-[10.5px] leading-relaxed text-muted-foreground">
+                    <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
                       同步会先刷盘并执行 git add -A、git commit。若推送失败，本地提交仍会保留，失败原因会单独提示。
                     </p>
                   </div>

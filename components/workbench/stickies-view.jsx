@@ -202,7 +202,7 @@ function SearchField({ value, onChange, placeholder, ariaLabel, className }) {
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className="min-w-0 flex-1 bg-transparent text-[12px] text-foreground outline-none placeholder:text-muted-foreground/75 [&::-webkit-search-cancel-button]:hidden"
+        className="min-w-0 flex-1 bg-transparent text-[12px] text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button
@@ -227,7 +227,7 @@ function ColorDots({ value, onChange, size = 20, withAll = false, allActive = fa
           onClick={onAll}
           aria-pressed={allActive}
           className={cn(
-            'h-6 rounded-full border px-2 text-[10.5px] font-medium transition-colors',
+            'h-6 rounded-full border px-2 text-[11px] font-medium transition-colors',
             allActive
               ? 'border-brand/35 bg-brand/14 text-brand'
               : 'border-border text-muted-foreground hover:border-foreground/25 hover:text-foreground',
@@ -1042,13 +1042,13 @@ export default function StickiesView() {
           </p>
         </div>
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/50 px-2.5 py-1 text-[10.5px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/50 px-2.5 py-1 text-[11px] text-muted-foreground">
             <Lock size={10} strokeWidth={1.75} />
             <span>默认私密</span>
             <span className="h-2.5 w-px bg-border" />
             <Globe size={10} strokeWidth={1.75} /> 公开 {publicCount}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/50 px-2.5 py-1 text-[10.5px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/50 px-2.5 py-1 text-[11px] text-muted-foreground">
             <StickyNote size={11} strokeWidth={1.75} className="text-[var(--sem-amber)]" />
             {hasFilters ? (
               <>
@@ -1084,7 +1084,7 @@ export default function StickiesView() {
       {/* Filters + tidy */}
       <div className="orbit-panel mb-2 flex flex-col gap-2 px-2.5 py-2">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-          <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             <Tag size={11} strokeWidth={1.75} /> 颜色
           </span>
           <ColorDots
@@ -1113,7 +1113,7 @@ export default function StickiesView() {
             </button>
           ) : null}
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 text-[10.5px] text-muted-foreground/65 xl:inline-flex">
+            <span className="hidden items-center gap-1.5 text-[11px] text-muted-foreground xl:inline-flex">
               拖动顶部移动 · 拖右边 / 下边 / 右下角缩放
             </span>
             <button
@@ -1131,7 +1131,7 @@ export default function StickiesView() {
 
         {tagOptions.length > 0 ? (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-0.5 inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">
+            <span className="mr-0.5 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               <Tag size={11} strokeWidth={1.75} /> 标签
             </span>
             <ToggleChip active={!tag} onClick={() => setTag('')}>
@@ -1181,7 +1181,7 @@ export default function StickiesView() {
                 telemetry = '保存中…';
               }
               const actionBtn =
-                'flex h-6 w-5 shrink-0 items-center justify-center rounded-md text-foreground/55 transition-colors hover:bg-background/40 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40';
+                'flex h-6 w-5 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background/40 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40';
 
               return (
                 <div
@@ -1335,12 +1335,12 @@ export default function StickiesView() {
                     }}
                     placeholder="写点什么…"
                     aria-label={`便利贴内容：${cardTitle}`}
-                    className="orbit-scroll min-h-0 w-full flex-1 resize-none border-0 bg-transparent px-3 py-2 text-[13px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/50"
+                    className="orbit-scroll min-h-0 w-full flex-1 resize-none border-0 bg-transparent px-3 py-2 text-[13px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
                   />
 
                   {/* Tag chips + telemetry */}
                   <div
-                    className="flex h-8 shrink-0 items-center gap-1 px-2 text-[10px]"
+                    className="flex h-8 shrink-0 items-center gap-1 px-2 text-[11px]"
                     style={{ borderTop: `1px solid ${tone.border}` }}
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
@@ -1364,7 +1364,7 @@ export default function StickiesView() {
                           onFocus={(e) => e.currentTarget.select()}
                           placeholder="标签，逗号分隔"
                           aria-label="标签（逗号分隔）"
-                          className="h-6 w-32 min-w-0 rounded border border-foreground/20 bg-background/50 px-1.5 font-mono text-[10.5px] text-foreground outline-none focus:border-brand/60"
+                          className="h-6 w-32 min-w-0 rounded border border-foreground/20 bg-background/50 px-1.5 font-mono text-[11px] text-foreground outline-none focus:border-brand/60"
                         />
                       ) : (
                         <>
@@ -1374,14 +1374,14 @@ export default function StickiesView() {
                               type="button"
                               onClick={() => setTag(tag === t ? '' : t)}
                               title={`按标签 #${t} 筛选`}
-                              className="max-w-[76px] shrink-0 truncate rounded-full border px-1.5 py-px text-[9.5px] text-foreground/70 transition-colors hover:text-foreground"
+                              className="max-w-[76px] shrink-0 truncate rounded-full border px-1.5 py-px text-[11px] text-muted-foreground transition-colors hover:text-foreground"
                               style={{ borderColor: tone.border }}
                             >
                               #{t}
                             </button>
                           ))}
                           {tags.length > 2 ? (
-                            <span className="shrink-0 text-[9.5px] text-foreground/45" title={tags.join(', ')}>
+                            <span className="shrink-0 text-[11px] text-muted-foreground" title={tags.join(', ')}>
                               +{tags.length - 2}
                             </span>
                           ) : null}
@@ -1393,7 +1393,7 @@ export default function StickiesView() {
                             }}
                             title="编辑标签"
                             aria-label={`编辑标签：${cardTitle}`}
-                            className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-foreground/45 opacity-0 transition-opacity hover:bg-background/40 hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
+                            className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-background/40 hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
                           >
                             <Tag size={10} strokeWidth={1.75} />
                           </button>
@@ -1402,7 +1402,7 @@ export default function StickiesView() {
                     </div>
                     <span
                       className={cn(
-                        'shrink-0 whitespace-nowrap text-right font-mono text-[9.5px] tabular-nums text-foreground/50',
+                        'shrink-0 whitespace-nowrap text-right font-mono text-[11px] tabular-nums text-muted-foreground',
                         interacting && 'font-semibold text-foreground/75',
                       )}
                       title={`创建于 ${formatDate(s.createdAt, true) || '—'} · 更新于 ${formatDate(s.updatedAt, true) || '—'}`}

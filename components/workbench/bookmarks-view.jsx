@@ -173,7 +173,7 @@ function GroupTree({
             onClick={() => (hasChildren ? onToggleCollapse(node.id) : onSelect(node.id))}
             aria-label={hasChildren ? `${isCollapsed ? '展开' : '折叠'}分组 ${node.name}` : `打开分组 ${node.name}`}
             aria-expanded={hasChildren ? !isCollapsed : undefined}
-            className="flex h-7 w-5 shrink-0 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:text-foreground"
+            className="flex h-7 w-5 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
           >
             {hasChildren ? (
               isCollapsed ? (
@@ -198,10 +198,10 @@ function GroupTree({
                 {node.icon}
               </span>
             ) : (
-              <Folder size={13} className={cn('shrink-0', active ? 'text-brand' : 'text-muted-foreground/70')} />
+              <Folder size={13} className={cn('shrink-0', active ? 'text-brand' : 'text-muted-foreground')} />
             )}
             <span className="truncate">{node.name}</span>
-            <span className="ml-auto shrink-0 pl-1 text-[10px] tabular-nums text-muted-foreground/70">
+            <span className="ml-auto shrink-0 pl-1 text-[11px] tabular-nums text-muted-foreground">
               {counts.get(node.id) ?? 0}
             </span>
           </button>
@@ -218,7 +218,7 @@ function GroupTree({
               onClick={() => onCreateChild(node.id)}
               title="新建子分组"
               aria-label={`在 ${node.name} 下新建子分组`}
-              className="rounded-md p-1 text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
+              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <FolderPlus size={12} />
             </button>
@@ -227,7 +227,7 @@ function GroupTree({
               onClick={() => onEdit(node)}
               title="重命名 / 移动分组"
               aria-label={`重命名或移动分组 ${node.name}`}
-              className="rounded-md p-1 text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
+              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <Pencil size={12} />
             </button>
@@ -236,7 +236,7 @@ function GroupTree({
               onClick={() => onDelete(node)}
               title="删除分组"
               aria-label={`删除分组 ${node.name}`}
-              className="rounded-md p-1 text-muted-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive"
+              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
             >
               <Trash2 size={12} />
             </button>
@@ -298,7 +298,7 @@ function BookmarkCard({ bookmark: b, groupName, busy, onCopy, onEdit, onPin, onC
           >
             {b.title || host || '未命名书签'}
           </a>
-          <div className="mt-0.5 flex min-w-0 items-center gap-1 text-[10.5px] text-muted-foreground">
+          <div className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
             <Globe size={10} className="shrink-0" />
             <span className="truncate">{host}</span>
             {groupName ? (
@@ -320,7 +320,7 @@ function BookmarkCard({ bookmark: b, groupName, busy, onCopy, onEdit, onPin, onC
             'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors disabled:pointer-events-none disabled:opacity-45',
             b.pinned
               ? 'bg-warning/12 text-warning hover:bg-warning/20'
-              : 'text-muted-foreground/70 hover:bg-muted hover:text-foreground',
+              : 'text-muted-foreground hover:bg-muted hover:text-foreground',
           )}
         >
           {busy === 'pin' ? <Spinner size={12} /> : <Star size={14} fill={b.pinned ? 'currentColor' : 'none'} />}
@@ -332,7 +332,7 @@ function BookmarkCard({ bookmark: b, groupName, busy, onCopy, onEdit, onPin, onC
           {b.description}
         </p>
       ) : (
-        <p className="mt-2.5 text-[11.5px] italic leading-relaxed text-muted-foreground/50">
+        <p className="mt-2.5 text-[11.5px] italic leading-relaxed text-muted-foreground">
           暂无描述，点击编辑可以补充备注。
         </p>
       )}
@@ -361,7 +361,7 @@ function BookmarkCard({ bookmark: b, groupName, busy, onCopy, onEdit, onPin, onC
 
       <div className="mt-auto pt-3">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-border/60 pt-2">
-          <span className="inline-flex min-w-0 items-center gap-1.5 text-[10px] text-muted-foreground">
+          <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
             <Clock size={10} className="shrink-0" />
             <span className="truncate">{relativeTime(b.updatedAt)}</span>
             {b.linkedNoteIds?.length ? (
@@ -429,22 +429,22 @@ function BookmarkRow({ bookmark: b, groupName, busy, onCopy, onEdit, onPin, onCl
             <Star size={11} className="shrink-0 text-warning" fill="currentColor" aria-label="已置顶" />
           ) : null}
         </div>
-        <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10.5px] text-muted-foreground">
+        <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-muted-foreground">
           <span className="truncate">{host}</span>
-          {groupName ? <span className="shrink-0 text-muted-foreground/60">· {groupName}</span> : null}
+          {groupName ? <span className="shrink-0 text-muted-foreground">· {groupName}</span> : null}
           {tags.slice(0, 2).map((tag) => (
             <button
               key={tag}
               type="button"
               onClick={() => onTag(tag)}
               title={`搜索标签：${tag}`}
-              className="hidden shrink-0 rounded-full border border-border/70 px-1.5 py-px text-[10px] transition-colors hover:border-brand/35 hover:text-brand sm:inline-flex"
+              className="hidden shrink-0 rounded-full border border-border/70 px-1.5 py-px text-[11px] transition-colors hover:border-brand/35 hover:text-brand sm:inline-flex"
             >
               #{tag}
             </button>
           ))}
           {tags.length > 2 ? (
-            <span className="hidden shrink-0 text-[10px] text-muted-foreground/60 sm:inline">+{tags.length - 2}</span>
+            <span className="hidden shrink-0 text-[11px] text-muted-foreground sm:inline">+{tags.length - 2}</span>
           ) : null}
         </div>
       </div>
@@ -904,7 +904,7 @@ export default function BookmarksView() {
       {/* Left group rail (lg+) */}
       <aside className="hidden w-[210px] shrink-0 flex-col border-r border-border/60 bg-card/20 lg:flex xl:w-[224px]">
         <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-3.5">
-          <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             <FolderTree size={12} /> 分组
           </span>
           <IconButton
@@ -933,7 +933,7 @@ export default function BookmarksView() {
             ) : null}
             <BookmarkIcon size={13} className={groupId === '' ? 'shrink-0 text-brand' : 'shrink-0'} />
             <span className="flex-1 truncate">全部书签</span>
-            <span className="rounded-full bg-muted/70 px-1.5 py-0.5 text-[10px] tabular-nums text-muted-foreground">
+            <span className="rounded-full bg-muted/70 px-1.5 py-0.5 text-[11px] tabular-nums text-muted-foreground">
               {safeBookmarks.length}
             </span>
           </button>
@@ -956,7 +956,7 @@ export default function BookmarksView() {
           </div>
         </div>
         <div
-          className="border-t border-border/60 px-3 py-2.5 text-[10px] leading-relaxed text-muted-foreground/70"
+          className="border-t border-border/60 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground"
           title="分组视图会同时显示未分组书签"
         >
           {safeGroups.length} 个分组 · {safeBookmarks.length} 条书签
@@ -970,7 +970,7 @@ export default function BookmarksView() {
           {/* Header */}
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
-              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-2.5 py-1 text-[10.5px] font-medium text-muted-foreground">
+              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
                 <span className="h-1.5 w-1.5 rounded-full bg-brand" />
                 本地收藏 · {safeBookmarks.length} 条 · {safeGroups.length} 组
               </div>
@@ -1074,7 +1074,7 @@ export default function BookmarksView() {
               </IconButton>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-0.5 border-t border-border/60 pt-2">
-              <span className="mr-1 hidden items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60 sm:inline-flex">
+              <span className="mr-1 hidden items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:inline-flex">
                 <Wrench size={11} /> 工具
               </span>
               <ToolButton icon={Download} onClick={() => setTool('import')}>
@@ -1133,14 +1133,14 @@ export default function BookmarksView() {
                     </button>
                   ) : null}
                   {backgroundRefreshing ? (
-                    <span className="inline-flex items-center gap-1 text-[10.5px] text-muted-foreground/70">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                       <Spinner size={10} /> 同步中…
                     </span>
                   ) : null}
                 </>
               )}
             </div>
-            <div className="hidden items-center gap-1 text-[10px] text-muted-foreground/70 sm:flex">
+            <div className="hidden items-center gap-1 text-[11px] text-muted-foreground sm:flex">
               <span className="rounded-md border border-border/70 bg-card/50 px-1.5 py-0.5 font-mono">tag:标签</span>
               <span className="rounded-md border border-border/70 bg-card/50 px-1.5 py-0.5 font-mono">is:pinned</span>
               <span className="rounded-md border border-border/70 bg-card/50 px-1.5 py-0.5 font-mono">-排除词</span>
@@ -1228,9 +1228,9 @@ export default function BookmarksView() {
                     {loadingMore ? '加载中…' : `加载更多（还有 ${Math.max(0, total - items.length)} 条）`}
                   </Button>
                 ) : (
-                  <span className="text-[10.5px] text-muted-foreground/70">已加载全部 {total} 条书签</span>
+                  <span className="text-[11px] text-muted-foreground">已加载全部 {total} 条书签</span>
                 )}
-                <span className="text-[10px] text-muted-foreground/50">
+                <span className="text-[11px] text-muted-foreground">
                   共 {total} 条 · 第 {page}/{totalPages} 页 · 每页 {pageSize} 条
                 </span>
               </div>
@@ -1268,7 +1268,7 @@ export default function BookmarksView() {
           >
             <BookmarkIcon size={13} className={groupId === '' ? 'text-brand' : ''} />
             <span className="flex-1 truncate">全部书签</span>
-            <span className="rounded-full bg-muted/70 px-1.5 py-0.5 text-[10px] tabular-nums text-muted-foreground">
+            <span className="rounded-full bg-muted/70 px-1.5 py-0.5 text-[11px] tabular-nums text-muted-foreground">
               {safeBookmarks.length}
             </span>
           </button>
@@ -1281,7 +1281,7 @@ export default function BookmarksView() {
           ) : (
             <div className="space-y-0.5">{renderRailTree(true)}</div>
           )}
-          <p className="px-2 pt-3 text-[10px] leading-relaxed text-muted-foreground/70">
+          <p className="px-2 pt-3 text-[11px] leading-relaxed text-muted-foreground">
             分组视图会同时显示未分组的书签。删除分组时，其中的书签和子分组会移动到上级，不会被删除。
           </p>
         </div>

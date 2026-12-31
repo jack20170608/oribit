@@ -337,7 +337,7 @@ export default function CommandPalette() {
               aria-label="搜索或跳转"
               autoComplete="off"
               spellCheck={false}
-              className="min-w-0 flex-1 bg-transparent text-[14.5px] text-foreground outline-none placeholder:text-muted-foreground/65"
+              className="min-w-0 flex-1 bg-transparent text-[14.5px] text-foreground outline-none placeholder:text-muted-foreground"
             />
             {loading ? <Loader2 size={15} className="animate-spin-slow text-muted-foreground" /> : null}
             <span className="orbit-kbd hidden sm:inline-flex">ESC</span>
@@ -348,7 +348,7 @@ export default function CommandPalette() {
               <>
                 {recentNotes.length ? (
                   <div className="mb-1">
-                    <div className="px-4 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/60">
+                    <div className="px-4 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                       最近编辑
                     </div>
                     {recentNotes.map(renderRow)}
@@ -356,7 +356,7 @@ export default function CommandPalette() {
                 ) : null}
                 {commands.length ? (
                   <div>
-                    <div className="px-4 pb-1.5 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/60">
+                    <div className="px-4 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                       快捷指令
                     </div>
                     {commands.map(renderRow)}
@@ -379,9 +379,9 @@ export default function CommandPalette() {
             ) : (
               groups.map((group) => (
                 <div key={group.type} className="mb-1">
-                  <div className="flex items-center gap-2 px-4 pb-1.5 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/60">
+                  <div className="flex items-center gap-2 px-4 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                     {group.label}
-                    <span className="text-muted-foreground/40">{group.items.length}</span>
+                    <span className="text-muted-foreground">{group.items.length}</span>
                   </div>
                   {group.items.map(renderRow)}
                 </div>
@@ -389,7 +389,7 @@ export default function CommandPalette() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border px-4 py-2.5 text-[10.5px] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border px-4 py-2.5 text-[11px] text-muted-foreground">
             <span className="inline-flex items-center gap-1">
               <span className="orbit-kbd">↑</span>
               <span className="orbit-kbd">↓</span> 选择

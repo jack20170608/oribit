@@ -97,7 +97,7 @@ export default function NoteTabsBar({
 
       <div className="no-scrollbar flex min-w-0 flex-1 items-end gap-0.5 self-end overflow-x-auto">
         {tabs.length === 0 ? (
-          <span className="pb-2 pl-2 text-[11px] text-muted-foreground/60">没有打开的笔记</span>
+          <span className="pb-2 pl-2 text-[11px] text-muted-foreground">没有打开的笔记</span>
         ) : null}
         {tabs.map((tab) => {
           const note = notesById.get(tab.id);
