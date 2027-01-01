@@ -15,7 +15,15 @@ import {
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { markdown, markdownLanguage, markdownKeymap } from '@codemirror/lang-markdown';
 import { languages } from '@codemirror/language-data';
-import { syntaxHighlighting, HighlightStyle, indentUnit, bracketMatching } from '@codemirror/language';
+import {
+  syntaxHighlighting,
+  HighlightStyle,
+  indentUnit,
+  bracketMatching,
+  foldGutter,
+  foldKeymap,
+  syntaxTree,
+} from '@codemirror/language';
 import {
   autocompletion,
   completionKeymap,
@@ -157,10 +165,72 @@ function wikiSourceFactory(noteTitlesRef) {
   };
 }
 
+function detectActiveFormats(state) {
+  const sel = state.selection.main;
+  const head = sel.head;
+  const line = state.doc.lineAt(head);
+  const text = line.text;
+  const formats = {
+    h1: false,
+    h2: false,
+    h3: false,
+    bold: false,
+    italic: false,
+    strike: false,
+    highlight: false,
+    inlineCode: false,
+    codeBlock: false,
+    quote: false,
+    ul: false,
+    ol: false,
+    todo: false,
+  };
+
+  if (/^#\s/.test(text)) formats.h1 = true;
+  else if (/^##\s/.test(text)) formats.h2 = true;
+  else if (/^###\s/.test(text)) formats.h3 = true;
+
+  if (/^\s*[-*+]\s+\[[ xX]\]/.test(text)) formats.todo = true;
+  else if (/^\s*[-*+]\s/.test(text)) formats.ul = true;
+  else if (/^\s*\d+\.\s/.test(text)) formats.ol = true;
+  if (/^\s*>\s?/.test(text)) formats.quote = true;
+
+  try {
+    let node = syntaxTree(state).resolveInner(head, -1);
+    while (node) {
+      const name = node.name;
+      if (name === 'ATXHeading1') formats.h1 = true;
+      else if (name === 'ATXHeading2') formats.h2 = true;
+      else if (name === 'ATXHeading3') formats.h3 = true;
+      else if (name === 'StrongEmphasis') formats.bold = true;
+      else if (name === 'Emphasis') formats.italic = true;
+      else if (name === 'Strikethrough') formats.strike = true;
+      else if (name === 'InlineCode') formats.inlineCode = true;
+      else if (name === 'FencedCode' || name === 'CodeBlock') formats.codeBlock = true;
+      else if (name === 'Blockquote') formats.quote = true;
+      else if (name === 'Task') formats.todo = true;
+      else if (name === 'OrderedList') formats.ol = true;
+      else if (name === 'BulletList' && !formats.todo) formats.ul = true;
+      node = node.parent;
+    }
+  } catch {
+    /* ignore syntax tree errors */
+  }
+
+  const colOffset = head - line.from;
+  const before = text.slice(0, colOffset);
+  const after = text.slice(colOffset);
+  if ((before.match(/==/g) || []).length % 2 === 1 && after.includes('==')) {
+    formats.highlight = true;
+  }
+
+  return formats;
+}
+
 /**
  * CodeMirror 6 Markdown editor: syntax highlight, slash menu, [[wikilink]]
- * completion, paste image / HTML→Markdown, scroll ratio reporting and an
- * imperative handle for insert / scroll sync.
+ * completion, paste image / HTML→Markdown, live cursor & format awareness,
+ * progressive section folding, scroll reporting and an imperative handle.
  */
 const CodeMirrorMarkdown = forwardRef(function CodeMirrorMarkdown(
   {
@@ -172,6 +242,8 @@ const CodeMirrorMarkdown = forwardRef(function CodeMirrorMarkdown(
     onPasteImage,
     onSlashAction,
     onScrollRatio,
+    onScrollInfo,
+    onCursorChange,
     lineNumbers: showLineNumbers = true,
     autoFocus = false,
     className,
@@ -186,6 +258,9 @@ const CodeMirrorMarkdown = forwardRef(function CodeMirrorMarkdown(
   const onSlashActionRef = useRef(onSlashAction);
   const noteTitlesRef = useRef(noteTitles);
   const onScrollRatioRef = useRef(null);
+  const onScrollInfoRef = useRef(null);
+  const onCursorChangeRef = useRef(null);
+  const cursorSigRef = useRef('');
   const internalCopyAt = useRef(0);
   const handlersRef = useRef({ onSlashAction: null });
   const lineNumberCompartmentRef = useRef(new Compartment());
@@ -195,6 +270,8 @@ const CodeMirrorMarkdown = forwardRef(function CodeMirrorMarkdown(
   onPasteImageRef.current = onPasteImage;
   onSlashActionRef.current = onSlashAction;
   onScrollRatioRef.current = onScrollRatio;
+  onScrollInfoRef.current = onScrollInfo;
+  onCursorChangeRef.current = onCursorChange;
   handlersRef.current.onSlashAction = (action) => onSlashActionRef.current?.(action);
   noteTitlesRef.current = noteTitles;
 
@@ -274,10 +351,37 @@ const CodeMirrorMarkdown = forwardRef(function CodeMirrorMarkdown(
     const host = hostRef.current;
     if (!host) return undefined;
 
+    const emitCursor = (edState) => {
+      if (!onCursorChangeRef.current) return;
+      const sel = edState.selection.main;
+      const lineObj = edState.doc.lineAt(sel.head);
+      const line = lineObj.number;
+      const col = sel.head - lineObj.from + 1;
+      const selectionChars = sel.empty ? 0 : Math.abs(sel.to - sel.from);
+      const activeFormats = detectActiveFormats(edState);
+      const formatMask = Object.keys(activeFormats)
+        .filter((k) => activeFormats[k])
+        .join(',');
+      const sig = `${line}:${col}:${selectionChars}:${formatMask}`;
+      if (sig === cursorSigRef.current) return;
+      cursorSigRef.current = sig;
+      onCursorChangeRef.current({ line, col, selectionChars, activeFormats });
+    };
+
     const state = EditorState.create({
       doc: String(value ?? ''),
       extensions: [
         lineNumberCompartmentRef.current.of(showLineNumbers ? lineNumbers() : []),
+        foldGutter({
+          markerDOM: (open) => {
+            const el = document.createElement('span');
+            el.className = 'cm-fold-marker';
+            el.dataset.folded = open ? 'false' : 'true';
+            el.title = open ? '折叠段落/代码块' : '展开已折叠内容';
+            el.textContent = open ? '▾' : '▸';
+            return el;
+          },
+        }),
         highlightActiveLineGutter(),
         history(),
         drawSelection(),
@@ -311,6 +415,7 @@ const CodeMirrorMarkdown = forwardRef(function CodeMirrorMarkdown(
           },
           ...markdownKeymap,
           ...closeBracketsKeymap,
+          ...foldKeymap,
           ...defaultKeymap,
           ...searchKeymap,
           ...historyKeymap,
@@ -319,6 +424,7 @@ const CodeMirrorMarkdown = forwardRef(function CodeMirrorMarkdown(
         ]),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) onChangeRef.current?.(update.state.doc.toString());
+          if (update.docChanged || update.selectionSet) emitCursor(update.state);
         }),
         EditorView.domEventHandlers({
           copy: () => {
@@ -365,11 +471,23 @@ const CodeMirrorMarkdown = forwardRef(function CodeMirrorMarkdown(
     });
     const view = new EditorView({ state, parent: host });
     viewRef.current = view;
+    emitCursor(view.state);
 
     const onScroll = () => {
-      const max = view.scrollDOM.scrollHeight - view.scrollDOM.clientHeight;
-      const ratio = max > 0 ? view.scrollDOM.scrollTop / max : 0;
+      const sc = view.scrollDOM;
+      const max = sc.scrollHeight - sc.clientHeight;
+      const ratio = max > 0 ? sc.scrollTop / max : 0;
       onScrollRatioRef.current?.(ratio);
+      if (onScrollInfoRef.current) {
+        let topLine = 1;
+        try {
+          const block = view.lineBlockAtHeight(Math.max(0, sc.scrollTop + 20));
+          topLine = view.state.doc.lineAt(block.from).number;
+        } catch {
+          topLine = 1;
+        }
+        onScrollInfoRef.current({ ratio, topLine, scrollable: max > 24 });
+      }
     };
     view.scrollDOM.addEventListener('scroll', onScroll, { passive: true });
     if (autoFocus) {

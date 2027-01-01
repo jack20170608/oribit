@@ -62,12 +62,13 @@ function ToolButton({ icon: Icon, iconClassName, title, onClick, active, classNa
       type="button"
       title={title}
       aria-label={title}
+      aria-pressed={active ? true : undefined}
       disabled={disabled}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={cn(
         'inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-md px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-45',
-        active && 'bg-accent text-foreground',
+        active && 'bg-brand/15 text-brand hover:bg-brand/20 hover:text-brand',
         className,
       )}
     >
@@ -77,15 +78,21 @@ function ToolButton({ icon: Icon, iconClassName, title, onClick, active, classNa
   );
 }
 
-function HeadingChip({ level, title, onClick }) {
+function HeadingChip({ level, title, onClick, active }) {
   return (
     <button
       type="button"
       title={title}
       aria-label={title}
+      aria-pressed={active ? true : undefined}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-sans text-xs font-bold tracking-tight text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+      className={cn(
+        'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-sans text-xs font-bold tracking-tight transition-colors',
+        active
+          ? 'bg-brand/15 text-brand hover:bg-brand/20'
+          : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+      )}
     >
       <span>H</span>
       <span className="mt-0.5 text-[9px] font-bold leading-none">{level}</span>
@@ -113,6 +120,7 @@ export default function NoteEditorToolbar({
   onOpenOutline,
   outlineOpen = false,
   outlineCount,
+  activeFormats = {},
   onFormat,
   onInsertTable,
   onInsertCallout,
@@ -180,7 +188,12 @@ export default function NoteEditorToolbar({
     >
       {/* ---- Ultra-narrow compact formatting dropdown (visible <= 520px container width) ---- */}
       <div className="tool-popup tool-compact-format relative">
-        <ToolButton icon={Type} title="文本格式" active={openMenu === 'format'} onClick={() => toggleMenu('format')}>
+        <ToolButton
+          icon={Type}
+          title="文本格式"
+          active={openMenu === 'format' || Object.values(activeFormats).some(Boolean)}
+          onClick={() => toggleMenu('format')}
+        >
           <span className="tool-label">格式</span><ChevronDown size={10} />
         </ToolButton>
         {openMenu === 'format' && (
@@ -193,8 +206,16 @@ export default function NoteEditorToolbar({
               ['quote', '引用', Quote], ['ul', '无序列表', List], ['ol', '有序列表', ListOrdered],
               ['todo', '待办复选框 (- [ ])', CheckSquare], ['hr', '分割线', Minus],
             ].map(([action, label, icon]) => (
-              <ToolButton key={action} icon={icon} className="h-(--control-height) justify-start gap-2 text-md" title={label}
-                onClick={() => { format(action); setOpenMenu(null); }}>{label}</ToolButton>
+              <ToolButton
+                key={action}
+                icon={icon}
+                active={!!activeFormats[action]}
+                className="h-(--control-height) justify-start gap-2 text-md"
+                title={label}
+                onClick={() => { format(action); setOpenMenu(null); }}
+              >
+                {label}
+              </ToolButton>
             ))}
           </div>
         )}
@@ -203,27 +224,27 @@ export default function NoteEditorToolbar({
       {/* ---- Desktop flat Markdown toolbar (matches reference screenshot) ---- */}
       <div className="tool-flat-group">
         {/* Group 1: Headings */}
-        <HeadingChip level={1} title="一级标题 (# )" onClick={() => format('h1')} />
-        <HeadingChip level={2} title="二级标题 (## )" onClick={() => format('h2')} />
-        <HeadingChip level={3} title="三级标题 (### )" onClick={() => format('h3')} />
+        <HeadingChip level={1} title="一级标题 (# )" active={!!activeFormats.h1} onClick={() => format('h1')} />
+        <HeadingChip level={2} title="二级标题 (## )" active={!!activeFormats.h2} onClick={() => format('h2')} />
+        <HeadingChip level={3} title="三级标题 (### )" active={!!activeFormats.h3} onClick={() => format('h3')} />
         <Divider />
 
         {/* Group 2: Inline styles */}
-        <ToolButton icon={Bold} title="粗体 (⌘B)" onClick={() => format('bold')} />
-        <ToolButton icon={Italic} title="斜体 (⌘I)" onClick={() => format('italic')} />
-        <ToolButton icon={Strikethrough} title="删除线 (~~)" onClick={() => format('strike')} />
-        <ToolButton icon={Highlighter} title="重点高亮 (==)" onClick={() => format('highlight')} />
-        <ToolButton icon={Code} title="行内代码 (`)" onClick={() => format('inlineCode')} />
+        <ToolButton icon={Bold} title="粗体 (⌘B)" active={!!activeFormats.bold} onClick={() => format('bold')} />
+        <ToolButton icon={Italic} title="斜体 (⌘I)" active={!!activeFormats.italic} onClick={() => format('italic')} />
+        <ToolButton icon={Strikethrough} title="删除线 (~~)" active={!!activeFormats.strike} onClick={() => format('strike')} />
+        <ToolButton icon={Highlighter} title="重点高亮 (==)" active={!!activeFormats.highlight} onClick={() => format('highlight')} />
+        <ToolButton icon={Code} title="行内代码 (`)" active={!!activeFormats.inlineCode} onClick={() => format('inlineCode')} />
         <Divider />
 
         {/* Group 3: Blocks, math, mermaid & lists */}
-        <ToolButton icon={FileCode2} title="代码块 (```)" onClick={() => format('codeBlock')} />
+        <ToolButton icon={FileCode2} title="代码块 (```)" active={!!activeFormats.codeBlock} onClick={() => format('codeBlock')} />
         <ToolButton icon={Sigma} title="数学公式 (KaTeX)" onClick={() => format('math')} />
         <ToolButton icon={GitBranch} title="Mermaid 流程图" onClick={() => format('mermaid')} />
-        <ToolButton icon={Quote} title="引用 (> )" onClick={() => format('quote')} />
-        <ToolButton icon={List} title="无序列表 (- )" onClick={() => format('ul')} />
-        <ToolButton icon={ListOrdered} title="有序列表 (1. )" onClick={() => format('ol')} />
-        <ToolButton icon={CheckSquare} title="待办复选框 (- [ ])" onClick={() => format('todo')} />
+        <ToolButton icon={Quote} title="引用 (> )" active={!!activeFormats.quote} onClick={() => format('quote')} />
+        <ToolButton icon={List} title="无序列表 (- )" active={!!activeFormats.ul} onClick={() => format('ul')} />
+        <ToolButton icon={ListOrdered} title="有序列表 (1. )" active={!!activeFormats.ol} onClick={() => format('ol')} />
+        <ToolButton icon={CheckSquare} title="待办复选框 (- [ ])" active={!!activeFormats.todo} onClick={() => format('todo')} />
         <ToolButton icon={Minus} title="分割线 (---)" onClick={() => format('hr')} />
         <Divider />
       </div>

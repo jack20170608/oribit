@@ -1412,6 +1412,11 @@ button:hover > .orbit-icon-glass {
   border: 1px solid var(--border);
   margin: 0.6em 0;
   box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.35);
+  cursor: zoom-in;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+.md-preview img:hover {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
 }
 .md-preview code:not(pre code) {
   font-family: var(--font-content-mono);
@@ -1787,6 +1792,40 @@ button:hover > .orbit-icon-glass {
   color: var(--muted-foreground);
   padding-left: 4px;
   opacity: 0.65;
+}
+.orbit-editor .cm-foldGutter {
+  width: 14px;
+}
+.orbit-editor .cm-fold-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 100%;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--muted-foreground);
+  opacity: 0;
+  transition: opacity 0.14s ease, color 0.14s ease;
+  user-select: none;
+}
+.orbit-editor .cm-gutters:hover .cm-fold-marker,
+.orbit-editor .cm-fold-marker:hover {
+  opacity: 0.85;
+}
+.orbit-editor .cm-fold-marker[data-folded='true'] {
+  opacity: 0.95;
+  color: var(--brand);
+}
+.orbit-editor .cm-foldPlaceholder {
+  background: color-mix(in srgb, var(--brand) 12%, var(--muted));
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--border));
+  color: var(--brand);
+  border-radius: 4px;
+  padding: 0 5px;
+  margin: 0 4px;
+  font-size: 11px;
 }
 .orbit-editor .cm-cursor,
 .orbit-editor .cm-dropCursor {

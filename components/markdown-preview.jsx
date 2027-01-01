@@ -46,6 +46,7 @@ const MarkdownPreview = forwardRef(function MarkdownPreview(
     onWikilink,
     onFolder,
     onScrollRatio,
+    onScrollInfo,
     onToggleTask,
     theme = 'dark',
     className = '',
@@ -55,10 +56,12 @@ const MarkdownPreview = forwardRef(function MarkdownPreview(
 ) {
   const containerRef = useRef(null);
   const onScrollRatioRef = useRef(onScrollRatio);
+  const onScrollInfoRef = useRef(onScrollInfo);
   const onWikilinkRef = useRef(onWikilink);
   const onFolderRef = useRef(onFolder);
   const onToggleTaskRef = useRef(onToggleTask);
   onScrollRatioRef.current = onScrollRatio;
+  onScrollInfoRef.current = onScrollInfo;
   onWikilinkRef.current = onWikilink;
   onFolderRef.current = onFolder;
   onToggleTaskRef.current = onToggleTask;
@@ -124,11 +127,32 @@ const MarkdownPreview = forwardRef(function MarkdownPreview(
     if (!el) return undefined;
     const onScroll = () => {
       const max = el.scrollHeight - el.clientHeight;
-      onScrollRatioRef.current?.(max > 0 ? el.scrollTop / max : 0);
+      const ratio = max > 0 ? el.scrollTop / max : 0;
+      onScrollRatioRef.current?.(ratio);
+      if (onScrollInfoRef.current) {
+        const headings = el.querySelectorAll('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]');
+        let activeHeadingId = '';
+        const threshold = el.scrollTop + 60;
+        for (const h of headings) {
+          if (h.offsetTop <= threshold) activeHeadingId = h.id;
+          else break;
+        }
+        if (!activeHeadingId && headings.length) activeHeadingId = headings[0].id;
+        onScrollInfoRef.current({ ratio, activeHeadingId, scrollable: max > 24 });
+      }
     };
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => el.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!lightbox) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setLightbox(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightbox]);
 
   const handleClick = (e) => {
     const target = e.target instanceof Element ? e.target : null;
@@ -166,7 +190,14 @@ const MarkdownPreview = forwardRef(function MarkdownPreview(
     const mermaidBox = target.closest('.mermaid-block');
     if (mermaidBox) {
       const svg = mermaidBox.querySelector('svg');
-      if (svg) setLightbox({ svg: svg.outerHTML, code: '' });
+      if (svg) setLightbox({ kind: 'mermaid', svg: svg.outerHTML, title: 'Mermaid 图表' });
+      return;
+    }
+    const img = target.closest('img');
+    if (img && img.getAttribute('src') && !target.closest('a')) {
+      const src = img.getAttribute('src');
+      const alt = img.getAttribute('alt') || '图片预览';
+      setLightbox({ kind: 'image', src, alt, title: alt });
     }
   };
 
@@ -200,19 +231,33 @@ const MarkdownPreview = forwardRef(function MarkdownPreview(
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Mermaid 图表预览"
+            aria-label={lightbox.kind === 'image' ? `图片预览：${lightbox.title}` : 'Mermaid 图表预览'}
             className="animate-fade-in fixed inset-0 z-[80] flex flex-col bg-background/92 backdrop-blur-md"
             onClick={() => setLightbox(null)}
           >
             <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-4" onClick={(e) => e.stopPropagation()}>
-              <span className="min-w-0 flex-1 truncate text-md font-semibold text-foreground">Mermaid 图表</span>
-              <button
-                type="button"
-                onClick={() => downloadSvgAsPng(lightbox.svg, 'orbit-mermaid')}
-                className="inline-flex h-(--row-height) items-center gap-1.5 rounded-md border border-border px-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-              >
-                <Download size={12} strokeWidth={1.75} /> 下载 PNG
-              </button>
+              <span className="min-w-0 flex-1 truncate text-md font-semibold text-foreground">
+                {lightbox.title || (lightbox.kind === 'image' ? '图片预览' : 'Mermaid 图表')}
+              </span>
+              {lightbox.kind === 'image' ? (
+                <a
+                  href={lightbox.src}
+                  download={lightbox.alt || 'image'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-(--row-height) items-center gap-1.5 rounded-md border border-border px-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
+                  <Download size={12} strokeWidth={1.75} /> 下载原图
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => downloadSvgAsPng(lightbox.svg, 'orbit-mermaid')}
+                  className="inline-flex h-(--row-height) items-center gap-1.5 rounded-md border border-border px-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
+                  <Download size={12} strokeWidth={1.75} /> 下载 PNG
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setLightbox(null)}
@@ -222,10 +267,19 @@ const MarkdownPreview = forwardRef(function MarkdownPreview(
               </button>
             </div>
             <div className="flex min-h-0 flex-1 items-center justify-center p-6" onClick={(e) => e.stopPropagation()}>
-              <div
-                className="max-h-full max-w-full overflow-auto rounded-xl border border-border bg-card p-6 shadow-2xl [&_svg]:max-h-[76vh] [&_svg]:w-auto [&_svg]:max-w-full"
-                dangerouslySetInnerHTML={{ __html: lightbox.svg }}
-              />
+              {lightbox.kind === 'image' ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={lightbox.src}
+                  alt={lightbox.alt}
+                  className="max-h-[82vh] max-w-[92vw] rounded-xl border border-border bg-card object-contain shadow-2xl"
+                />
+              ) : (
+                <div
+                  className="max-h-full max-w-full overflow-auto rounded-xl border border-border bg-card p-6 shadow-2xl [&_svg]:max-h-[76vh] [&_svg]:w-auto [&_svg]:max-w-full"
+                  dangerouslySetInnerHTML={{ __html: lightbox.svg }}
+                />
+              )}
             </div>
           </div>
         </Portal>

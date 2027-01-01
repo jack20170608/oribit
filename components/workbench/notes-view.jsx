@@ -44,6 +44,7 @@ import {
   ListChecks,
   ListTree,
   Hash,
+  MoreHorizontal,
 } from 'lucide-react';
 import { useWorkbench } from './workbench-context.jsx';
 import NotesExplorerRail from './notes-explorer-rail.jsx';
@@ -225,7 +226,21 @@ export default function NotesView() {
       return false;
     }
   });
+  const [sidePanelTab, setSidePanelTab] = useState(() => {
+    try {
+      return localStorage.getItem('orbit:note-side-tab') === 'backlinks' ? 'backlinks' : 'outline';
+    } catch {
+      return 'outline';
+    }
+  });
   const [activeHeadingId, setActiveHeadingId] = useState('');
+  const [cursorState, setCursorState] = useState({ line: 1, col: 1, selectionChars: 0, activeFormats: {} });
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [isScrollable, setIsScrollable] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const moreMenuRef = useRef(null);
+  const outlineNavRef = useRef(null);
+  const outlineRef = useRef([]);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [tagsField, setTagsField] = useState('');
   const [backlinkCount, setBacklinkCount] = useState(0);
@@ -276,7 +291,7 @@ export default function NotesView() {
   const [emptyTrashOpen, setEmptyTrashOpen] = useState(false);
   const [emptyTrashBusy, setEmptyTrashBusy] = useState(false);
 
-  const [backlinks, setBacklinks] = useState({ open: false, items: [], loading: false });
+  const [backlinks, setBacklinks] = useState({ items: [], loading: false, loadedForId: null });
   const [assetsState, setAssetsState] = useState({ open: false, items: [], loading: false, uploading: false, error: '' });
   const assetsInputRef = useRef(null);
 
@@ -681,6 +696,30 @@ export default function NotesView() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [zen]);
+
+  useEffect(() => {
+    setScrollProgress(0);
+    setIsScrollable(false);
+    setActiveHeadingId('');
+    setMoreMenuOpen(false);
+    setCursorState({ line: 1, col: 1, selectionChars: 0, activeFormats: {} });
+  }, [activeNoteId]);
+
+  useEffect(() => {
+    if (!moreMenuOpen) return undefined;
+    const onDown = (e) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target)) setMoreMenuOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMoreMenuOpen(false);
+    };
+    window.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [moreMenuOpen]);
 
   // Close the template menu on outside click
   useEffect(() => {
@@ -1108,6 +1147,25 @@ export default function NotesView() {
     [markDirty, patchDoc],
   );
 
+  const syncHeadingForLine = useCallback((lineNumber) => {
+    const items = outlineRef.current;
+    if (!items.length || !lineNumber) return;
+    let matched = items[0].id;
+    for (const h of items) {
+      if ((h.line || 1) <= lineNumber) matched = h.id;
+      else break;
+    }
+    setActiveHeadingId((prev) => (prev === matched ? prev : matched));
+  }, []);
+
+  const handleCursorChange = useCallback(
+    (info) => {
+      setCursorState(info);
+      if (info?.line) syncHeadingForLine(info.line);
+    },
+    [syncHeadingForLine],
+  );
+
   const handleEditorScroll = useCallback((ratio) => {
     if (viewModeRef.current !== 'split') return;
     const now = Date.now();
@@ -1116,12 +1174,27 @@ export default function NotesView() {
     previewRef.current?.scrollToRatio(ratio);
   }, []);
 
+  const handleEditorScrollInfo = useCallback(
+    ({ ratio, topLine, scrollable }) => {
+      setScrollProgress(Math.max(0, Math.min(1, ratio || 0)));
+      setIsScrollable(!!scrollable);
+      if (topLine) syncHeadingForLine(topLine);
+    },
+    [syncHeadingForLine],
+  );
+
   const handlePreviewScroll = useCallback((ratio) => {
     if (viewModeRef.current !== 'split') return;
     const now = Date.now();
     if (now < scrollLockRef.current) return;
     scrollLockRef.current = now + 70;
     editorRef.current?.scrollToRatio(ratio);
+  }, []);
+
+  const handlePreviewScrollInfo = useCallback(({ ratio, activeHeadingId: headingId, scrollable }) => {
+    setScrollProgress(Math.max(0, Math.min(1, ratio || 0)));
+    setIsScrollable(!!scrollable);
+    if (headingId) setActiveHeadingId((prev) => (prev === headingId ? prev : headingId));
   }, []);
 
   const handlePasteImages = useCallback(
@@ -1191,18 +1264,49 @@ export default function NotesView() {
   );
 
   /* ------------------------------ backlinks ------------------------------ */
-  const openBacklinks = useCallback(async () => {
+  const loadBacklinks = useCallback(
+    async (id = docRef.current?.id) => {
+      if (!id) return;
+      setBacklinks((prev) => ({ ...prev, loading: true, loadedForId: id }));
+      try {
+        const res = await api.get(`/api/notes/${id}/backlinks`);
+        const items = res.data?.backlinks || [];
+        setBacklinks({ items, loading: false, loadedForId: id });
+        setBacklinkCount(res.data?.total ?? items.length);
+      } catch (err) {
+        setBacklinks({ items: [], loading: false, loadedForId: id });
+        toast.error(err?.message || '读取反链失败');
+      }
+    },
+    [toast],
+  );
+
+  const openBacklinks = useCallback(() => {
     const id = docRef.current?.id;
     if (!id) return;
-    setBacklinks({ open: true, items: [], loading: true });
-    try {
-      const res = await api.get(`/api/notes/${id}/backlinks`);
-      setBacklinks({ open: true, items: res.data?.backlinks || [], loading: false });
-    } catch (err) {
-      setBacklinks({ open: true, items: [], loading: false });
-      toast.error(err?.message || '读取反链失败');
+    if (outlineOpen && sidePanelTab === 'backlinks') {
+      setOutlineOpen(false);
+      return;
     }
-  }, [toast]);
+    setSidePanelTab('backlinks');
+    setOutlineOpen(true);
+    loadBacklinks(id);
+  }, [loadBacklinks, outlineOpen, sidePanelTab]);
+
+  const toggleOutlinePanel = useCallback(() => {
+    if (outlineOpen && sidePanelTab === 'outline') {
+      setOutlineOpen(false);
+    } else {
+      setSidePanelTab('outline');
+      setOutlineOpen(true);
+    }
+  }, [outlineOpen, sidePanelTab]);
+
+  useEffect(() => {
+    if (outlineOpen && sidePanelTab === 'backlinks' && activeNoteId) {
+      loadBacklinks(activeNoteId);
+    }
+  }, [outlineOpen, sidePanelTab, activeNoteId, storeVersion, loadBacklinks]);
 
   /* ------------------------------- assets -------------------------------- */
   const loadAssets = useCallback(async () => {
@@ -1537,6 +1641,20 @@ export default function NotesView() {
       return [];
     }
   }, [doc, activeNoteId]);
+  outlineRef.current = outline;
+
+  const activeHeading = useMemo(() => {
+    if (!outline.length) return null;
+    return outline.find((h) => h.id === activeHeadingId) || outline[0];
+  }, [outline, activeHeadingId]);
+
+  useEffect(() => {
+    if (!outlineOpen || sidePanelTab !== 'outline' || !activeHeadingId) return;
+    const nav = outlineNavRef.current;
+    if (!nav) return;
+    const btn = nav.querySelector('[data-active-heading="true"]');
+    btn?.scrollIntoView?.({ block: 'nearest' });
+  }, [activeHeadingId, outlineOpen, sidePanelTab]);
 
   const seriesOptions = useMemo(
     () => Array.from(new Set((notes || []).map((n) => n.series).filter(Boolean))).sort((a, b) => compareLexAsc(a, b)),
@@ -1589,6 +1707,14 @@ export default function NotesView() {
       /* ignore */
     }
   }, [outlineOpen]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('orbit:note-side-tab', sidePanelTab);
+    } catch {
+      /* ignore */
+    }
+  }, [sidePanelTab]);
 
   const jumpToHeading = useCallback((heading) => {
     if (!heading) return;
