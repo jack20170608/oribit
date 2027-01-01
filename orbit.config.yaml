@@ -4,7 +4,7 @@ fontStyle: sans
 density: comfortable
 language: zh-CN
 storage:
-  dataRoot: /e/oribit-data
+  dataRoot: ./data
   notesDir: ''
   bookmarksDir: ''
 notes:

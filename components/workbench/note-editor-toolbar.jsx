@@ -111,6 +111,7 @@ export default function NoteEditorToolbar({
   onToggleLineNumbers,
   onFind,
   onOpenOutline,
+  outlineOpen = false,
   outlineCount,
   onFormat,
   onInsertTable,
@@ -434,7 +435,12 @@ export default function NoteEditorToolbar({
       <div className="tool-options ml-auto flex flex-wrap items-center gap-0.5">
         <ToolButton icon={Search} title="文内查找替换 (⌘F)" onClick={onFind} />
         <ToolButton icon={Hash} title={lineNumbers ? '隐藏行号' : '显示行号'} active={lineNumbers} onClick={onToggleLineNumbers} />
-        <ToolButton icon={ListTree} title="文档大纲（TOC）" onClick={onOpenOutline}>
+        <ToolButton
+          icon={ListTree}
+          title={outlineOpen ? '收起文档大纲' : '展开文档大纲（TOC）'}
+          active={outlineOpen}
+          onClick={onOpenOutline}
+        >
           <span className="tool-label">大纲</span>
           {outlineCount ? <span className="font-mono text-xs tabular-nums">{outlineCount}</span> : null}
         </ToolButton>

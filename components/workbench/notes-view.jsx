@@ -42,6 +42,7 @@ import {
   Lock,
   PanelLeftOpen,
   ListChecks,
+  ListTree,
   Hash,
 } from 'lucide-react';
 import { useWorkbench } from './workbench-context.jsx';
@@ -217,7 +218,14 @@ export default function NotesView() {
       return true;
     }
   });
-  const [outlineOpen, setOutlineOpen] = useState(false);
+  const [outlineOpen, setOutlineOpen] = useState(() => {
+    try {
+      return localStorage.getItem('orbit:note-outline-open') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [activeHeadingId, setActiveHeadingId] = useState('');
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [tagsField, setTagsField] = useState('');
   const [backlinkCount, setBacklinkCount] = useState(0);
@@ -1574,10 +1582,24 @@ export default function NotesView() {
     [markDirty, patchDoc],
   );
 
-  const jumpToHeading = useCallback((id) => {
-    setOutlineOpen(false);
-    if (viewModeRef.current === 'edit') setViewMode('split');
-    setTimeout(() => {
+  useEffect(() => {
+    try {
+      localStorage.setItem('orbit:note-outline-open', outlineOpen ? '1' : '0');
+    } catch {
+      /* ignore */
+    }
+  }, [outlineOpen]);
+
+  const jumpToHeading = useCallback((heading) => {
+    if (!heading) return;
+    const id = typeof heading === 'string' ? heading : heading.id;
+    const line = typeof heading === 'object' ? heading.line : null;
+    setActiveHeadingId(id || '');
+
+    if (viewModeRef.current !== 'preview' && line) {
+      editorRef.current?.scrollToLine?.(line);
+    }
+    if (viewModeRef.current !== 'edit' && id) {
       const container = previewRef.current?.getContainer?.();
       let el = null;
       try {
@@ -1586,7 +1608,7 @@ export default function NotesView() {
         el = null;
       }
       el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-    }, 280);
+    }
   }, []);
 
   const applyMarkdown = useCallback(
@@ -2063,7 +2085,8 @@ export default function NotesView() {
               lineNumbers={lineNumbers}
               onToggleLineNumbers={() => setLineNumbers((v) => !v)}
               onFind={() => editorRef.current?.openSearch?.()}
-              onOpenOutline={() => setOutlineOpen(true)}
+              onOpenOutline={() => setOutlineOpen((v) => !v)}
+              outlineOpen={outlineOpen}
               outlineCount={outline.length}
               onFormat={applyMarkdown}
               onInsertTable={(rows, cols) => applyMarkdown('table', { rows, cols })}
@@ -2123,6 +2146,78 @@ export default function NotesView() {
                     }
                   />
                 </div>
+              ) : null}
+
+              {/* Right-hand docked Outline (TOC) sidebar */}
+              {outlineOpen ? (
+                <aside
+                  aria-label="文档大纲"
+                  className="absolute inset-y-0 right-0 z-30 flex w-[236px] max-w-[82vw] shrink-0 flex-col border-l border-border bg-card/95 shadow-xl backdrop-blur-md md:static md:z-auto md:w-[232px] md:bg-surface/45 md:shadow-none md:backdrop-blur-none lg:w-[248px]"
+                >
+                  <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border/70 px-3">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <ListTree size={13} strokeWidth={1.8} className="shrink-0 text-brand" />
+                      <span className="truncate text-xs font-semibold text-foreground">文档大纲</span>
+                      <span className="rounded bg-muted px-1.5 py-px font-mono text-[11px] tabular-nums text-muted-foreground">
+                        {outline.length}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setOutlineOpen(false)}
+                      title="收起大纲"
+                      aria-label="收起大纲"
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    >
+                      <X size={13} strokeWidth={1.8} />
+                    </button>
+                  </div>
+                  <div className="orbit-scroll min-h-0 flex-1 overflow-y-auto px-2 py-2">
+                    {outline.length === 0 ? (
+                      <div className="px-2 py-6 text-center">
+                        <p className="text-xs font-medium text-muted-foreground">暂无标题</p>
+                        <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground/80">
+                          使用 <span className="font-mono">#</span> / <span className="font-mono">##</span> 创建标题后将自动生成大纲目录
+                        </p>
+                      </div>
+                    ) : (
+                      <nav aria-label="标题导航" className="space-y-0.5">
+                        {outline.map((h) => {
+                          const isActive = activeHeadingId === h.id;
+                          return (
+                            <button
+                              key={h.id}
+                              type="button"
+                              onClick={() => jumpToHeading(h)}
+                              className={cn(
+                                'group flex w-full items-center gap-1.5 rounded-md py-1.5 pr-2 text-left text-xs leading-snug transition-colors',
+                                isActive
+                                  ? 'bg-brand/12 font-medium text-brand'
+                                  : h.depth === 1
+                                    ? 'font-semibold text-foreground hover:bg-accent/80'
+                                    : 'text-muted-foreground hover:bg-accent/70 hover:text-foreground',
+                              )}
+                              style={{ paddingLeft: Math.min(h.depth - 1, 4) * 12 + 8 }}
+                              title={h.text}
+                            >
+                              <span
+                                className={cn(
+                                  'h-1 w-1 shrink-0 rounded-full transition-colors',
+                                  isActive
+                                    ? 'bg-brand'
+                                    : h.depth === 1
+                                      ? 'bg-foreground/45 group-hover:bg-brand'
+                                      : 'bg-border group-hover:bg-muted-foreground',
+                                )}
+                              />
+                              <span className="min-w-0 flex-1 truncate">{h.text}</span>
+                            </button>
+                          );
+                        })}
+                      </nav>
+                    )}
+                  </div>
+                </aside>
               ) : null}
             </div>
           </div>
@@ -2380,43 +2475,6 @@ export default function NotesView() {
         title={activeDoc?.title || ''}
         content={activeDoc?.content || ''}
       />
-
-      {/* Outline (TOC) drawer */}
-      <Drawer
-        open={outlineOpen}
-        onClose={() => setOutlineOpen(false)}
-        title="文档大纲"
-        description={outline.length ? `${outline.length} 个标题 · 点击跳转预览位置` : '当前笔记暂无标题'}
-        width={360}
-      >
-        {outline.length === 0 ? (
-          <EmptyState
-            compact
-            icon={<ListChecks size={17} />}
-            title="暂无标题"
-            description="使用 # / ## / ### 创建标题后，这里会自动生成可跳转的目录。"
-          />
-        ) : (
-          <div className="space-y-0.5">
-            {outline.map((h) => (
-              <button
-                key={h.id}
-                type="button"
-                onClick={() => jumpToHeading(h.id)}
-                className={cn(
-                  'flex h-7 w-full items-center gap-2 rounded-md pr-2 text-left text-sm transition-colors hover:bg-accent',
-                  h.depth === 1 ? 'font-semibold text-foreground' : 'text-muted-foreground hover:text-foreground',
-                )}
-                style={{ paddingLeft: (h.depth - 1) * 12 + 8 }}
-                title={h.text}
-              >
-                <Hash size={10} strokeWidth={1.75} className="shrink-0 opacity-50" />
-                <span className="min-w-0 flex-1 truncate">{h.text}</span>
-              </button>
-            ))}
-          </div>
-        )}
-      </Drawer>
 
       {/* Backlinks drawer */}
       <Drawer

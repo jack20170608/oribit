@@ -236,6 +236,17 @@ const CodeMirrorMarkdown = forwardRef(function CodeMirrorMarkdown(
         const max = sc.scrollHeight - sc.clientHeight;
         if (max > 0) sc.scrollTop = Math.max(0, Math.min(1, ratio)) * max;
       },
+      scrollToLine: (lineNumber) => {
+        const view = viewRef.current;
+        if (!view || !lineNumber) return;
+        const clamped = Math.max(1, Math.min(view.state.doc.lines, Number(lineNumber)));
+        const target = view.state.doc.line(clamped);
+        view.dispatch({
+          selection: { anchor: target.from },
+          effects: EditorView.scrollIntoView(target.from, { y: 'start', yMargin: 24 }),
+        });
+        view.focus();
+      },
       getScrollRatio: () => {
         const view = viewRef.current;
         if (!view) return 0;
