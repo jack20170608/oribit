@@ -97,6 +97,43 @@ test('local history snapshots can be restored', async () => {
   config.saveConfig({ notes: { enableLocalHistory: false } });
 });
 
+test('stale saves preserve both revisions even with history disabled', async () => {
+  const note = await store.createNote({ title: 'Two editors', content: 'initial', isPublic: true });
+  const { revision } = await store.getNote(note.id);
+  const first = await store.updateNote(note.id, { revision, content: 'first' });
+  const copy = await store.updateNote(note.id, { revision, content: 'second', isPublic: true });
+  assert.equal(copy.conflict, true);
+  assert.equal(copy.note.isPublic, false);
+  assert.equal(copy.note.folderId, null);
+  assert.equal((await store.getNote(copy.note.id)).content, 'second');
+  assert.equal((await store.getNote(note.id)).content, 'first');
+  const latest = await store.updateNote(note.id, { revision: first.revision, content: 'third' });
+  assert.equal(latest.note.id, note.id);
+  const file = path.join(store.currentPaths().notesDir, note.bundleDir, 'index.md');
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/third$/, 'local'));
+  const conflict = await store.updateNote(note.id, { revision: latest.revision, content: 'new draft' });
+  assert.equal(conflict.conflict, true);
+  assert.equal((await store.getNote(note.id)).content, 'local');
+});
+
+test('task and bookmark links survive opening and rescanning the note, including unlink', async () => {
+  const note = await store.createNote({ title: 'Cross links', content: 'body' });
+  const linkedNoteIds = [note.id];
+  const task = await store.createTask({ title: 'linked', linkedNoteIds });
+  const bookmark = await store.createBookmark({ url: 'https://example.org/linked', linkedNoteIds });
+  assert.deepEqual((await store.getNote(note.id)).note.linkedTaskIds, [task.id]);
+  await store.rebuildNotesIndexFromDisk();
+  const result = await store.getNote(note.id);
+  assert.deepEqual(result.note.linkedBookmarkIds, [bookmark.id]);
+  assert.deepEqual(result.note.linkedTaskIds, [task.id]);
+  assert.equal(result.content, 'body');
+  await store.deleteTask(task.id);
+  await store.updateBookmark(bookmark.id, { linkedNoteIds: [] });
+  const cleared = await store.getNote(note.id);
+  assert.deepEqual(cleared.note.linkedTaskIds, []);
+  assert.deepEqual(cleared.note.linkedBookmarkIds, []);
+});
+
 test('renaming a note rewrites wiki links across the vault', async () => {
   const target = await store.createNote({ title: 'Link Target', content: 'target body' });
   const source = await store.createNote({ title: 'Link Source', content: 'see [[Link Target]] and [[Link Target|alias]]' });

@@ -100,6 +100,17 @@ test('ZIP export / restore roundtrip is lossless and creates a rollback snapshot
   await assert.rejects(() => store.restoreZip(Buffer.from('not-a-zip')), /ZIP/);
 });
 
+test('an incomplete ZIP never replaces the existing vault', async () => {
+  const { createZip, extractZip } = await import('../lib/zip.js');
+  const marker = await store.createNote({ title: 'Keep original', content: 'still here' });
+  const files = extractZip((await store.exportZip()).buffer);
+  files.find((f) => f.path === 'tasks/tasks.yaml').path = 'tasks/not-tasks.yaml';
+  await assert.rejects(store.restoreZip(createZip(files)), /备份缺少/);
+  store.resetStoreCache();
+  assert.equal((await store.getNote(marker.id)).content, 'still here');
+  assert.equal(fs.readdirSync(tmp.dir).some((name) => name.startsWith('data.restore-')), false);
+});
+
 test('workbench payload and graph are generated from the restored store', async () => {
   const wb = store.buildWorkbench({ full: true });
   assert.ok(wb.storeVersion > 0);

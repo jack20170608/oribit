@@ -1,5 +1,6 @@
 import { handle, json, readJson } from '@/lib/http.js';
 import { getNote, updateNote, deleteNote } from '@/lib/store/notes.js';
+import { getStoreVersion } from '@/lib/store/core.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,6 +15,7 @@ export const PUT = handle(async (request, context) => {
   const { noteId } = await context.params;
   const body = await readJson(request);
   const allowed = [
+    'revision',
     'title',
     'content',
     'tags',
@@ -32,7 +34,10 @@ export const PUT = handle(async (request, context) => {
   for (const key of allowed) if (body[key] !== undefined) patch[key] = body[key];
   if (patch.public !== undefined && patch.isPublic === undefined) patch.isPublic = patch.public;
   const result = await updateNote(noteId, patch);
-  return json(result);
+  if (result.conflict) {
+    return json({ ...result, code: 'NOTE_CONFLICT', error: '原文件已变化，已将本次编辑另存为私密草稿' }, { status: 409 });
+  }
+  return json({ ...result, storeVersion: getStoreVersion() });
 });
 
 export const DELETE = handle(async (request, context) => {

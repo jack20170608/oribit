@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Heading1,
+  Type,
   Heading2,
   Heading3,
   Bold,
@@ -66,12 +67,12 @@ function ToolButton({ icon: Icon, title, onClick, active, className, children, d
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={cn(
-        'inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-md px-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-45',
+        'inline-flex h-(--row-height) shrink-0 items-center justify-center gap-1 rounded-md px-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-45',
         active && 'bg-accent text-foreground',
         className,
       )}
     >
-      {Icon ? <Icon size={14} strokeWidth={1.75} className="shrink-0" /> : null}
+      {Icon ? <Icon size={16} strokeWidth={1.75} className="shrink-0" /> : null}
       {children}
     </button>
   );
@@ -159,33 +160,36 @@ export default function NoteEditorToolbar({
   return (
     <div
       ref={rootRef}
-      className="relative z-30 flex shrink-0 flex-wrap items-center gap-0.5 border-b border-border bg-surface/65 px-2 py-1 backdrop-blur-xs"
+      className="editor-tools relative z-30 flex shrink-0 flex-wrap items-center gap-0.5 border-b border-border bg-surface/65 px-2 py-1"
     >
       {/* ---- Formatting group ---- */}
-      <ToolButton icon={Heading1} title="一级标题" onClick={() => format('h1')} />
-      <ToolButton icon={Heading2} title="二级标题" onClick={() => format('h2')} />
-      <ToolButton icon={Heading3} title="三级标题" onClick={() => format('h3')} />
-      <Divider />
+      <div className="tool-popup relative">
+        <ToolButton icon={Type} title="文本格式" active={openMenu === 'format'} onClick={() => toggleMenu('format')}>
+          <span className="tool-label">格式</span><ChevronDown size={10} />
+        </ToolButton>
+        {openMenu === 'format' && (
+          <div className="animate-pop absolute left-0 top-8 z-40 grid w-[270px] grid-cols-2 gap-0.5 rounded-lg border border-border bg-popover p-1.5 shadow-xl">
+            {[
+              ['h1', '一级标题', Heading1], ['h2', '二级标题', Heading2], ['h3', '三级标题', Heading3],
+              ['strike', '删除线', Strikethrough], ['highlight', '重点高亮', Highlighter], ['inlineCode', '行内代码', Code],
+              ['codeBlock', '代码块', Braces], ['math', '数学公式', Sigma], ['mermaid', '流程图', Workflow],
+              ['quote', '引用', Quote], ['ul', '无序列表', List], ['ol', '有序列表', ListOrdered], ['hr', '分割线', Minus],
+            ].map(([action, label, icon]) => (
+              <ToolButton key={action} icon={icon} className="h-(--control-height) justify-start gap-2 text-md" title={label}
+                onClick={() => { format(action); setOpenMenu(null); }}>{label}</ToolButton>
+            ))}
+          </div>
+        )}
+      </div>
       <ToolButton icon={Bold} title="粗体 (⌘B)" onClick={() => format('bold')} />
       <ToolButton icon={Italic} title="斜体 (⌘I)" onClick={() => format('italic')} />
-      <ToolButton icon={Strikethrough} title="删除线" onClick={() => format('strike')} />
-      <ToolButton icon={Highlighter} title="重点高亮 ==text== (⌘⇧H)" onClick={() => format('highlight')} />
-      <ToolButton icon={Code} title="行内代码 (⌘E)" onClick={() => format('inlineCode')} />
-      <Divider />
-      <ToolButton icon={Braces} title="代码块（语法高亮）" onClick={() => format('codeBlock')} />
-      <ToolButton icon={Sigma} title="KaTeX 数学公式 ($$)" onClick={() => format('math')} />
-      <ToolButton icon={Workflow} title="Mermaid 流程图" onClick={() => format('mermaid')} />
-      <ToolButton icon={Quote} title="引用 (>)" onClick={() => format('quote')} />
-      <ToolButton icon={List} title="无序列表 (-)" onClick={() => format('ul')} />
-      <ToolButton icon={ListOrdered} title="有序列表 (1.)" onClick={() => format('ol')} />
       <ToolButton icon={ListChecks} title="待办复选框 (- [ ])" onClick={() => format('todo')} />
-      <ToolButton icon={Minus} title="分割线 (---)" onClick={() => format('hr')} />
       <Divider />
       {/* ---- Media group ---- */}
       <ToolButton icon={ImageIcon} title="上传图片（或 ⌘V 粘贴截图）" onClick={() => imageInputRef.current?.click()} disabled={uploading} />
       <ToolButton icon={Paperclip} title="上传附件（PDF / 文档 / 压缩包）" onClick={() => attachInputRef.current?.click()} disabled={uploading} />
       <ToolButton icon={LayoutTemplate} title="打开资源库速插" onClick={onOpenAssets}>
-        <span className="hidden xl:inline">资源</span>
+        <span className="tool-label">资源</span>
       </ToolButton>
       {uploading ? <Loader2 size={13} className="mx-1 animate-spin-slow text-brand" /> : null}
       <input
@@ -214,16 +218,16 @@ export default function NoteEditorToolbar({
       <Divider />
 
       {/* ---- Table picker ---- */}
-      <div className="relative">
+      <div className="tool-popup relative">
         <ToolButton icon={Table2} title="插入 GFM 表格（6×6 网格）" active={openMenu === 'table'} onClick={() => toggleMenu('table')}>
-          <span className="hidden lg:inline">表格</span>
+          <span className="tool-label">表格</span>
           <ChevronDown size={10} strokeWidth={1.75} />
         </ToolButton>
         {openMenu === 'table' ? (
           <div className="animate-pop absolute left-0 top-8 z-40 w-52 rounded-lg border border-border bg-popover p-2.5 shadow-xl">
-            <div className="mb-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+            <div className="mb-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
               <span className="font-medium text-foreground">插入表格</span>
-              <span className="font-mono text-[11px] tabular-nums">
+              <span className="font-mono text-xs tabular-nums">
                 {tableHover.rows ? `表头×${tableHover.rows}行 × ${tableHover.cols}列` : '表头×行 × 列'}
               </span>
             </div>
@@ -253,15 +257,15 @@ export default function NoteEditorToolbar({
                 }),
               )}
             </div>
-            <div className="mt-2 text-[11px] leading-relaxed text-muted-foreground">点击网格即插入标准 GFM 表格（自动补空行）</div>
+            <div className="mt-2 text-sm leading-relaxed text-muted-foreground">点击网格即插入标准 GFM 表格（自动补空行）</div>
           </div>
         ) : null}
       </div>
 
       {/* ---- Callout picker ---- */}
-      <div className="relative">
+      <div className="tool-popup relative">
         <ToolButton icon={Lightbulb} title="插入 Callout 提示框" active={openMenu === 'callout'} onClick={() => toggleMenu('callout')}>
-          <span className="hidden lg:inline">Callout</span>
+          <span className="tool-label">提示框</span>
           <ChevronDown size={10} strokeWidth={1.75} />
         </ToolButton>
         {openMenu === 'callout' ? (
@@ -279,8 +283,8 @@ export default function NoteEditorToolbar({
               >
                 <item.icon size={13} strokeWidth={1.75} className={cn('shrink-0', item.color)} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[11px] font-medium text-foreground">{item.label}</span>
-                  <span className="block truncate text-[11px] text-muted-foreground">{item.desc}</span>
+                  <span className="block truncate text-xs font-medium text-foreground">{item.label}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{item.desc}</span>
                 </span>
               </button>
             ))}
@@ -289,9 +293,9 @@ export default function NoteEditorToolbar({
       </div>
 
       {/* ---- Insert bookmark ---- */}
-      <div className="relative">
+      <div className="tool-popup relative">
         <ToolButton icon={BookmarkPlus} title="插入书签链接" active={openMenu === 'bookmark'} onClick={() => toggleMenu('bookmark')}>
-          <span className="hidden xl:inline">书签</span>
+          <span className="tool-label">书签</span>
           <ChevronDown size={10} strokeWidth={1.75} />
         </ToolButton>
         {openMenu === 'bookmark' ? (
@@ -312,12 +316,12 @@ export default function NoteEditorToolbar({
                 }}
                 placeholder="搜索书签标题 / URL…"
                 aria-label="搜索书签"
-                className="h-7 w-full rounded-md border border-border bg-card pl-6 pr-2 text-[11px] text-foreground outline-none focus:border-brand/60"
+                className="h-7 w-full rounded-md border border-border bg-card pl-6 pr-2 text-xs text-foreground outline-none focus:border-brand/60"
               />
             </div>
             <div className="orbit-scroll max-h-56 overflow-y-auto">
               {filteredBookmarks.length === 0 ? (
-                <div className="px-2 py-3 text-center text-[11px] text-muted-foreground">没有匹配的书签</div>
+                <div className="px-2 py-3 text-center text-xs text-muted-foreground">没有匹配的书签</div>
               ) : (
                 filteredBookmarks.map((bm) => (
                   <button
@@ -332,8 +336,8 @@ export default function NoteEditorToolbar({
                   >
                     <BookmarkIcon size={12} strokeWidth={1.75} className="shrink-0 text-sky-400" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[11px] font-medium text-foreground">{bm.title}</span>
-                      <span className="block truncate font-mono text-[11px] text-muted-foreground">{bm.url}</span>
+                      <span className="block truncate text-xs font-medium text-foreground">{bm.title}</span>
+                      <span className="block truncate font-mono text-xs text-muted-foreground">{bm.url}</span>
                     </span>
                   </button>
                 ))
@@ -344,14 +348,14 @@ export default function NoteEditorToolbar({
       </div>
 
       {/* ---- Templates ---- */}
-      <div className="relative">
+      <div className="tool-popup relative">
         <ToolButton icon={LayoutTemplate} title="从模板插入" active={openMenu === 'template'} onClick={() => toggleMenu('template')}>
-          <span className="hidden xl:inline">模板</span>
+          <span className="tool-label">模板</span>
           <ChevronDown size={10} strokeWidth={1.75} />
         </ToolButton>
         {openMenu === 'template' ? (
           <div className="animate-pop absolute left-0 top-8 z-40 w-[280px] rounded-lg border border-border bg-popover p-1 shadow-xl">
-            <div className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <div className="px-2.5 pb-1 pt-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               从模板插入 · {NOTE_TEMPLATES.length} 套
             </div>
             <div className="orbit-scroll max-h-[320px]">
@@ -370,8 +374,8 @@ export default function NoteEditorToolbar({
                     <LayoutTemplate size={12} strokeWidth={1.75} />
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-[11.5px] font-medium text-foreground">{tpl.name}</span>
-                    <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">{tpl.description}</span>
+                    <span className="block truncate text-sm font-medium text-foreground">{tpl.name}</span>
+                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">{tpl.description}</span>
                   </span>
                 </button>
               ))}
@@ -381,16 +385,16 @@ export default function NoteEditorToolbar({
       </div>
 
       {/* ---- Right controls ---- */}
-      <div className="ml-auto flex shrink-0 flex-wrap items-center gap-0.5">
+      <div className="tool-options ml-auto flex flex-wrap items-center gap-0.5">
         <ToolButton icon={Search} title="文内查找替换 (⌘F)" onClick={onFind} />
         <ToolButton icon={Hash} title={lineNumbers ? '隐藏行号' : '显示行号'} active={lineNumbers} onClick={onToggleLineNumbers} />
         <ToolButton icon={ListTree} title="文档大纲（TOC）" onClick={onOpenOutline}>
-          <span className="hidden xl:inline">大纲</span>
-          {outlineCount ? <span className="font-mono text-[11px] tabular-nums opacity-60">{outlineCount}</span> : null}
+          <span className="tool-label">大纲</span>
+          {outlineCount ? <span className="font-mono text-xs tabular-nums">{outlineCount}</span> : null}
         </ToolButton>
         <div className="relative">
           <ToolButton icon={Download} title="导出" active={openMenu === 'export'} onClick={() => toggleMenu('export')}>
-            <span className="hidden xl:inline">导出</span>
+            <span className="tool-label">导出</span>
             <ChevronDown size={10} strokeWidth={1.75} />
           </ToolButton>
           {openMenu === 'export' ? (
@@ -402,7 +406,7 @@ export default function NoteEditorToolbar({
                   onExportMd?.();
                   setOpenMenu(null);
                 }}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[11px] text-foreground transition-colors hover:bg-accent"
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent"
               >
                 <Download size={12} strokeWidth={1.75} className="text-muted-foreground" /> 导出 Markdown (.md)
               </button>
@@ -413,7 +417,7 @@ export default function NoteEditorToolbar({
                   onExportZip?.();
                   setOpenMenu(null);
                 }}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[11px] text-foreground transition-colors hover:bg-accent"
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent"
               >
                 <Download size={12} strokeWidth={1.75} className="text-muted-foreground" /> 导出 ZIP（含附件）
               </button>

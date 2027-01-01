@@ -36,6 +36,7 @@ export function Modal({
   children,
   footer,
   size = 'md',
+  width,
   className,
   bodyClassName,
   closeOnBackdrop = true,
@@ -54,8 +55,8 @@ export function Modal({
         <DialogPrimitive.Content
           ref={ref}
           aria-describedby={description ? undefined : undefined}
-          className={cn('orbit-dialog animate-rise', className)}
-          style={{ width: `min(${WIDTHS[size] || WIDTHS.md}, calc(100vw - 24px))` }}
+          className={cn('orbit-dialog animate-fade-in', className)}
+          style={{ width: `min(${width || WIDTHS[size] || WIDTHS.md}, calc(100vw - 24px))` }}
           onOpenAutoFocus={focusDataAutofocus}
           onPointerDownOutside={(event) => {
             if (!closeOnBackdrop || !onClose) event.preventDefault();
@@ -69,13 +70,13 @@ export function Modal({
               {headerIcon ? <div className="mt-0.5 shrink-0 text-brand">{headerIcon}</div> : null}
               <div className="min-w-0">
                 <DialogPrimitive.Title asChild>
-                  <h2 className="truncate text-sm font-semibold tracking-tight">
+                  <h2 className="truncate text-lg font-semibold tracking-tight">
                     {title || '对话框'}
                   </h2>
                 </DialogPrimitive.Title>
                 {description ? (
                   <DialogPrimitive.Description asChild>
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{description}</p>
+                    <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{description}</p>
                   </DialogPrimitive.Description>
                 ) : null}
               </div>
@@ -120,7 +121,7 @@ export function Drawer({ open, onClose, title, description, children, footer, wi
           <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-3.5">
             <div className="min-w-0">
               <DialogPrimitive.Title asChild>
-                <h2 className="truncate text-sm font-semibold tracking-tight">{title || '侧边面板'}</h2>
+                <h2 className="truncate text-lg font-semibold tracking-tight">{title || '侧边面板'}</h2>
               </DialogPrimitive.Title>
               {description ? (
                 <DialogPrimitive.Description asChild>
@@ -174,18 +175,18 @@ export function ConfirmDialog({
       <AlertDialogPrimitive.Portal>
         <AlertDialogPrimitive.Overlay className="orbit-overlay animate-fade-in" />
         <AlertDialogPrimitive.Content
-          className="orbit-dialog animate-rise"
+          className="orbit-dialog animate-fade-in"
           style={{ width: 'min(380px, calc(100vw - 24px))' }}
           onOpenAutoFocus={focusDataAutofocus}
         >
           <div className="border-b border-border px-5 py-3.5">
             <AlertDialogPrimitive.Title asChild>
-              <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
+              <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
             </AlertDialogPrimitive.Title>
           </div>
           <div className="px-5 py-4">
             <AlertDialogPrimitive.Description asChild>
-              <p className="text-[13px] leading-relaxed text-muted-foreground">{description}</p>
+              <p className="text-base leading-relaxed text-muted-foreground">{description}</p>
             </AlertDialogPrimitive.Description>
           </div>
           <div className="flex items-center justify-end gap-2 border-t border-border px-5 py-3">

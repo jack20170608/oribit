@@ -77,12 +77,12 @@ function DiffView({ oldText, newText, emptyLabel }) {
   if (!newText && !oldText) return <div className="orbit-empty-state py-10 text-xs">{emptyLabel || '选择左侧版本查看差异'}</div>;
   return (
     <div>
-      <div className="mb-2 flex items-center gap-2 text-[11px] text-muted-foreground">
+      <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-success">+{diff.add} 新增</span>
         <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-destructive">-{diff.del} 删除</span>
         <span className="ml-auto">左：当前版本与所选快照逐行对比</span>
       </div>
-      <div className="orbit-scroll max-h-[46vh] overflow-auto rounded-xl border border-border bg-[var(--code-bg)] font-[var(--font-content-mono)] text-[11.5px] leading-[1.7]">
+      <div className="orbit-scroll max-h-[46vh] overflow-auto rounded-xl border border-border bg-[var(--code-bg)] font-[var(--font-content-mono)] text-sm leading-[1.7]">
         {diff.rows.map((row, idx) => (
           <div
             key={idx}
@@ -243,18 +243,18 @@ export default function NoteHistoryDialog({ open, onClose, noteId, noteTitle, cu
           type="button"
           onClick={() => setTab('local')}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-[9px] px-2.5 py-1.5 text-[12px] font-medium transition-colors',
+            'inline-flex items-center gap-1.5 rounded-[9px] px-2.5 py-1.5 text-md font-medium transition-colors',
             tab === 'local' ? 'bg-brand/12 text-brand' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
           )}
         >
           <FileClock size={13} /> 本地快照
-          <span className="text-[11px] opacity-70">{snapshots.length}</span>
+          <span className="text-xs opacity-70">{snapshots.length}</span>
         </button>
         <button
           type="button"
           onClick={() => setTab('git')}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-[9px] px-2.5 py-1.5 text-[12px] font-medium transition-colors',
+            'inline-flex items-center gap-1.5 rounded-[9px] px-2.5 py-1.5 text-md font-medium transition-colors',
             tab === 'git' ? 'bg-brand/12 text-brand' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
           )}
         >
@@ -289,7 +289,7 @@ export default function NoteHistoryDialog({ open, onClose, noteId, noteTitle, cu
               <div className="px-4 py-5 text-xs text-destructive">{localError}</div>
             ) : snapshots.length === 0 ? (
               <div className="px-4 py-6 text-center">
-                <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+                <p className="text-sm leading-relaxed text-muted-foreground">
                   还没有本地快照。
                   <br />
                   可在「系统设置 → 编辑器偏好」开启自动快照，或点击右上角手动创建。
@@ -307,10 +307,10 @@ export default function NoteHistoryDialog({ open, onClose, noteId, noteTitle, cu
                       selectedSnapshot === snap.name ? 'bg-brand/12 text-foreground' : 'text-muted-foreground hover:bg-muted/60',
                     )}
                   >
-                    <span className="flex items-center gap-1.5 text-[11.5px] font-medium">
+                    <span className="flex items-center gap-1.5 text-sm font-medium">
                       <Clock size={11} /> {formatDate(snap.createdAt, true)}
                     </span>
-                    <span className="text-[11px] opacity-70">
+                    <span className="text-xs opacity-70">
                       {relativeTime(snap.createdAt)} · {(snap.size / 1024).toFixed(1)} KB
                     </span>
                   </button>
@@ -364,14 +364,14 @@ export default function NoteHistoryDialog({ open, onClose, noteId, noteTitle, cu
                 <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-muted text-muted-foreground">
                   <GitBranch size={16} />
                 </div>
-                <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+                <p className="text-sm leading-relaxed text-muted-foreground">
                   数据目录还不是 Git 仓库。
                   <br />
                   前往「系统设置 → Git 仓库」初始化并提交后，即可在这里回溯每次变更。
                 </p>
               </div>
             ) : (git.commits || []).length === 0 ? (
-              <div className="px-4 py-6 text-center text-[11.5px] leading-relaxed text-muted-foreground">
+              <div className="px-4 py-6 text-center text-sm leading-relaxed text-muted-foreground">
                 该笔记还没有 Git 提交记录。
               </div>
             ) : (
@@ -386,8 +386,8 @@ export default function NoteHistoryDialog({ open, onClose, noteId, noteTitle, cu
                       selectedCommit === commit.hash ? 'bg-brand/12 text-foreground' : 'text-muted-foreground hover:bg-muted/60',
                     )}
                   >
-                    <span className="line-clamp-2 text-[11.5px] font-medium text-foreground/90">{commit.subject}</span>
-                    <span className="flex items-center gap-1.5 text-[11px] opacity-70">
+                    <span className="line-clamp-2 text-sm font-medium text-foreground/90">{commit.subject}</span>
+                    <span className="flex items-center gap-1.5 text-xs opacity-70">
                       <GitCommitHorizontal size={10} /> {commit.hash.slice(0, 7)} · {commit.author} · {formatDate(commit.date, true)}
                     </span>
                   </button>

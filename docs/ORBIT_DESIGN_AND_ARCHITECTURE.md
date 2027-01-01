@@ -2,7 +2,7 @@
 
 > 版本：Orbit v4.1.0
 >
-> 本文档描述当前仓库中已经落地的实现：数据结构、API 契约、核心引擎、前端架构、安全基线与验证方式。可复刻规范见同目录上级的 `ORBIT_REPRODUCIBLE_SPEC.md`。
+> 本文档描述当前仓库中已经落地的实现：数据结构、API 契约、核心引擎、前端架构、安全基线与验证方式。可复刻规范见 `docs/readonly/ORBIT_REPRODUCIBLE_SPEC.md`；布局、字体与 Bookmarklet 规范见 `docs/readonly/ORBIT_LAYOUT_TYPOGRAPHY_BOOKMARKLET_SPEC.md`。
 
 ## 1. 产品定位
 
@@ -54,7 +54,7 @@ orbit/
 │  ├─ notes-watcher.js / git-vault.js / net-safety.js / zip.js
 │  ├─ task-parser.js / contact-utils.js / keywords.js / web-clipper.js
 │  └─ api.js / themes.js / i18n.js / http.js
-├─ tests/                          # 10 套隔离的 Node 测试（62 个用例）
+├─ tests/                          # 10 套隔离的 Node 测试（63 个用例）
 ├─ e2e/                            # Playwright 冒烟测试
 ├─ scripts/{check-imports.mjs, run-lan.mjs}
 ├─ proxy.js                        # 全局 CSRF + LAN 令牌守卫
@@ -173,11 +173,11 @@ orbit/
 ### 7.1 外壳与状态
 
 - `components/workbench/workbench-context.jsx`：加载 `/api/workbench?full=1`（ETag 缓存）、应用主题、订阅 SSE、导航状态（`view` 与 URL hash 双向同步，首屏直接按 hash 恢复视图；全局标签筛选 `tagFilter`）。
-- `components/workbench/workbench-shell.jsx` + `sidebar-nav.jsx` + `resize-handle.jsx` + `components/theme-switcher.jsx`：全宽 `h-10` 顶栏（全局搜索、快捷创建、主题切换器）、可拖拽/折叠 Grid 手风琴侧栏、⌘K 命令面板。
+- `components/workbench/workbench-shell.jsx` + `sidebar-nav.jsx` + `resize-handle.jsx` + `components/theme-switcher.jsx`：左侧全高可拖拽/折叠手风琴侧栏（默认 212px，168–300px，`orbit:sidebarWidth`）、右侧 `h-10` 顶栏（全局搜索 / 标签筛选 / 快捷创建 / 数字花园 / 主题切换器）、⌘K 命令面板。
 - `components/workbench/stickies-view.jsx`：Windows Sticky Notes 式自由桌面（绝对定位 + pointer 拖动/三边缩放 + zIndex 置顶 + 6px `.geek-grid-bg` 点阵画布 + 一键整理/撤销），几何字段持久化到 Sticky（`x/y/width/height`），批量保存走 `PUT /api/stickies/layout`。
 - `components/workbench/notes-explorer-rail.jsx` + `note-editor-toolbar.jsx`：笔记 Studio 目录树/底部 Dock/附件子树/右键菜单/拖拽，以及 `relative z-30` Markdown 工具栏（6×6 表格、Callout、书签速插）。
 - 快捷键：`⌘K` 命令面板、`⌘1..8` 切换模块、`⌘,` 设置、`⌘S` 保存当前笔记。
-- `workbench-shell.jsx`：分类侧栏 + 顶栏（全局搜索、今日日记、新建、数字花园、设置）+ 移动端抽屉导航 + 视图路由。所有视图最大宽度/内边距一致，260px 宽度下无横向溢出。
+- `workbench-shell.jsx`：全高分类侧栏（Orbit 品牌、目录、标签、Git/备份/设置）+ 右侧顶栏（全局搜索、标签筛选、快捷创建、数字花园、主题）+ 移动端抽屉导航 + 视图路由。所有视图最大宽度/内边距一致，260px 宽度下无横向溢出。
 
 ### 7.2 视图
 
@@ -234,7 +234,7 @@ npm test           # 10 套 Node 隔离测试
 npm run test:e2e   # Playwright 冒烟（首次需 npx playwright install chromium）
 ```
 
-当前仓库基线：`npm run check` 0 错误 0 告警；`npm test` 10 个测试文件 62 个用例全部通过；`npm run build` 成功生成 57 个 API 路由与 `/`、`/showcase`、`/clip` 页面。E2E 使用临时 `ORBIT_CONFIG_FILE`（`.orbit-e2e/`，已被 .gitignore 忽略）与 `5819` 端口隔离，不接触 `data/`。
+当前仓库基线：`npm run check` 0 错误 0 告警；`npm test` 10 个测试文件 63 个用例全部通过；`npm run build` 成功生成 57 个 API 路由与 `/`、`/showcase`、`/clip` 页面。E2E 使用临时 `ORBIT_CONFIG_FILE`（`.orbit-e2e/`，已被 .gitignore 忽略）与 `5819` 端口隔离，不接触 `data/`。
 
 > 附带说明：仓库内 `data/` 可放置任意示例数据，删除后重启会重新生成默认目录（`00-Inbox`、`01-Projects`、`06-Daily`）与默认清单。所有示例内容都只是普通 Page Bundle / YAML，可像任何本地文件一样删除或换用 Git 管理。
 

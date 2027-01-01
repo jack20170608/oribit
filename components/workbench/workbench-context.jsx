@@ -3,10 +3,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Toaster, toast } from 'sonner';
 import { apiGetCached } from '@/lib/api.js';
-import { applyTheme, themeById } from '@/lib/themes.js';
+import { applyWorkbenchAppearance, themeById } from '@/lib/themes.js';
 import { t as translate } from '@/lib/i18n.js';
 
 const WorkbenchContext = createContext(null);
+const modKey = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+';
 
 export const VIEW_IDS = [
   'focus',
@@ -29,6 +30,7 @@ function readHashView() {
 
 export function WorkbenchProvider({ children }) {
   const [data, setData] = useState(null);
+  const [insights, setInsights] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [view, setView] = useState(() => readHashView());
@@ -54,7 +56,7 @@ export function WorkbenchProvider({ children }) {
       loadingRef.current = true;
       if (!silent) setLoading(true);
       try {
-        const res = await apiGetCached('/api/workbench?full=1');
+        const res = await apiGetCached('/api/workbench?full=1&compact=1');
         if (res?.data) applyIncomingData(res.data);
         if (!silent) setError('');
       } catch (err) {
@@ -70,7 +72,7 @@ export function WorkbenchProvider({ children }) {
   const refresh = useCallback(
     async ({ silent = true } = {}) => {
       try {
-        const res = await apiGetCached('/api/workbench?full=1');
+        const res = await apiGetCached('/api/workbench?full=1&compact=1');
         if (res?.data) applyIncomingData(res.data);
         return res?.data;
       } catch (err) {
@@ -81,6 +83,17 @@ export function WorkbenchProvider({ children }) {
     [applyIncomingData],
   );
 
+  const applyNoteSave = useCallback(({ note, storeVersion, refreshRequired }) => {
+    const current = dataRef.current;
+    const index = current?.notes.findIndex((item) => item.id === note.id) ?? -1;
+    if (refreshRequired || index < 0 || current.storeVersion + 1 !== storeVersion) {
+      return refresh();
+    }
+    const notes = current.notes.slice();
+    notes[index] = { ...notes[index], ...note };
+    applyIncomingData({ ...current, notes, storeVersion });
+  }, [applyIncomingData, refresh]);
+
   // Initial load + hash view restore
   useEffect(() => {
     const initial = readHashView();
@@ -90,6 +103,22 @@ export function WorkbenchProvider({ children }) {
     }
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (view !== 'insights' || !data) {
+      setInsights(null);
+      return;
+    }
+    const controller = new AbortController();
+    apiGetCached('/api/workbench?insights=1', { signal: controller.signal })
+      .then((res) => {
+        if (!controller.signal.aborted) setInsights(res.data);
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) setInsights({ error: err.message });
+      });
+    return () => controller.abort();
+  }, [view, data]);
 
   // Persist view in location.hash without adding history spam
   useEffect(() => {
@@ -132,16 +161,8 @@ export function WorkbenchProvider({ children }) {
     [navigate],
   );
 
-  // Apply theme / accent / font from config and keep localStorage in sync for the boot script.
   useEffect(() => {
-    if (!data?.config) return;
-    const { defaultTheme, accentColor, fontStyle, language } = data.config;
-    applyTheme(defaultTheme, accentColor, fontStyle, language);
-    try {
-      localStorage.setItem('orbit:theme', JSON.stringify({ theme: defaultTheme, accent: accentColor, font: fontStyle }));
-    } catch {
-      /* ignore */
-    }
+    if (data?.config) applyWorkbenchAppearance(data.config);
   }, [data?.config]);
 
   // Server-Sent Events: absorb external / AI writes without manual refresh.
@@ -203,12 +224,14 @@ export function WorkbenchProvider({ children }) {
     const stickies = data?.stickies || [];
     const contacts = data?.contacts || [];
     return {
+      modKey,
       data,
       loading,
       error,
       config: data?.config || null,
       load,
       refresh,
+      applyNoteSave,
       setConfig,
       view,
       nav,
@@ -232,16 +255,18 @@ export function WorkbenchProvider({ children }) {
       stickies,
       contacts,
       assetsMeta: data?.assetsMeta || [],
-      insights: data?.insights || null,
+      insights,
       storeVersion: data?.storeVersion || 0,
       toast,
     };
   }, [
     data,
+    insights,
     loading,
     error,
     load,
     refresh,
+    applyNoteSave,
     setConfig,
     view,
     nav,
@@ -269,7 +294,7 @@ export function WorkbenchProvider({ children }) {
             color: 'var(--foreground)',
             border: '1px solid var(--border)',
             borderRadius: '14px',
-            fontSize: '12.5px',
+            fontSize: 'var(--ui-label)',
             boxShadow: '0 22px 60px -22px var(--shadow-color)',
           },
           className: 'orbit-toast',

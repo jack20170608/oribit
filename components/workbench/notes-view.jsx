@@ -78,6 +78,10 @@ import { cn } from '@/lib/utils.js';
 const EMPTY_LIST_IDS = [];
 const KIND_LABELS = { all: '全部笔记', draft: '草稿箱', trash: '回收站' };
 
+function editorDocument(data) {
+  return { ...data.note, content: data.content ?? '', revision: data.revision };
+}
+
 function storageGetJson(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -148,6 +152,7 @@ export default function NotesView() {
     folders,
     nav,
     refresh,
+    applyNoteSave,
     navigate,
     toast,
     config,
@@ -203,7 +208,7 @@ export default function NotesView() {
       return false;
     }
   });
-  const [railWidth, setRailWidth] = useState(260);
+  const [railWidth, setRailWidth] = useState(250);
   const [railOpenMobile, setRailOpenMobile] = useState(false);
   const [lineNumbers, setLineNumbers] = useState(() => {
     try {
@@ -213,6 +218,7 @@ export default function NotesView() {
     }
   });
   const [outlineOpen, setOutlineOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [tagsField, setTagsField] = useState('');
   const [backlinkCount, setBacklinkCount] = useState(0);
   const [uploadingFiles, setUploadingFiles] = useState(false);
@@ -230,12 +236,10 @@ export default function NotesView() {
   const [tagInput, setTagInput] = useState('');
   const docRef = useRef(null);
   const dirtyRef = useRef(false);
-  const savingRef = useRef(false);
-  const saveAgainRef = useRef(false);
+  const writes = useRef(new Map());
   const editSeqRef = useRef(0);
   const loadSeqRef = useRef(0);
   const autosaveTimerRef = useRef(null);
-  const refreshTimerRef = useRef(null);
   const saveNoteRef = useRef(null);
   const cacheRef = useRef(new Map());
   const prefetchTimersRef = useRef(new Map());
@@ -385,8 +389,11 @@ export default function NotesView() {
 
   /* ---------------------------- note loading ----------------------------- */
   useEffect(() => {
+    setSaving(writes.current.has(activeNoteId));
     if (!activeNoteId) {
       docRef.current = null;
+      dirtyRef.current = false;
+      setDirty(false);
       setDoc(null);
       setDocLoading(false);
       setDocError('');
@@ -396,33 +403,26 @@ export default function NotesView() {
     let cancelled = false;
     const seq = loadSeqRef.current + 1;
     loadSeqRef.current = seq;
-    const cached = cacheRef.current.get(activeNoteId);
-    if (cached) {
-      docRef.current = cached;
-      setDoc(cached);
-      setDirty(false);
-      dirtyRef.current = false;
-      setDocError('');
-    }
+    const cached = !writes.current.has(activeNoteId) && cacheRef.current.get(activeNoteId);
+    dirtyRef.current = false;
+    setDirty(false);
+    docRef.current = cached || null;
+    setDoc(cached || null);
     setDocLoading(!cached);
     setDocError('');
     (async () => {
       try {
+        await writes.current.get(activeNoteId)?.promise;
         const res = await api.get(`/api/notes/${activeNoteId}`);
         if (cancelled || seq !== loadSeqRef.current) return;
-        const next = { ...res.data.note, content: res.data.content ?? '' };
+        if (dirtyRef.current || writes.current.has(activeNoteId)) return;
+        const next = editorDocument(res.data);
         cacheRef.current.set(activeNoteId, next);
-        // Don't clobber edits that may have started while loading.
-        if (seq === loadSeqRef.current) {
-          docRef.current = next;
-          setDoc(next);
-          setDirty(false);
-          dirtyRef.current = false;
-          setDocError('');
-          setLastSavedAt(null);
-        }
+        docRef.current = next;
+        setDoc(next);
+        setLastSavedAt(null);
       } catch (err) {
-        if (!cancelled) {
+        if (!cancelled && !dirtyRef.current) {
           setDoc(null);
           docRef.current = null;
           setDocError(err?.message || '无法读取这篇笔记');
@@ -439,16 +439,16 @@ export default function NotesView() {
   // Absorb external / AI updates into an idle editor (never into a dirty draft).
   useEffect(() => {
     if (!activeNoteId) return undefined;
-    if (dirtyRef.current || savingRef.current) return undefined;
+    if (dirtyRef.current || writes.current.has(activeNoteId)) return undefined;
     const current = docRef.current;
     if (!current || current.id !== activeNoteId) return undefined;
     let cancelled = false;
     const timer = setTimeout(async () => {
       try {
         const res = await api.get(`/api/notes/${activeNoteId}`);
-        if (cancelled || dirtyRef.current || savingRef.current) return;
+        if (cancelled || dirtyRef.current || writes.current.has(activeNoteId)) return;
         if (docRef.current?.id !== activeNoteId) return;
-        const next = { ...res.data.note, content: res.data.content ?? '' };
+        const next = editorDocument(res.data);
         cacheRef.current.set(activeNoteId, next);
         if (!dirtyRef.current) {
           docRef.current = next;
@@ -528,19 +528,17 @@ export default function NotesView() {
     async (mode = 'auto') => {
       const d = docRef.current;
       if (!d || !d.id) return { ok: false };
-      if (savingRef.current) {
-        saveAgainRef.current = true;
-        return { ok: false, skipped: true };
-      }
       if (mode === 'auto' && !dirtyRef.current) return { ok: true };
       if (mode === 'manual' && !dirtyRef.current) {
         toast.message('已是最新版本');
         return { ok: true };
       }
       const seq = editSeqRef.current;
-      savingRef.current = true;
+      const pending = writes.current.get(d.id);
+      if (pending?.seq === seq) return { ok: false, skipped: true };
       setSaving(true);
       const payload = {
+        revision: d.revision,
         title: d.title,
         content: d.content,
         tags: d.tags || [],
@@ -551,13 +549,46 @@ export default function NotesView() {
         isPublic: !!d.isPublic,
         folderId: d.folderId || null,
       };
+      // Serialize saves per tab, including the final edits made while switching tabs.
+      const promise = (async () => {
+        const previous = await pending?.promise.catch(() => null);
+        if (previous?.data) payload.revision = previous.data.revision;
+        const id = previous?.data?.note.id || d.id;
+        if (id !== d.id) {
+          payload.isPublic = false;
+          payload.folderId = null;
+          payload.title = previous.data.note.title;
+        }
+        const res = await api.put(`/api/notes/${id}`, payload, { throwOnError: false });
+        if (res.error && !res.data?.conflict) throw new Error(res.error);
+        return { ok: true, data: res.data };
+      })();
+      writes.current.set(d.id, { seq, promise });
       try {
-        const res = await api.put(`/api/notes/${d.id}`, payload);
+        const res = await promise;
         const saved = res.data?.note;
         const stillSame = docRef.current?.id === d.id;
+        if (saved.id !== d.id) {
+          cacheRef.current.delete(d.id);
+          if (res.data.conflict) {
+            toast.warning('原文件已变化，本次编辑已另存为私密草稿', {
+              duration: 15000,
+              action: { label: '打开副本', onClick: () => navigate('notes', { noteId: saved.id }) },
+            });
+          }
+          await refresh({ silent: false });
+          if (docRef.current?.id === d.id && editSeqRef.current === seq) {
+            dirtyRef.current = false;
+            setDirty(false);
+            setActiveTab(saved.id);
+          } else if (docRef.current?.id === d.id && writes.current.get(d.id)?.promise === promise) {
+            saveNoteRef.current?.('auto');
+          }
+          return res;
+        }
         if (stillSame) {
           if (editSeqRef.current === seq) {
-            const merged = { ...d, ...(saved || {}), content: res.data?.content ?? d.content };
+            const merged = editorDocument(res.data);
             docRef.current = merged;
             setDoc(merged);
             dirtyRef.current = false;
@@ -568,6 +599,7 @@ export default function NotesView() {
             const keep = docRef.current;
             const next = {
               ...keep,
+              revision: res.data.revision,
               updatedAt: saved?.updatedAt || keep.updatedAt,
               bundleDir: saved?.bundleDir || keep.bundleDir,
               excerpt: saved?.excerpt || keep.excerpt,
@@ -576,7 +608,6 @@ export default function NotesView() {
             docRef.current = next;
             setDoc(next);
             dirtyRef.current = true;
-            saveAgainRef.current = true;
           }
         }
         setLastSavedAt(new Date());
@@ -585,56 +616,36 @@ export default function NotesView() {
         } else if (mode === 'manual') {
           toast.success('已保存');
         }
-        if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
-        refreshTimerRef.current = setTimeout(() => {
-          refreshTimerRef.current = null;
-          refresh({ silent: true }).catch(() => {});
-        }, 420);
+        applyNoteSave(res.data);
         return { ok: true, data: res.data };
       } catch (err) {
         toast.error(err?.message || '保存失败');
         return { ok: false, error: err };
       } finally {
-        savingRef.current = false;
-        setSaving(false);
-        if (saveAgainRef.current) {
-          saveAgainRef.current = false;
-          const delay = Number(configRef.current?.notes?.autosaveDelayMs ?? 1800);
-          setTimeout(() => saveNoteRef.current?.('auto'), Math.min(delay || 200, 600));
+        if (writes.current.get(d.id)?.promise === promise) {
+          writes.current.delete(d.id);
+          if (docRef.current?.id === d.id) setSaving(false);
         }
       }
     },
-    [refresh, toast],
+    [refresh, applyNoteSave, toast, navigate],
   );
   saveNoteRef.current = saveNote;
 
   // Flush pending saves when the view unmounts (e.g. switching to another module).
   useEffect(() => {
+    const guard = (event) => {
+      if (!dirtyRef.current && !writes.current.size) return;
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener('beforeunload', guard);
     return () => {
+      window.removeEventListener('beforeunload', guard);
       if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
-      if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
       for (const timer of prefetchTimersRef.current.values()) clearTimeout(timer);
       prefetchTimersRef.current.clear();
-      const d = docRef.current;
-      if (dirtyRef.current && d && d.id) {
-        const payload = {
-          title: d.title,
-          content: d.content,
-          tags: d.tags || [],
-          series: d.series || '',
-          seriesOrder: d.seriesOrder ?? null,
-          pinned: !!d.pinned,
-          isPublic: !!d.isPublic,
-          folderId: d.folderId || null,
-        };
-        fetch(`/api/notes/${d.id}`, {
-          method: 'PUT',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(payload),
-          keepalive: true,
-        }).catch(() => {});
-        dirtyRef.current = false;
-      }
+      if (dirtyRef.current) saveNoteRef.current?.('auto');
     };
   }, []);
 
@@ -674,9 +685,11 @@ export default function NotesView() {
   }, [templateOpen]);
 
   /* ------------------------------ callbacks ------------------------------ */
+  const tabNavSeqRef = useRef(0);
   const openNoteTab = useCallback(
     (id) => {
       if (!id) return;
+      tabNavSeqRef.current += 1;
       if (dirtyRef.current && docRef.current && docRef.current.id !== id) saveNoteRef.current?.('auto');
       const currentMeta = notesById.get(activeTabRef.current);
       const targetMeta = notesById.get(id);
@@ -740,7 +753,7 @@ export default function NotesView() {
       try {
         const res = await api.get(`/api/notes/${id}`);
         if (res.data?.note) {
-          cacheRef.current.set(id, { ...res.data.note, content: res.data.content ?? '' });
+          cacheRef.current.set(id, editorDocument(res.data));
           if (cacheRef.current.size > 60) {
             const oldest = cacheRef.current.keys().next().value;
             cacheRef.current.delete(oldest);
@@ -790,12 +803,13 @@ export default function NotesView() {
   const openMocFolder = useCallback(
     async (folder) => {
       if (!folder) return;
+      const seq = tabNavSeqRef.current;
       try {
         const res = await api.post(`/api/note-folders/${folder.id}/index`, {});
         const note = res.data?.note;
         const created = res.data?.created;
         await refresh({ silent: true });
-        if (note) openNoteTab(note.id);
+        if (note && tabNavSeqRef.current === seq) openNoteTab(note.id);
         if (created) toast.success(`已为「${folder.name}」创建目录主页`);
       } catch (err) {
         toast.error(err?.message || '打开目录主页失败');
@@ -866,10 +880,12 @@ export default function NotesView() {
     async (noteId, title) => {
       const clean = String(title || '').trim() || '未命名笔记';
       try {
-        const res = await api.put(`/api/notes/${noteId}`, { title: clean });
+        const res = await api.put(`/api/notes/${noteId}`, {
+          title: clean, revision: docRef.current?.id === noteId ? docRef.current.revision : undefined,
+        });
         const savedTitle = res.data?.note?.title || clean;
         await refresh({ silent: true });
-        if (docRef.current?.id === noteId) patchDoc({ title: savedTitle });
+        if (docRef.current?.id === noteId) patchDoc({ title: savedTitle, revision: res.data.revision });
         toast.success('笔记已重命名，全库双链已同步');
       } catch (err) {
         toast.error(err?.message || '重命名失败');
@@ -882,9 +898,11 @@ export default function NotesView() {
       if (!note?.id) return;
       const next = !note.pinned;
       try {
-        await api.put(`/api/notes/${note.id}`, { pinned: next });
+        const res = await api.put(`/api/notes/${note.id}`, {
+          pinned: next, revision: docRef.current?.id === note.id ? docRef.current.revision : undefined,
+        });
         await refresh({ silent: true });
-        if (docRef.current?.id === note.id) patchDoc({ pinned: next });
+        if (docRef.current?.id === note.id) patchDoc({ pinned: next, revision: res.data.revision });
         toast.success(next ? '已置顶' : '已取消置顶');
       } catch (err) {
         toast.error(err?.message || '置顶操作失败');
@@ -925,10 +943,12 @@ export default function NotesView() {
   const moveNoteTo = useCallback(
     async (noteId, folderId) => {
       try {
-        await api.put(`/api/notes/${noteId}`, { folderId: folderId || '__draft__' });
+        const res = await api.put(`/api/notes/${noteId}`, {
+          folderId: folderId || '__draft__', revision: docRef.current?.id === noteId ? docRef.current.revision : undefined,
+        });
         await refresh({ silent: true });
         if (docRef.current?.id === noteId) {
-          patchDoc({ folderId: folderId || null });
+          patchDoc({ folderId: folderId || null, revision: res.data.revision });
         }
         toast.success(folderId ? '已移动到目录' : '已移入草稿箱');
       } catch (err) {
@@ -996,18 +1016,23 @@ export default function NotesView() {
       return undefined;
     }
     setSearching(true);
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await api.get(`/api/notes?q=${encodeURIComponent(q)}&limit=200`);
+        const res = await api.get(`/api/notes?q=${encodeURIComponent(q)}&limit=200`, { signal: controller.signal });
+        if (controller.signal.aborted) return;
         setSearchIds((res.data?.notes || []).map((n) => n.id));
       } catch {
-        setSearchIds([]);
+        if (!controller.signal.aborted) setSearchIds([]);
       } finally {
-        setSearching(false);
+        if (!controller.signal.aborted) setSearching(false);
       }
     }, 180);
-    return () => clearTimeout(timer);
-  }, [query]);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [query, storeVersion]);
 
   /* ---------------------------- list derivation -------------------------- */
   const baseList = useMemo(() => {
@@ -1340,7 +1365,7 @@ export default function NotesView() {
     if (!id) return;
     try {
       const res = await api.get(`/api/notes/${id}`);
-      const next = { ...res.data.note, content: res.data.content ?? '' };
+      const next = editorDocument(res.data);
       cacheRef.current.set(id, next);
       docRef.current = next;
       setDoc(next);
@@ -1779,7 +1804,7 @@ export default function NotesView() {
                   <AlertTriangle size={18} />
                 </div>
                 <h3 className="text-sm font-semibold">无法打开这篇笔记</h3>
-                <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">{docError}</p>
+                <p className="mt-1.5 text-md leading-relaxed text-muted-foreground">{docError}</p>
                 <div className="mt-4 flex justify-center gap-2">
                   <Button variant="primary" size="sm" onClick={retryLoad}>
                     <RotateCcw size={13} /> 重试
@@ -1796,7 +1821,7 @@ export default function NotesView() {
                 <div className="orbit-skeleton h-4 w-full" />
                 <div className="orbit-skeleton h-4 w-11/12" />
                 <div className="orbit-skeleton h-4 w-4/5" />
-                <div className="flex items-center gap-2 pt-2 text-[11px] text-muted-foreground">
+                <div className="flex items-center gap-2 pt-2 text-xs text-muted-foreground">
                   <Spinner size={13} /> 正在打开笔记…
                 </div>
               </div>
@@ -1822,13 +1847,13 @@ export default function NotesView() {
     return (
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
         {activeDoc.folderIndex ? (
-          <div className="flex h-7 shrink-0 items-center gap-1.5 border-b border-brand/20 bg-brand/5 px-3 text-[11px] text-brand">
+          <div className="flex h-7 shrink-0 items-center gap-1.5 border-b border-brand/20 bg-brand/5 px-3 text-xs text-brand">
             <NotebookText size={12} strokeWidth={1.75} /> 目录主页（MOC）· 自动维护
             <span className="text-brand/60">锚点外的内容可自由编辑</span>
           </div>
         ) : null}
         {trashed ? (
-          <div className="flex h-8 shrink-0 items-center gap-2 border-b border-destructive/25 bg-destructive/10 px-3 text-[11px] text-destructive">
+          <div className="flex h-8 shrink-0 items-center gap-2 border-b border-destructive/25 bg-destructive/10 px-3 text-xs text-destructive">
             <AlertTriangle size={13} /> 这篇笔记位于回收站
             <span className="flex-1" />
             <Button variant="secondary" size="xs" onClick={() => restoreTrashed(activeDoc.id)}>
@@ -1841,10 +1866,9 @@ export default function NotesView() {
         ) : null}
 
         <div className={cn('flex min-h-0 flex-1 flex-col', zen && 'mx-auto w-full max-w-4xl')}>
-          {/* Note meta header card */}
-          <div className={cn('shrink-0 px-2 pt-2 sm:px-3', zen && 'hidden')}>
-            <div className="rounded-lg border border-border bg-card px-3 py-2.5">
-              <div className="flex h-7 items-center gap-1.5">
+          <div className={cn('shrink-0 border-b border-border', zen && 'hidden')}>
+            <div className="px-3 py-2 sm:px-4">
+              <div className="flex flex-wrap items-center gap-2">
                 {railCollapsed ? (
                   <button
                     type="button"
@@ -1873,16 +1897,20 @@ export default function NotesView() {
                   placeholder="笔记标题"
                   aria-label="笔记标题"
                   spellCheck={false}
-                  className="min-w-0 flex-1 bg-transparent text-base font-semibold text-foreground outline-none placeholder:text-muted-foreground"
+                  className="h-8 min-w-[138px] flex-1 bg-transparent text-xl font-semibold tracking-tight text-foreground outline-none placeholder:text-muted-foreground"
                 />
-                <div className="flex h-7 shrink-0 items-center gap-0.5">
+                <div className="ml-auto flex shrink-0 items-center gap-0.5">
+                  <Button size="xs" variant={detailsOpen ? 'secondary' : 'ghost'} aria-expanded={detailsOpen}
+                    onClick={() => setDetailsOpen((v) => !v)} title="目录、标签、系列与关键词">
+                    属性 <ChevronDown size={12} className={detailsOpen ? 'rotate-180' : ''} />
+                  </Button>
                   <button
                     type="button"
                     onClick={() => patchDocAndDirty({ isPublic: !activeDoc.isPublic })}
                     title={activeDoc.isPublic ? '已公开到数字花园 · 点击设为私密' : '私密 · 点击设为公开'}
                     aria-label="切换公开状态"
                     className={cn(
-                      'inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-colors',
+                      'inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors',
                       activeDoc.isPublic
                         ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/15'
                         : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground',
@@ -1910,7 +1938,7 @@ export default function NotesView() {
                     <Pin size={14} strokeWidth={1.75} className={activeDoc.pinned ? 'fill-current' : ''} />
                   </IconButton>
                   <Button
-                    variant="primary"
+                    variant={dirty ? 'primary' : 'ghost'}
                     size="sm"
                     className="ml-0.5"
                     onClick={() => saveNoteRef.current?.('manual')}
@@ -1934,14 +1962,14 @@ export default function NotesView() {
                 </div>
               </div>
 
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-                <label className="inline-flex h-6 items-center gap-1.5 rounded-md border border-input bg-background/50 px-1.5 text-[11px] text-muted-foreground transition-colors hover:border-brand/40">
+              {detailsOpen && <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                <label className="inline-flex h-6 items-center gap-1.5 rounded-md border border-input bg-background/50 px-1.5 text-xs text-muted-foreground transition-colors hover:border-brand/40">
                   <Folder size={11} strokeWidth={1.75} className="shrink-0" />
                   <select
                     aria-label="所属目录"
                     value={activeDoc.folderId || ''}
                     onChange={(e) => patchDocAndDirty({ folderId: e.target.value || null })}
-                    className="max-w-[200px] cursor-pointer truncate bg-transparent text-[11px] text-foreground outline-none"
+                    className="max-w-[200px] cursor-pointer truncate bg-transparent text-xs text-foreground outline-none"
                   >
                     <option value="">草稿箱</option>
                     {folderOptions.map((f) => (
@@ -1964,7 +1992,7 @@ export default function NotesView() {
                   }}
                   placeholder="标签（逗号分隔）"
                   aria-label="标签"
-                  className="h-6 w-[170px] min-w-0 flex-1 rounded-md border border-input bg-background/50 px-2 font-mono text-[11px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60"
+                  className="h-7 min-w-[140px] flex-1 rounded-md border border-input bg-background/50 px-2 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60"
                 />
                 <input
                   list="orbit-series-list"
@@ -1975,7 +2003,7 @@ export default function NotesView() {
                   }}
                   placeholder="所属系列…"
                   aria-label="所属系列"
-                  className="h-6 w-[128px] rounded-md border border-input bg-background/50 px-2 text-[11px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60"
+                  className="h-6 w-[128px] rounded-md border border-input bg-background/50 px-2 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60"
                 />
                 <datalist id="orbit-series-list">
                   {seriesOptions.map((s) => (
@@ -1994,36 +2022,18 @@ export default function NotesView() {
                     placeholder="#"
                     aria-label="系列序号"
                     title="本章在系列中的序号"
-                    className="h-6 w-14 rounded-md border border-input bg-background/50 px-1.5 text-center font-mono text-[11px] tabular-nums text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60"
+                    className="h-6 w-14 rounded-md border border-input bg-background/50 px-1.5 text-center font-mono text-xs tabular-nums text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60"
                   />
                 ) : null}
-                <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[11px]">
-                  {saving ? (
-                    <>
-                      <Loader2 size={11} className="animate-spin-slow text-warning" />
-                      <span className="text-warning">保存中…</span>
-                    </>
-                  ) : dirty ? (
-                    <>
-                      <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                      <span className="text-muted-foreground">未保存 · ⌘S</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                      <span className="text-muted-foreground">已同步</span>
-                    </>
-                  )}
-                </span>
-              </div>
+              </div>}
 
-              {keywords.length ? (
+              {detailsOpen && keywords.length ? (
                 <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                  <span className="mr-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">关键词</span>
+                  <span className="mr-1 text-xs uppercase tracking-[0.14em] text-muted-foreground">关键词</span>
                   {keywords.map((kw) => (
                     <span
                       key={kw}
-                      className="rounded border border-border/70 bg-muted/50 px-1.5 py-px font-mono text-[11px] text-muted-foreground"
+                      className="rounded border border-border/70 bg-muted/50 px-1.5 py-px font-mono text-xs text-muted-foreground"
                     >
                       {kw}
                     </span>
@@ -2060,10 +2070,10 @@ export default function NotesView() {
           </div>
 
           {/* Editor & preview body */}
-          <div className={cn('flex min-h-0 flex-1 flex-col px-2 pb-1 pt-2 sm:px-3', zen && 'px-6 pt-6')}>
+          <div className={cn('flex min-h-0 flex-1 flex-col pt-2', zen && 'px-6 pt-6')}>
             <div
               className={cn(
-                'relative flex min-h-0 flex-1 overflow-hidden rounded-lg border border-border/70 bg-background/40',
+                'relative flex min-h-0 flex-1 overflow-hidden bg-background',
                 zen && 'border-transparent bg-transparent',
               )}
             >
@@ -2100,7 +2110,7 @@ export default function NotesView() {
                     onScrollRatio={handlePreviewScroll}
                     onToggleTask={togglePreviewTask}
                     theme={themeFamily === 'light' ? 'light' : 'dark'}
-                    className="px-4 py-4 text-[14.5px] leading-7 sm:px-6 sm:py-5"
+                    className="mx-auto max-w-3xl px-4 py-4 sm:px-6 sm:py-5"
                   />
                 </div>
               ) : null}
@@ -2108,7 +2118,7 @@ export default function NotesView() {
                 <button
                   type="button"
                   onClick={() => setZen(false)}
-                  className="absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-[11px] text-muted-foreground shadow-lg transition-colors hover:text-foreground"
+                  className="absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground shadow-lg transition-colors hover:text-foreground"
                   title="退出禅模式 (Esc)"
                 >
                   <Minimize2 size={12} /> 退出禅模式 <span className="kbd-cap">Esc</span>
@@ -2120,13 +2130,13 @@ export default function NotesView() {
           {/* Status bar */}
           <div
             className={cn(
-              'flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-surface/60 px-3 py-1 text-[11px] text-muted-foreground',
+              'flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-surface/60 px-3 py-1 text-xs text-muted-foreground',
               zen && 'border-transparent bg-transparent',
             )}
           >
             <span className="font-mono tabular-nums">字数 {charCount.toLocaleString()}</span>
-            <span className="font-mono tabular-nums">行数 {lineCount}</span>
-            <span className="font-mono tabular-nums">约 {minutes} 分钟</span>
+            <span className="hidden font-mono tabular-nums sm:inline">行数 {lineCount}</span>
+            <span className="hidden font-mono tabular-nums sm:inline">约 {minutes} 分钟</span>
             <button
               type="button"
               onClick={openBacklinks}
@@ -2138,8 +2148,8 @@ export default function NotesView() {
               <ListChecks size={11} strokeWidth={1.75} /> 关联任务 ({linkedTaskCount})
             </span>
             <span className="hidden min-w-0 truncate text-muted-foreground lg:inline">{folderLabel}</span>
-            <span className="ml-auto inline-flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
-              <span className="hidden md:inline">⌘S 保存 · / 命令 · [[ 双链</span>
+            <span className="ml-auto inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">
+              <span className="hidden xl:inline">/ 命令 · [[ 双链</span>
               {saving ? (
                 <>
                   <Loader2 size={10} className="animate-spin-slow" /> 保存中
@@ -2278,7 +2288,7 @@ export default function NotesView() {
           <div className="rounded-2xl border-2 border-dashed border-brand/60 bg-card/95 px-8 py-6 text-center shadow-2xl">
             <FileUp size={24} strokeWidth={1.75} className="mx-auto mb-2 text-brand" />
             <p className="text-sm font-semibold text-foreground">松开即可批量导入 Markdown 笔记</p>
-            <p className="mt-1 text-[11.5px] text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               {activeNoteId ? '也可以拖入图片 / PDF，自动存入 ./assets/ 并插入光标处' : '.md / .markdown 文件会自动解析 frontmatter'}
             </p>
           </div>
@@ -2292,9 +2302,9 @@ export default function NotesView() {
           <div className="hidden min-h-0 shrink-0 lg:flex">
             <ResizeHandle
               width={railWidth}
-              min={200}
-              max={380}
-              defaultValue={260}
+              min={180}
+              max={420}
+              defaultValue={250}
               onChange={setRailWidth}
               storageKey="favhub:notes-rail-width"
               ariaLabel="调整目录栏宽度 · 双击复位"
@@ -2397,7 +2407,7 @@ export default function NotesView() {
                 type="button"
                 onClick={() => jumpToHeading(h.id)}
                 className={cn(
-                  'flex h-7 w-full items-center gap-2 rounded-md pr-2 text-left text-[11.5px] transition-colors hover:bg-accent',
+                  'flex h-7 w-full items-center gap-2 rounded-md pr-2 text-left text-sm transition-colors hover:bg-accent',
                   h.depth === 1 ? 'font-semibold text-foreground' : 'text-muted-foreground hover:text-foreground',
                 )}
                 style={{ paddingLeft: (h.depth - 1) * 12 + 8 }}
@@ -2444,9 +2454,9 @@ export default function NotesView() {
               >
                 <div className="flex items-center gap-1.5">
                   <FileText size={12} className="text-brand" />
-                  <span className="truncate text-[12.5px] font-medium text-foreground">{item.title}</span>
+                  <span className="truncate text-md font-medium text-foreground">{item.title}</span>
                 </div>
-                <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">{item.excerpt}</p>
+                <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{item.excerpt}</p>
               </button>
             ))}
           </div>
@@ -2517,8 +2527,8 @@ export default function NotesView() {
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[12px] font-medium text-foreground">{asset.filename}</div>
-                      <div className="mt-0.5 text-[11px] text-muted-foreground">
+                      <div className="truncate text-md font-medium text-foreground">{asset.filename}</div>
+                      <div className="mt-0.5 text-xs text-muted-foreground">
                         {(asset.size / 1024).toFixed(1)} KB · {relativeTime(asset.updatedAt || asset.mtimeMs)}
                       </div>
                     </div>
@@ -2593,7 +2603,7 @@ export default function NotesView() {
                 id="orbit-folder-parent"
                 value={folderDialog?.parentId || ''}
                 onChange={(e) => setFolderDialog((d) => (d ? { ...d, parentId: e.target.value || null } : d))}
-                className="h-9 w-full rounded-lg border border-input bg-background px-3 text-[12.5px] text-foreground outline-none transition-colors focus:border-brand/60"
+                className="h-9 w-full rounded-lg border border-input bg-background px-3 text-md text-foreground outline-none transition-colors focus:border-brand/60"
               >
                 <option value="">（顶级目录）</option>
                 {folderOptions
@@ -2625,10 +2635,10 @@ export default function NotesView() {
                   )}
                   style={{ background: color || 'var(--brand)' }}
                 >
-                  {!color ? <span className="text-[11px] font-semibold text-[var(--brand-foreground)]">A</span> : null}
+                  {!color ? <span className="text-xs font-semibold text-[var(--brand-foreground)]">A</span> : null}
                 </button>
               ))}
-              <label className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 text-[11px] text-muted-foreground">
+              <label className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 text-xs text-muted-foreground">
                 <input
                   type="color"
                   aria-label="自定义目录颜色"
@@ -2641,7 +2651,7 @@ export default function NotesView() {
             </div>
           </div>
           {folderDialog?.mode === 'edit' ? (
-            <p className="text-[11px] leading-relaxed text-muted-foreground">
+            <p className="text-sm leading-relaxed text-muted-foreground">
               提示：目录重命名后，其中的笔记物理目录会一起移动；引用旧目录主页标题的双链会自动更新。
             </p>
           ) : null}

@@ -17,8 +17,9 @@ import {
   Loader2,
   Command,
   Pin,
+  Zap,
 } from 'lucide-react';
-import { Portal } from '@/components/ui/dialog.jsx';
+import * as Dialog from '@radix-ui/react-dialog';
 import { useWorkbench } from './workbench-context.jsx';
 import { NAV_ITEMS, SECONDARY_ITEMS } from './nav-items.js';
 import { api } from '@/lib/api.js';
@@ -47,14 +48,13 @@ export default function CommandPalette() {
     openNote,
     refresh,
     notes,
-    tasks,
+    modKey,
     folders,
-    language,
-    config,
   } = useWorkbench();
   const [query, setQuery] = useState('');
   const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [partial, setPartial] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
   const listRef = useRef(null);
@@ -97,14 +97,14 @@ export default function CommandPalette() {
 
   const commands = useMemo(() => {
     const list = [
-      { key: 'cmd:new', label: '新建笔记', hint: '创建一篇空白 Markdown 笔记', icon: Plus, run: createNote, badge: 'CREATE' },
-      { key: 'cmd:daily', label: '打开今日日记', hint: '幂等创建 / 打开今天的 Daily Note', icon: CalendarDays, run: openDaily, badge: 'TODAY' },
+      { key: 'cmd:new', label: '新建笔记', hint: '在草稿箱开始写作', icon: Plus, run: createNote },
+      { key: 'cmd:daily', label: '打开今日日记', hint: '继续今天的记录，首次打开时自动创建', icon: CalendarDays, run: openDaily },
       ...NAV_ITEMS.map((item) => ({
         key: `nav:${item.id}`,
         label: `前往 ${item.label}`,
         hint: item.hint,
         icon: item.icon,
-        badge: item.shortcut ? `⌘${item.shortcut}` : '',
+        badge: item.shortcut ? `${modKey}${item.shortcut}` : '',
         run: () => {
           close();
           navigate(item.id);
@@ -115,12 +115,22 @@ export default function CommandPalette() {
         label: `前往 ${item.label}`,
         hint: item.hint,
         icon: item.icon,
-        badge: item.shortcut ? `⌘${item.shortcut}` : '',
+        badge: item.shortcut ? `${modKey}${item.shortcut}` : '',
         run: () => {
           close();
           navigate(item.id);
         },
       })),
+      {
+        key: 'cmd:bookmarklet',
+        label: '安装浏览器一键收藏（Bookmarklet）',
+        hint: '拖入书签栏，在任意网页免插件收藏到 Orbit',
+        icon: Zap,
+        run: () => {
+          close();
+          navigate('bookmarks', { tool: 'bookmarklet' });
+        },
+      },
       {
         key: 'cmd:garden',
         label: '打开数字花园',
@@ -137,7 +147,7 @@ export default function CommandPalette() {
         label: '切换主题与外观',
         hint: '16 套主题 · 8 种强调色 · 3 种字体',
         icon: Settings,
-        badge: '⌘,',
+        badge: `${modKey},`,
         run: () => {
           close();
           navigate('settings');
@@ -149,7 +159,7 @@ export default function CommandPalette() {
     const filtered = list.filter((c) => `${c.label} ${c.hint}`.toLowerCase().includes(q));
     // recent notes for an empty query are rendered separately
     return filtered.slice(0, 5);
-  }, [close, createNote, navigate, openDaily, query]);
+  }, [close, createNote, navigate, openDaily, query, modKey]);
 
   // Recent notes shown while the query is empty
   const recentNotes = useMemo(() => {
@@ -180,26 +190,29 @@ export default function CommandPalette() {
   useEffect(() => {
     if (!searchOpen) return undefined;
     const q = query.trim();
+    setPartial(false);
+    setGroups([]);
+    setActiveIndex(0);
     if (!q) {
-      setGroups([]);
       setLoading(false);
-      setActiveIndex(0);
       return undefined;
     }
+    const controller = new AbortController();
     const seq = requestSeq.current + 1;
     requestSeq.current = seq;
     setLoading(true);
     const timer = setTimeout(async () => {
       try {
         const enc = encodeURIComponent(q);
-        const [notesRes, bookmarksRes, tasksRes, stickiesRes, contactsRes] = await Promise.all([
-          api.get(`/api/notes?q=${enc}&limit=6`).catch(() => ({ data: { notes: [] } })),
-          api.get(`/api/bookmarks?q=${enc}&pageSize=6`).catch(() => ({ data: { bookmarks: [] } })),
-          api.get(`/api/tasks?q=${enc}`).catch(() => ({ data: { tasks: [] } })),
-          api.get(`/api/stickies?q=${enc}`).catch(() => ({ data: { stickies: [] } })),
-          api.get(`/api/contacts?q=${enc}`).catch(() => ({ data: { contacts: [] } })),
-        ]);
-        if (seq !== requestSeq.current) return;
+        const sources = [
+          ['note', 'notes', '&limit=6'], ['bookmark', 'bookmarks', '&pageSize=6'],
+          ['task', 'tasks'], ['sticky', 'stickies'], ['contact', 'contacts'],
+        ];
+        const results = await Promise.allSettled(sources.map(([, key, params = '']) =>
+          api.get(`/api/${key}?q=${enc}${params}`, { signal: controller.signal }),
+        ));
+        if (controller.signal.aborted || seq !== requestSeq.current) return;
+        setPartial(results.some((r) => r.status === 'rejected'));
         const next = [];
         const pushGroup = (type, items) => {
           if (!items.length) return;
@@ -209,23 +222,22 @@ export default function CommandPalette() {
             items: items.slice(0, 6).map((raw) => buildResult(type, raw, { close, openNote, navigate, folders, toast })),
           });
         };
-        pushGroup('note', notesRes.data?.notes || []);
-        pushGroup('bookmark', bookmarksRes.data?.bookmarks || []);
-        pushGroup('task', (tasksRes.data?.tasks || []).slice(0, 6));
-        pushGroup('sticky', stickiesRes.data?.stickies || []);
-        pushGroup('contact', contactsRes.data?.contacts || []);
+        sources.forEach(([type, key], i) => pushGroup(type, results[i].value?.data?.[key] || []));
         setGroups(next);
         setActiveIndex(0);
       } finally {
-        if (seq === requestSeq.current) setLoading(false);
+        if (!controller.signal.aborted && seq === requestSeq.current) setLoading(false);
       }
     }, 140);
-    return () => clearTimeout(timer);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
   }, [close, folders, navigate, openNote, query, searchOpen]);
 
   const flatItems = useMemo(() => {
     if (!query.trim()) return [...recentNotes, ...commands];
-    return groups.flatMap((g) => g.items);
+    return [...groups.flatMap((g) => g.items), ...commands];
   }, [commands, groups, query, recentNotes]);
 
   // Clamp active index when the list size changes
@@ -263,6 +275,7 @@ export default function CommandPalette() {
     return (
       <button
         key={item.key}
+        id={`orbit-option-${index}`}
         type="button"
         role="option"
         aria-selected={active}
@@ -270,13 +283,13 @@ export default function CommandPalette() {
         onMouseMove={() => setActiveIndex(index)}
         onClick={() => runItem(item)}
         className={cn(
-          'flex w-full items-center gap-3 px-3 py-2 text-left transition-colors',
+          'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors',
           active ? 'bg-brand/12' : 'hover:bg-muted/70',
         )}
       >
         <span
           className={cn(
-            'flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-border/70 bg-card/70',
+            'flex h-7 w-6 shrink-0 items-center justify-center',
             item.type ? TYPE_META[item.type]?.tone : 'text-brand',
           )}
         >
@@ -284,10 +297,10 @@ export default function CommandPalette() {
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
-            <span className="truncate text-[13px] font-medium text-foreground">{item.label}</span>
+            <span className="truncate text-base font-medium text-foreground">{item.label}</span>
             {item.pinned ? <Pin size={11} className="shrink-0 text-brand" /> : null}
           </span>
-          {item.hint ? <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">{item.hint}</span> : null}
+          {item.hint ? <span className="mt-0.5 block truncate text-xs text-muted-foreground">{item.hint}</span> : null}
         </span>
         {item.badge ? (
           <span className="orbit-kbd">{item.badge}</span>
@@ -299,26 +312,26 @@ export default function CommandPalette() {
   };
 
   return (
-    <Portal>
-      <div
-        className="orbit-overlay animate-fade-in"
-        onMouseDown={(e) => {
-          if (e.target === e.currentTarget) close();
-        }}
-      >
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="全局命令面板"
-          className="animate-rise fixed left-1/2 top-[11vh] z-[95] flex max-h-[74vh] w-[min(680px,calc(100vw-20px))] -translate-x-1/2 flex-col overflow-hidden rounded-[18px] border border-border bg-[var(--surface-elevated)] shadow-[0_40px_120px_-24px_var(--shadow-color)]"
+    <Dialog.Root open={searchOpen} onOpenChange={setSearchOpen}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="orbit-overlay animate-fade-in" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="animate-rise fixed left-1/2 top-[10dvh] z-[95] flex max-h-[78dvh] w-[min(660px,calc(100vw-20px))] -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-input bg-surface-elevated shadow-[0_22px_72px_-24px_var(--shadow-color)]"
         >
-          <div className="flex items-center gap-3 border-b border-border px-4 py-3.5">
+          <Dialog.Title className="sr-only">全局命令面板</Dialog.Title>
+          <div className="flex items-center gap-3 border-b border-border px-4 py-3.5 focus-within:border-brand/60">
             <Search size={17} className="shrink-0 text-brand" />
             <input
               ref={inputRef}
+              role="combobox"
+              aria-expanded="true"
+              aria-controls="orbit-results"
+              aria-activedescendant={flatItems.length ? `orbit-option-${activeIndex}` : undefined}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return;
                 if (e.key === 'ArrowDown') {
                   e.preventDefault();
                   setActiveIndex((i) => (flatItems.length ? (i + 1) % flatItems.length : 0));
@@ -333,22 +346,23 @@ export default function CommandPalette() {
                   close();
                 }
               }}
-              placeholder="搜索笔记、书签、待办、便利贴、联系人… 支持 tag: / is:public / -排除词"
+              placeholder="搜索内容或输入命令…"
               aria-label="搜索或跳转"
               autoComplete="off"
               spellCheck={false}
-              className="min-w-0 flex-1 bg-transparent text-[14.5px] text-foreground outline-none placeholder:text-muted-foreground"
+              className="min-w-0 flex-1 bg-transparent text-lg text-foreground outline-none! placeholder:text-muted-foreground"
             />
             {loading ? <Loader2 size={15} className="animate-spin-slow text-muted-foreground" /> : null}
             <span className="orbit-kbd hidden sm:inline-flex">ESC</span>
           </div>
 
-          <div ref={listRef} role="listbox" className="orbit-scroll min-h-0 flex-1 py-2">
+          {partial && <p role="status" className="px-4 pt-2 text-xs text-warning">部分资料未能加载，结果可能不完整。</p>}
+          <div ref={listRef} id="orbit-results" role="listbox" aria-label="搜索结果" className="orbit-scroll min-h-0 flex-1 p-2">
             {!hasQuery ? (
               <>
                 {recentNotes.length ? (
                   <div className="mb-1">
-                    <div className="px-4 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    <div className="px-4 pb-1.5 pt-1 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                       最近编辑
                     </div>
                     {recentNotes.map(renderRow)}
@@ -356,30 +370,30 @@ export default function CommandPalette() {
                 ) : null}
                 {commands.length ? (
                   <div>
-                    <div className="px-4 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    <div className="px-4 pb-1.5 pt-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                       快捷指令
                     </div>
                     {commands.map(renderRow)}
                   </div>
                 ) : null}
               </>
-            ) : loading && groups.length === 0 ? (
+            ) : loading && flatItems.length === 0 ? (
               <div className="flex items-center justify-center gap-2 px-4 py-12 text-xs text-muted-foreground">
                 <Loader2 size={14} className="animate-spin-slow" /> 正在检索全库…
               </div>
             ) : flatItems.length === 0 ? (
               <div className="orbit-empty-state">
                 <Search size={20} className="opacity-50" />
-                <div className="text-[13px] font-medium text-foreground">没有找到匹配的结果</div>
-                <div className="max-w-sm text-[11.5px] leading-relaxed">
+                <div className="text-base font-medium text-foreground">没有找到匹配的结果</div>
+                <div className="max-w-sm text-sm leading-relaxed">
                   试试空格多词 AND、引号精确短语、<code className="rounded bg-muted px-1">tag:架构</code>、
                   <code className="rounded bg-muted px-1">is:public</code> 或 <code className="rounded bg-muted px-1">-草稿</code> 排除词。
                 </div>
               </div>
             ) : (
-              groups.map((group) => (
+              [...groups, ...(commands.length ? [{ type: 'command', label: '快捷指令', items: commands }] : [])].map((group) => (
                 <div key={group.type} className="mb-1">
-                  <div className="flex items-center gap-2 px-4 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  <div className="flex items-center gap-2 px-4 pb-1.5 pt-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                     {group.label}
                     <span className="text-muted-foreground">{group.items.length}</span>
                   </div>
@@ -389,7 +403,7 @@ export default function CommandPalette() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border px-4 py-2.5 text-[11px] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border px-4 py-2.5 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1">
               <span className="orbit-kbd">↑</span>
               <span className="orbit-kbd">↓</span> 选择
@@ -398,15 +412,15 @@ export default function CommandPalette() {
               <span className="orbit-kbd">↵</span> 打开
             </span>
             <span className="hidden items-center gap-1 sm:inline-flex">
-              <span className="orbit-kbd">⌘K</span> 关闭
+              <span className="orbit-kbd">{modKey}K</span> 关闭
             </span>
             <span className="ml-auto hidden items-center gap-1 lg:inline-flex">
               <Command size={11} /> 联系人回车复制首选渠道 · 书签回车新标签打开
             </span>
           </div>
-        </div>
-      </div>
-    </Portal>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 

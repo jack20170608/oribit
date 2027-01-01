@@ -1,6 +1,7 @@
 defaultTheme: warm-paper
 accentColor: theme
 fontStyle: sans
+density: comfortable
 language: zh-CN
 storage:
   dataRoot: ./data
@@ -9,7 +10,7 @@ storage:
 notes:
   autosaveDelayMs: 1800
   maxKeywords: 10
-  enableLocalHistory: false
+  enableLocalHistory: true
 bookmarks:
   pageSize: 60
 garden:

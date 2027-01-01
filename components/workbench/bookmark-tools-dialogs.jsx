@@ -311,11 +311,11 @@ export function BookmarkEditorDialog({ open, bookmark = null, groups = [], notes
             </Button>
           </div>
           {error ? (
-            <p role="alert" className="mt-1.5 text-[11px] leading-relaxed text-destructive">
+            <p role="alert" className="mt-1.5 text-sm leading-relaxed text-destructive">
               {error}
             </p>
           ) : null}
-          <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
             仅支持 http / https，未填写协议时会自动补全 https://。
           </p>
         </Field>
@@ -363,10 +363,10 @@ export function BookmarkEditorDialog({ open, bookmark = null, groups = [], notes
             />
           </Field>
           <div>
-            <div className="mb-1.5 text-[11.5px] font-medium text-muted-foreground">置顶</div>
+            <div className="mb-1.5 text-sm font-medium text-muted-foreground">置顶</div>
             <div className="flex h-9 items-center gap-2 rounded-[10px] border border-border/70 bg-card/50 px-3">
               <Switch checked={form.pinned} onChange={(v) => patch('pinned', v)} label="置顶书签" size="sm" />
-              <span className="whitespace-nowrap text-[11.5px] text-muted-foreground">置顶优先显示</span>
+              <span className="whitespace-nowrap text-sm text-muted-foreground">置顶优先显示</span>
             </div>
           </div>
         </div>
@@ -382,7 +382,7 @@ export function BookmarkEditorDialog({ open, bookmark = null, groups = [], notes
                 return (
                   <span
                     key={id}
-                    className="inline-flex max-w-full items-center gap-1 rounded-full border border-brand/25 bg-brand/10 py-1 pl-2.5 pr-1 text-[11px] text-foreground"
+                    className="inline-flex max-w-full items-center gap-1 rounded-full border border-brand/25 bg-brand/10 py-1 pl-2.5 pr-1 text-xs text-foreground"
                   >
                     <FileText size={11} className="shrink-0 text-brand" />
                     <span className="max-w-[180px] truncate">{note?.title || '未知笔记'}</span>
@@ -415,14 +415,14 @@ export function BookmarkEditorDialog({ open, bookmark = null, groups = [], notes
           </div>
           <div className="orbit-scroll mt-1.5 max-h-40 rounded-[10px] border border-border/70 bg-background/40 p-1">
             {candidates.length === 0 ? (
-              <div className="px-2 py-4 text-center text-[11px] text-muted-foreground">
+              <div className="px-2 py-4 text-center text-xs text-muted-foreground">
                 {notes?.length ? '没有匹配的笔记' : '还没有可关联的笔记'}
               </div>
             ) : (
               candidates.map((note) => (
                 <label
                   key={note.id}
-                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[12px] transition-colors hover:bg-muted/60"
+                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-md transition-colors hover:bg-muted/60"
                 >
                   <input
                     type="checkbox"
@@ -433,12 +433,12 @@ export function BookmarkEditorDialog({ open, bookmark = null, groups = [], notes
                   />
                   <FileText size={12} className="shrink-0 text-muted-foreground" />
                   <span className="min-w-0 flex-1 truncate">{note.title || '未命名笔记'}</span>
-                  <span className="shrink-0 text-[11px] text-muted-foreground">{relativeTime(note.updatedAt)}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{relativeTime(note.updatedAt)}</span>
                 </label>
               ))
             )}
             {candidates.length >= 50 ? (
-              <div className="px-2 pb-1 pt-1.5 text-[11px] text-muted-foreground">
+              <div className="px-2 pb-1 pt-1.5 text-xs text-muted-foreground">
                 仅显示前 50 篇，输入关键词可缩小范围
               </div>
             ) : null}
@@ -548,7 +548,7 @@ export function GroupDialog({ open, mode = 'create', group = null, groups = [], 
             style={error ? { borderColor: 'var(--destructive)' } : undefined}
           />
           {error ? (
-            <p role="alert" className="mt-1.5 text-[11px] leading-relaxed text-destructive">
+            <p role="alert" className="mt-1.5 text-sm leading-relaxed text-destructive">
               {error}
             </p>
           ) : null}
@@ -564,7 +564,7 @@ export function GroupDialog({ open, mode = 'create', group = null, groups = [], 
           </Select>
         </Field>
         {editing ? (
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             移动分组只会改变它在分组树中的位置，分组内的书签保持不变。
           </p>
         ) : null}
@@ -697,7 +697,7 @@ export function ImportBookmarksDialog({ open, groups = [], defaultGroupId = '', 
       {result ? (
         <div className="space-y-4">
           <div className="rounded-[14px] border border-success/30 bg-success/10 p-4">
-            <div className="flex items-center gap-2 text-[13px] font-semibold text-success">
+            <div className="flex items-center gap-2 text-base font-semibold text-success">
               <CheckCircle2 size={15} /> 导入完成
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -708,20 +708,20 @@ export function ImportBookmarksDialog({ open, groups = [], defaultGroupId = '', 
                 ['书签总数', result.total],
               ].map(([label, value]) => (
                 <div key={label} className="rounded-[10px] border border-border/70 bg-card/60 px-3 py-2.5">
-                  <div className="text-[18px] font-semibold leading-none tabular-nums text-foreground">{value}</div>
-                  <div className="mt-1.5 text-[11px] text-muted-foreground">{label}</div>
+                  <div className="text-xl font-semibold leading-none tabular-nums text-foreground">{value}</div>
+                  <div className="mt-1.5 text-xs text-muted-foreground">{label}</div>
                 </div>
               ))}
             </div>
           </div>
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             书签的分组树会按浏览器里的文件夹结构重建；已存在的相同网址会被跳过，不会覆盖原有备注和标签。
           </p>
         </div>
       ) : (
         <div className="space-y-4">
           <div>
-            <div className="mb-1.5 text-[11.5px] font-medium text-muted-foreground">书签文件</div>
+            <div className="mb-1.5 text-sm font-medium text-muted-foreground">书签文件</div>
             <input
               ref={fileRef}
               type="file"
@@ -741,10 +741,10 @@ export function ImportBookmarksDialog({ open, groups = [], defaultGroupId = '', 
                 <FileUp size={16} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12.5px] font-medium text-foreground">
+                <span className="block truncate text-md font-medium text-foreground">
                   {fileName || (reading ? '正在读取文件…' : '选择书签 HTML 文件')}
                 </span>
-                <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                <span className="mt-0.5 block text-xs text-muted-foreground">
                   {fileName
                     ? `${Math.max(1, Math.round(html.length / 1024))} KB · 点击可更换文件`
                     : '支持 .html / .htm，文件只在本机读取'}
@@ -756,7 +756,7 @@ export function ImportBookmarksDialog({ open, groups = [], defaultGroupId = '', 
 
           <div className="flex items-center gap-3">
             <div className="h-px flex-1 bg-border/70" />
-            <span className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">或粘贴 HTML</span>
+            <span className="text-xs uppercase tracking-[0.14em] text-muted-foreground">或粘贴 HTML</span>
             <div className="h-px flex-1 bg-border/70" />
           </div>
 
@@ -773,7 +773,7 @@ export function ImportBookmarksDialog({ open, groups = [], defaultGroupId = '', 
               }}
               placeholder="<!DOCTYPE NETSCAPE-Bookmark-file-1> …"
               spellCheck={false}
-              className="font-mono text-[11px]"
+              className="font-mono text-xs"
             />
           </Field>
 
@@ -789,12 +789,12 @@ export function ImportBookmarksDialog({ open, groups = [], defaultGroupId = '', 
           </Field>
 
           {error ? (
-            <p role="alert" className="rounded-[10px] border border-destructive/30 bg-destructive/10 px-3 py-2 text-[11.5px] leading-relaxed text-destructive">
+            <p role="alert" className="rounded-[10px] border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm leading-relaxed text-destructive">
               {error}
             </p>
           ) : null}
 
-          <p className="rounded-[12px] border border-border/60 bg-card/40 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="rounded-[12px] border border-border/60 bg-card/40 px-3 py-2.5 text-sm leading-relaxed text-muted-foreground">
             <span className="font-medium text-foreground/80">怎么导出？</span> Chrome / Edge：书签管理器 → 右上角 ⋮ → 导出书签；Firefox：书签 → 管理书签 → 导入和备份 → 导出书签为 HTML。
           </p>
         </div>
@@ -893,7 +893,7 @@ export function DuplicatesDialog({ open, onClose, onMerged }) {
         {loading && groups.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
             <Spinner size={18} />
-            <div className="text-[12px] text-muted-foreground">正在扫描重复链接…</div>
+            <div className="text-md text-muted-foreground">正在扫描重复链接…</div>
           </div>
         ) : error && groups.length === 0 ? (
           <EmptyState
@@ -916,13 +916,13 @@ export function DuplicatesDialog({ open, onClose, onMerged }) {
           />
         ) : (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <Badge tone="warning" dot>
                 发现 {groups.length} 组重复
               </Badge>
               <span>共 {totalDupes} 条书签，合并后只保留每组 1 条</span>
               {loading ? (
-                <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Spinner size={10} /> 刷新中…
                 </span>
               ) : null}
@@ -932,7 +932,7 @@ export function DuplicatesDialog({ open, onClose, onMerged }) {
                 <div key={g.url || gi} className="orbit-card overflow-hidden">
                   <div className="flex items-center gap-2 border-b border-border/70 bg-muted/25 px-3 py-2">
                     <Link2 size={12} className="shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground" title={g.url}>
+                    <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground" title={g.url}>
                       {g.url}
                     </span>
                     <Badge tone="warning">{g.count ?? g.bookmarks?.length ?? 0} 条</Badge>
@@ -942,14 +942,14 @@ export function DuplicatesDialog({ open, onClose, onMerged }) {
                       <div key={b.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
                         <div className="min-w-0 flex-1 basis-[150px]">
                           <div className="flex items-center gap-1.5">
-                            <span className="truncate text-[12.5px] font-medium text-foreground">
+                            <span className="truncate text-md font-medium text-foreground">
                               {b.title || hostOf(b.url) || '未命名书签'}
                             </span>
                             {b.pinned ? (
                               <Star size={11} className="shrink-0 text-warning" fill="currentColor" aria-label="已置顶" />
                             ) : null}
                           </div>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-muted-foreground">
+                          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
                             <span>添加于 {relativeTime(b.createdAt)}</span>
                             {b.tags?.length ? <span className="truncate">· {b.tags.slice(0, 4).join('、')}</span> : null}
                             {b.linkedNoteIds?.length ? <span>· 关联 {b.linkedNoteIds.length} 篇笔记</span> : null}
@@ -1087,8 +1087,8 @@ export function DeadLinksDialog({ open, ids = [], visibleCount = 0, onClose }) {
       ) : running && !data ? (
         <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
           <Spinner size={20} />
-          <div className="text-[12.5px] font-medium text-foreground">正在检测 {targets.length} 条链接…</div>
-          <p className="max-w-xs text-[11px] leading-relaxed text-muted-foreground">
+          <div className="text-md font-medium text-foreground">正在检测 {targets.length} 条链接…</div>
+          <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
             需要逐条请求目标网站，链接较多时可能要几十秒。可以先关闭此窗口，检测会继续完成并提示结果。
           </p>
         </div>
@@ -1107,7 +1107,7 @@ export function DeadLinksDialog({ open, ids = [], visibleCount = 0, onClose }) {
       ) : data ? (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-border/70 bg-card/50 px-3 py-2.5">
-            <span className="text-[12px] font-medium text-foreground">
+            <span className="text-md font-medium text-foreground">
               已检测 {data.total} 条 · {data.broken} 条失效
             </span>
             <span className="ml-auto flex flex-wrap items-center gap-1.5">
@@ -1118,13 +1118,13 @@ export function DeadLinksDialog({ open, ids = [], visibleCount = 0, onClose }) {
                 失效 {data.broken}
               </Badge>
               {running ? (
-                <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Spinner size={10} /> 重新检测中…
                 </span>
               ) : null}
             </span>
           </div>
-          {capNote ? <p className="text-[11px] leading-relaxed text-muted-foreground">{capNote}</p> : null}
+          {capNote ? <p className="text-sm leading-relaxed text-muted-foreground">{capNote}</p> : null}
           {data.broken > 0 ? (
             <div className="flex flex-wrap items-center gap-1.5">
               <ToggleChip active={filter === 'all'} onClick={() => setFilter('all')}>
@@ -1164,16 +1164,16 @@ export function DeadLinksDialog({ open, ids = [], visibleCount = 0, onClose }) {
                     <XCircle size={14} className="mt-0.5 shrink-0 text-destructive" />
                   )}
                   <span className="min-w-0 flex-1 basis-[160px]">
-                    <span className="block truncate text-[12px] font-medium text-foreground">
+                    <span className="block truncate text-md font-medium text-foreground">
                       {r.title || hostOf(r.url) || r.url}
                     </span>
-                    <span className="mt-0.5 block truncate font-mono text-[11px] text-muted-foreground">{r.url}</span>
+                    <span className="mt-0.5 block truncate font-mono text-xs text-muted-foreground">{r.url}</span>
                   </span>
                   <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
                     {!r.ok && r.status ? <Badge tone="danger">HTTP {r.status}</Badge> : null}
                     {r.ok && r.status ? <Badge tone="neutral">HTTP {r.status}</Badge> : null}
                     {!r.ok && r.error ? (
-                      <span className="max-w-[150px] truncate text-[11px] text-destructive" title={r.error}>
+                      <span className="max-w-[150px] truncate text-xs text-destructive" title={r.error}>
                         {r.error}
                       </span>
                     ) : null}
@@ -1183,7 +1183,7 @@ export function DeadLinksDialog({ open, ids = [], visibleCount = 0, onClose }) {
               ))}
             </div>
           )}
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             失效可能是对方网站临时故障、做了反爬限制或需要登录；确认无法访问后，可以在书签卡片上删除或编辑地址。
           </p>
         </div>
@@ -1196,119 +1196,202 @@ export function DeadLinksDialog({ open, ids = [], visibleCount = 0, onClose }) {
 /* 6. Bookmarklet                                                              */
 /* -------------------------------------------------------------------------- */
 
-export function BookmarkletDialog({ open, onClose }) {
+/** Browser bookmarklet payload: URL + page title + current selection (≤400 chars). */
+export function buildBookmarkletCode(origin) {
+  const safeOrigin = String(origin || 'http://localhost:5800').replace(/\/+$/, '');
+  return (
+    `javascript:(function(){` +
+    `var u=encodeURIComponent(location.href);` +
+    `var t=encodeURIComponent(document.title||'');` +
+    `var s=encodeURIComponent((window.getSelection()?String(window.getSelection()):'').trim().slice(0,400));` +
+    `window.open('${safeOrigin}/clip?url='+u+'&title='+t+'&note='+s,` +
+    `'orbit_clip','width=480,height=600,menubar=no,toolbar=no,location=no,status=no');` +
+    `})();`
+  );
+}
+
+function useIsMac() {
+  const [isMac, setIsMac] = useState(false);
+  useEffect(() => {
+    setIsMac(typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent || ''));
+  }, []);
+  return isMac;
+}
+
+export function BookmarkletInstallBox({ active = true, showActions = true, className }) {
   const { toast } = useWorkbench();
+  const isMac = useIsMac();
   const [origin, setOrigin] = useState('');
+  const [copied, setCopied] = useState(false);
   const anchorRef = useRef(null);
 
   useEffect(() => {
-    if (open && typeof window !== 'undefined') setOrigin(window.location.origin);
-  }, [open]);
+    if (active && typeof window !== 'undefined') setOrigin(window.location.origin);
+  }, [active]);
 
-  const code = useMemo(() => {
-    if (!origin) return '';
-    return `javascript:(function(){var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title),b=${JSON.stringify(origin)};window.open(b+'/clip?url='+u+'&title='+t,'_blank','width=560,height=720,noopener');})();`;
-  }, [origin]);
+  const code = useMemo(() => (origin ? buildBookmarkletCode(origin) : ''), [origin]);
 
-  // React sanitizes javascript: URLs passed through the href prop, so the real
-  // bookmarklet href is attached to the DOM node after mount (draggable intact).
+  // React 19 warns about literal javascript: href props. Attach the real payload
+  // to the DOM node after mount so native bookmark dragging still works.
   useEffect(() => {
-    if (!open || !code) return;
+    if (!active || !code) return;
     const el = anchorRef.current;
     if (el) el.setAttribute('href', code);
-  }, [open, code]);
+  }, [active, code]);
+
+  const barShortcut = isMac ? '⌘+Shift+B' : 'Ctrl+Shift+B';
+  const saveShortcut = isMac ? '⌘+Enter' : 'Ctrl+Enter';
 
   async function copyCode() {
     if (!code) return;
     const ok = await copyText(code);
-    if (ok) toast.success('已复制 Bookmarklet 代码');
-    else toast.error('复制失败，请手动选择代码复制');
+    if (ok) {
+      setCopied(true);
+      toast.success('已复制 Bookmarklet 代码');
+      setTimeout(() => setCopied(false), 1800);
+    } else {
+      toast.error('复制失败，请手动选择代码复制');
+    }
+  }
+
+  function previewClip() {
+    if (typeof window === 'undefined') return;
+    const base = origin || window.location.origin;
+    const demo = `${base}/clip?url=${encodeURIComponent('https://example.com/')}&title=${encodeURIComponent('Example Domain')}&note=${encodeURIComponent('预览：这是一条从网页摘录的示例文字')}`;
+    window.open(demo, 'orbit_clip', 'width=480,height=600,menubar=no,toolbar=no,location=no,status=no');
+  }
+
+  return (
+    <div className={cn('space-y-3', className)}>
+      <div className="rounded-[12px] border border-dashed border-brand/45 bg-brand/8 px-4 py-5 text-center">
+        <a
+          ref={anchorRef}
+          href="#"
+          draggable
+          onClick={(e) => {
+            e.preventDefault();
+            toast.message('请直接按住此按钮拖拽到浏览器顶部的书签栏');
+          }}
+          onDragStart={(e) => {
+            try {
+              e.dataTransfer.setData('text/uri-list', code);
+              e.dataTransfer.setData('text/plain', code);
+              e.dataTransfer.effectAllowed = 'copy';
+            } catch {
+              /* ignore */
+            }
+          }}
+          title="按住拖到浏览器书签栏"
+          className="inline-flex cursor-grab select-none items-center gap-2 rounded-[11px] border border-brand/50 bg-brand px-5 py-2.5 text-base font-semibold text-brand-foreground shadow-[0_12px_28px_-14px_color-mix(in_srgb,var(--brand)_65%,transparent)] transition-transform duration-150 hover:scale-[1.03] active:cursor-grabbing active:scale-[0.98]"
+        >
+          <BookmarkPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
+          收藏到 Orbit
+        </a>
+        <p className="mt-2.5 text-xs text-muted-foreground">按住按钮，拖到浏览器顶部的书签栏松手</p>
+        {origin ? (
+          <p className="mt-1 font-mono text-xs text-muted-foreground/80">
+            目标服务：{origin}/clip
+          </p>
+        ) : null}
+      </div>
+
+      <div className="rounded-[12px] border border-border/70 bg-card/50 p-3.5">
+        <ol className="space-y-2.5">
+          <li className="flex items-start gap-2.5">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/12 text-xs font-semibold text-brand">1</span>
+            <p className="min-w-0 flex-1 text-sm leading-relaxed text-muted-foreground">
+              展开浏览器书签栏：<kbd className="kbd-cap">{barShortcut}</kbd>
+            </p>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/12 text-xs font-semibold text-brand">2</span>
+            <p className="min-w-0 flex-1 text-sm leading-relaxed text-muted-foreground">
+              按住上面的 <span className="font-medium text-foreground">「收藏到 Orbit」</span> 按钮，拖到书签栏松手即完成安装，无需插件商店。
+            </p>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/12 text-xs font-semibold text-brand">3</span>
+            <p className="min-w-0 flex-1 text-sm leading-relaxed text-muted-foreground">
+              在任意网页点击该书签；选中文字自动带入摘录，按 <kbd className="kbd-cap">{saveShortcut}</kbd> 快速保存并自动关闭。
+            </p>
+          </li>
+        </ol>
+      </div>
+
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        受限浏览器无法拖拽时，可点击「复制 Bookmarklet 代码」，手动新建书签并把代码粘贴为网址。
+      </p>
+
+      {showActions ? (
+        <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+          <Button variant="outline" size="sm" onClick={previewClip}>
+            <MousePointerClick size={13} /> 预览 /clip 弹窗
+          </Button>
+          <Button variant="primary" size="sm" onClick={copyCode} disabled={!code}>
+            {copied ? <Check size={13} /> : <Copy size={13} />}
+            {copied ? '已复制代码' : '复制 Bookmarklet 代码'}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function BookmarkletDialog({ open, onClose }) {
+  const { toast } = useWorkbench();
+  const [origin, setOrigin] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (open && typeof window !== 'undefined') {
+      setOrigin(window.location.origin);
+      setCopied(false);
+    }
+  }, [open]);
+
+  const code = useMemo(() => (origin ? buildBookmarkletCode(origin) : ''), [origin]);
+
+  async function copyCode() {
+    if (!code) return;
+    const ok = await copyText(code);
+    if (ok) {
+      setCopied(true);
+      toast.success('已复制 Bookmarklet 代码');
+      setTimeout(() => setCopied(false), 1800);
+    } else {
+      toast.error('复制失败，请手动选择代码复制');
+    }
+  }
+
+  function previewClip() {
+    if (typeof window === 'undefined') return;
+    const base = origin || window.location.origin;
+    const demo = `${base}/clip?url=${encodeURIComponent('https://example.com/')}&title=${encodeURIComponent('Example Domain')}&note=${encodeURIComponent('预览：这是一条从网页摘录的示例文字')}`;
+    window.open(demo, 'orbit_clip', 'width=480,height=600,menubar=no,toolbar=no,location=no,status=no');
   }
 
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="Bookmarklet 一键收藏"
-      description="把按钮拖到浏览器书签栏，在任何网页点一下，就能把当前页面的标题和链接收藏到 Orbit。"
-      size="lg"
+      title="浏览器免安装一键收藏"
+      description="免插件商店、免权限审批：拖进书签栏，随时一键将任意网页收入 Orbit。"
+      size="md"
+      width="464px"
       headerIcon={<Zap size={17} />}
       footer={
-        <Button variant="primary" onClick={onClose}>
-          知道了
-        </Button>
+        <>
+          <Button variant="ghost" size="md" onClick={previewClip}>
+            <MousePointerClick size={13} /> 预览 /clip 弹窗
+          </Button>
+          <Button variant="primary" size="md" onClick={copyCode} disabled={!code}>
+            {copied ? <Check size={13} /> : <Copy size={13} />}
+            {copied ? '已复制代码' : '复制 Bookmarklet 代码'}
+          </Button>
+        </>
       }
     >
-      <div className="space-y-4">
-        <div className="rounded-[14px] border border-border/70 bg-card/50 p-4">
-          <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            ① 拖到浏览器书签栏
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              ref={anchorRef}
-              href={code || '#'}
-              draggable
-              onClick={(e) => e.preventDefault()}
-              onDragStart={(e) => {
-                try {
-                  e.dataTransfer.setData('text/uri-list', code);
-                  e.dataTransfer.setData('text/plain', code);
-                  e.dataTransfer.effectAllowed = 'copy';
-                } catch {
-                  /* ignore */
-                }
-              }}
-              title="Bookmarklet — 按住拖到浏览器书签栏"
-              className="inline-flex cursor-grab select-none items-center gap-2 rounded-[12px] border border-brand/40 bg-brand/12 px-4 py-2.5 text-[13px] font-semibold text-brand shadow-[0_10px_26px_-14px_color-mix(in_srgb,var(--brand)_70%,transparent)] transition-transform active:cursor-grabbing active:scale-[0.98]"
-            >
-              <Zap size={14} /> Bookmarklet · 收藏到 Orbit
-            </a>
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <MousePointerClick size={12} /> 按住按钮，拖到书签栏后松手
-            </span>
-          </div>
-          <p className="mt-3 break-words text-[11px] leading-relaxed text-muted-foreground">
-            收藏地址为 <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px] text-foreground/80">{origin || '…'}</code>
-            ，点击后会打开「收藏到 Orbit」页面，自动保存当前网页的标题和链接。
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {[
-            ['1', '显示书签栏', 'Chrome / Edge 按 Ctrl+Shift+B（macOS 为 ⌘+Shift+B）；Firefox 右键工具栏 → 书签工具栏 → 始终显示。'],
-            ['2', '拖动按钮', '按住上面的按钮，拖到书签栏任意位置松手，就安装好了。'],
-            ['3', '随时收藏', '打开想收藏的网页，点击书签栏里的「收藏到 Orbit」，在弹出的页面确认即可。'],
-          ].map(([step, title, text]) => (
-            <div key={step} className="rounded-[12px] border border-border/60 bg-background/30 p-3">
-              <div className="flex items-center gap-2">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/12 text-[11px] font-semibold text-brand">
-                  {step}
-                </span>
-                <span className="text-[11.5px] font-semibold text-foreground">{title}</span>
-              </div>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">{text}</p>
-            </div>
-          ))}
-        </div>
-
-        <div>
-          <div className="mb-1.5 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              或手动创建书签
-            </span>
-            <Button variant="outline" size="xs" onClick={copyCode} disabled={!code}>
-              <Copy size={12} /> 复制代码
-            </Button>
-          </div>
-          <pre className="orbit-scroll max-h-28 whitespace-pre-wrap break-all rounded-[12px] border border-border/70 bg-background/60 p-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
-            {code || '生成中…'}
-          </pre>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
-            手动创建：在浏览器新建一个书签，名称填「收藏到 Orbit」，网址粘贴上面的整段代码即可。若点击后没有弹出页面，请在浏览器地址栏允许本站弹出窗口。
-          </p>
-        </div>
-      </div>
+      <BookmarkletInstallBox active={open} showActions={false} />
     </Modal>
   );
 }
@@ -1404,17 +1487,17 @@ export function ClipNoteDialog({ open, folders = [], onClose, onClipped }) {
       {result ? (
         <div className="space-y-3">
           <div className="rounded-[14px] border border-success/30 bg-success/10 p-4">
-            <div className="flex items-center gap-2 text-[13px] font-semibold text-success">
+            <div className="flex items-center gap-2 text-base font-semibold text-success">
               <CheckCircle2 size={15} /> 已剪藏为笔记
             </div>
-            <div className="mt-2 break-words text-[12.5px] font-medium text-foreground">
+            <div className="mt-2 break-words text-md font-medium text-foreground">
               {result.note?.title || '剪藏笔记'}
             </div>
             {result.page?.url ? (
-              <div className="mt-1 break-all font-mono text-[11px] text-muted-foreground">{result.page.url}</div>
+              <div className="mt-1 break-all font-mono text-xs text-muted-foreground">{result.page.url}</div>
             ) : null}
-            <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-              正文已转为 Markdown，并打好 <code className="rounded bg-muted px-1 py-0.5 text-[11px]">clipped</code> 标签，可以在笔记模块里继续编辑。
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              正文已转为 Markdown，并打好 <code className="rounded bg-muted px-1 py-0.5 text-xs">clipped</code> 标签，可以在笔记模块里继续编辑。
             </p>
           </div>
         </div>
@@ -1437,7 +1520,7 @@ export function ClipNoteDialog({ open, folders = [], onClose, onClipped }) {
               style={error ? { borderColor: 'var(--destructive)' } : undefined}
             />
             {error ? (
-              <p role="alert" className="mt-1.5 rounded-[10px] border border-destructive/30 bg-destructive/10 px-3 py-2 text-[11.5px] leading-relaxed text-destructive">
+              <p role="alert" className="mt-1.5 rounded-[10px] border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm leading-relaxed text-destructive">
                 {error}
               </p>
             ) : null}
@@ -1463,7 +1546,7 @@ export function ClipNoteDialog({ open, folders = [], onClose, onClipped }) {
               </Select>
             </Field>
           </div>
-          <p className="rounded-[12px] border border-border/60 bg-card/40 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="rounded-[12px] border border-border/60 bg-card/40 px-3 py-2.5 text-sm leading-relaxed text-muted-foreground">
             仅支持 http / https 链接。抓取正文需要网页可以公开访问，可能需要几秒钟；付费墙、登录页或纯动态渲染的页面可能只能剪藏到很少的内容。
           </p>
         </div>

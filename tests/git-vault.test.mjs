@@ -24,6 +24,13 @@ test('data root is not a git repo before initialization', { skip: !hasGit }, asy
   assert.equal(typeof status.root, 'string');
 });
 
+test('a parent checkout is never treated as the vault repository', { skip: !hasGit }, async () => {
+  const { execFileSync } = await import('node:child_process');
+  execFileSync('git', ['init', '-q'], { cwd: tmp.dir });
+  assert.equal((await git.getGitStatus()).isRepo, false);
+  await assert.rejects(git.gitSync(), /尚未初始化/);
+});
+
 test('initGitRepo + gitSync commit real data and expose note history', { skip: !hasGit }, async () => {
   const repo = await git.initGitRepo();
   assert.equal(repo.isRepo, true);

@@ -99,14 +99,14 @@ export default function ResizeHandle({
       onPointerDown={onPointerDown}
       onDoubleClick={onDoubleClick}
       className={cn(
-        'group relative z-20 -ml-[3px] w-[6px] shrink-0 touch-none cursor-col-resize select-none',
+        'group relative z-20 -ml-[3px] w-1.5 shrink-0 touch-none cursor-col-resize select-none',
         className,
       )}
     >
       <span
         className={cn(
-          'pointer-events-none absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 rounded-full transition-all duration-150',
-          dragging ? 'bg-brand shadow-[0_0_8px_var(--brand)]' : 'bg-transparent group-hover:bg-brand/70',
+          'pointer-events-none absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded-full transition-all duration-150',
+          dragging ? 'bg-brand shadow-[0_0_8px_var(--brand)]' : 'bg-transparent group-hover:bg-brand/50',
         )}
       />
       {/* wider invisible glow hot zone */}

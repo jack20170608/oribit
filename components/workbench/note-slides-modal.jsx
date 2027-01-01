@@ -137,10 +137,10 @@ export default function NoteSlidesModal({ open, onClose, title, content }) {
         }}
       >
         <div className="flex h-12 shrink-0 items-center gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground">
+          <div className="flex items-center gap-2 text-md font-medium text-muted-foreground">
             <Maximize2 size={14} className="text-brand" />
             <span className="max-w-[40vw] truncate">{title || '未命名笔记'}</span>
-            <span className="rounded-full border border-border/70 bg-card/60 px-2 py-0.5 text-[11px] tabular-nums">
+            <span className="rounded-full border border-border/70 bg-card/60 px-2 py-0.5 text-xs tabular-nums">
               {index + 1} / {slides.length}
             </span>
           </div>
@@ -149,7 +149,7 @@ export default function NoteSlidesModal({ open, onClose, title, content }) {
               type="button"
               onClick={() => setGrid((v) => !v)}
               className={cn(
-                'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[11.5px] transition-colors',
+                'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm transition-colors',
                 grid ? 'bg-brand/15 text-brand' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
               )}
               title="网格缩略图 (G)"
@@ -189,12 +189,12 @@ export default function NoteSlidesModal({ open, onClose, title, content }) {
                     i === index ? 'border-brand/60 ring-2 ring-brand/20' : 'border-border',
                   )}
                 >
-                  <div className="flex items-center justify-between border-b border-border/70 px-3 py-2 text-[11px] text-muted-foreground">
+                  <div className="flex items-center justify-between border-b border-border/70 px-3 py-2 text-xs text-muted-foreground">
                     <span>第 {i + 1} 页</span>
                     {i === index ? <span className="rounded-full bg-brand/15 px-1.5 py-0.5 text-brand">当前</span> : null}
                   </div>
                   <div
-                    className="md-preview pointer-events-none min-h-0 flex-1 overflow-hidden p-4 text-[11px] leading-snug"
+                    className="md-preview pointer-events-none min-h-0 flex-1 overflow-hidden p-4 text-xs leading-snug"
                     dangerouslySetInnerHTML={{ __html: html }}
                   />
                 </button>
@@ -208,7 +208,7 @@ export default function NoteSlidesModal({ open, onClose, title, content }) {
                 <div
                   id="orbit-slide-stage"
                   key={index}
-                  className="animate-rise md-preview mx-auto min-h-[68vh] max-w-5xl rounded-2xl border border-border bg-card/90 px-8 py-10 text-[17px] leading-[1.75] shadow-2xl sm:px-10"
+                  className="animate-rise md-preview mx-auto min-h-[68vh] max-w-5xl rounded-2xl border border-border bg-card/90 px-8 py-10 text-xl leading-[1.75] shadow-2xl sm:px-10"
                   style={{ fontSize: 'clamp(16px, 1.45vw, 22px)', lineHeight: 1.75 }}
                   dangerouslySetInnerHTML={{ __html: current }}
                 />
@@ -240,7 +240,7 @@ export default function NoteSlidesModal({ open, onClose, title, content }) {
                     />
                   ))
                 ) : (
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {index + 1} / {slides.length}
                   </span>
                 )}
@@ -255,7 +255,7 @@ export default function NoteSlidesModal({ open, onClose, title, content }) {
                 <ChevronRight size={17} />
               </button>
             </div>
-            <div className="pointer-events-none absolute bottom-4 right-5 hidden items-center gap-2 text-[11px] text-muted-foreground lg:flex">
+            <div className="pointer-events-none absolute bottom-4 right-5 hidden items-center gap-2 text-xs text-muted-foreground lg:flex">
               <span className="orbit-kbd">←</span>
               <span className="orbit-kbd">→</span>
               <span>翻页</span>

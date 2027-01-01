@@ -1,23 +1,21 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   AlertTriangle,
-  ArrowRight,
+  ArrowUpRight,
   Bookmark,
+  Check,
   CheckCircle2,
-  FileText,
-  Globe,
-  Link2,
-  RefreshCw,
+  Folder,
+  Pin,
+  Search,
+  Sparkles,
 } from 'lucide-react';
 import { Button, Spinner } from '@/components/ui/index.js';
-import { api } from '@/lib/api.js';
-
-const PRIMARY_LINK =
-  'inline-flex h-9 w-full items-center justify-center gap-2 rounded-[11px] border border-transparent bg-brand px-3.5 text-[13px] font-medium text-brand-foreground shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--brand)_70%,transparent)] transition-colors hover:bg-brand-hover sm:w-auto';
-const OUTLINE_LINK =
-  'inline-flex h-9 w-full items-center justify-center gap-2 rounded-[11px] border border-border bg-transparent px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-muted sm:w-auto';
+import { api, buildTree } from '@/lib/api.js';
+import { cn } from '@/lib/utils.js';
 
 function parseHttpUrl(raw) {
   let value = String(raw ?? '').trim();
@@ -37,7 +35,21 @@ function parseHttpUrl(raw) {
   return { url: parsed.toString() };
 }
 
-function OrbitRing({ size = 36 }) {
+function splitTags(raw) {
+  const seen = new Set();
+  const out = [];
+  for (const part of String(raw || '').split(/[,，]+/)) {
+    const t = part.trim().replace(/^#/, '');
+    if (!t) continue;
+    const key = t.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(t.slice(0, 40));
+  }
+  return out;
+}
+
+function OrbitRing({ size = 20 }) {
   return (
     <span
       className="orbit-brand-mark relative inline-flex shrink-0 items-center justify-center text-brand"
@@ -52,279 +64,528 @@ function OrbitRing({ size = 36 }) {
           </linearGradient>
         </defs>
         <circle cx="20" cy="20" r="5.2" fill="url(#clip-orbit-grad)" />
-        <ellipse
-          className="orbit-ring-a"
-          cx="20"
-          cy="20"
-          rx="17"
-          ry="7.6"
-          stroke="url(#clip-orbit-grad)"
-          strokeWidth="1.7"
-          transform="rotate(-28 20 20)"
-        />
-        <ellipse
-          cx="20"
-          cy="20"
-          rx="17"
-          ry="7.6"
-          stroke="currentColor"
-          strokeOpacity="0.28"
-          strokeWidth="1.2"
-          transform="rotate(42 20 20)"
-        />
+        <ellipse cx="20" cy="20" rx="17" ry="7.6" stroke="url(#clip-orbit-grad)" strokeWidth="1.7" transform="rotate(-28 20 20)" />
+        <ellipse cx="20" cy="20" rx="17" ry="7.6" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.2" transform="rotate(42 20 20)" />
         <circle cx="34.5" cy="11.5" r="1.9" fill="var(--brand)" />
       </svg>
     </span>
   );
 }
 
-export default function ClipPage() {
-  const [rawUrl, setRawUrl] = useState('');
-  const [title, setTitle] = useState('');
-  const [target, setTarget] = useState('');
-  const [host, setHost] = useState('');
-  const [phase, setPhase] = useState('loading'); // loading | saved | error
-  const [invalid, setInvalid] = useState(false);
-  const [error, setError] = useState('');
-  const [bookmark, setBookmark] = useState(null);
-  const [clip, setClip] = useState('idle'); // idle | running | done
-  const [clipError, setClipError] = useState('');
-  const [note, setNote] = useState(null);
-  const startedRef = useRef(false);
+function flattenTree(nodes, depth = 0, parentLabel = '') {
+  const out = [];
+  for (const node of nodes || []) {
+    const name = node.name || '未命名分组';
+    const pathLabel = parentLabel ? `${parentLabel} / ${name}` : name;
+    out.push({ id: node.id, name, pathLabel, depth });
+    if (node.children?.length) out.push(...flattenTree(node.children, depth + 1, pathLabel));
+  }
+  return out;
+}
 
-  const save = useCallback(async (url, pageTitle) => {
-    setPhase('loading');
-    setError('');
-    try {
-      const res = await api.post('/api/bookmarks', {
-        url,
-        title: pageTitle || undefined,
-        source: 'bookmarklet',
-      });
-      setBookmark(res.data?.bookmark || null);
-      setPhase('saved');
-    } catch (err) {
-      setError(err?.message || '无法保存书签，请确认 Orbit 本地服务正在运行后重试。');
-      setPhase('error');
-    }
+function ClipFrame({ children }) {
+  return (
+    <div className="orbit-shell orbit-ambient flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground">
+      <header className="flex h-11 shrink-0 items-center gap-2 border-b border-border bg-surface px-3.5">
+        <OrbitRing size={20} />
+        <span className="min-w-0 truncate text-md font-semibold tracking-tight text-foreground">
+          Orbit Quick Clipper
+        </span>
+        <a
+          href="/#bookmarks"
+          target="_blank"
+          rel="noreferrer"
+          className="ml-auto inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        >
+          书签库 <ArrowUpRight size={11} aria-hidden="true" />
+        </a>
+      </header>
+      {children}
+    </div>
+  );
+}
+
+function ClipLoading() {
+  return (
+    <ClipFrame>
+      <div className="flex flex-1 items-center justify-center gap-2 text-md text-muted-foreground">
+        <Spinner size={16} /> 正在打开 Quick Clipper…
+      </div>
+    </ClipFrame>
+  );
+}
+
+function ClipClient() {
+  const searchParams = useSearchParams();
+  const initialUrl = searchParams.get('url') || '';
+  const initialTitle = searchParams.get('title') || '';
+  const initialNote = searchParams.get('note') || '';
+
+  const [url, setUrl] = useState(initialUrl);
+  const [title, setTitle] = useState(initialTitle);
+  const [tags, setTags] = useState('');
+  const [note, setNote] = useState(initialNote);
+  const [groups, setGroups] = useState([]);
+  const [groupSearch, setGroupSearch] = useState('');
+  const [selectedGroups, setSelectedGroups] = useState([]);
+  const [pinned, setPinned] = useState(false);
+  const [phase, setPhase] = useState('form'); // form | saving | saved
+  const [error, setError] = useState('');
+  const [savedBookmark, setSavedBookmark] = useState(null);
+  const [duplicate, setDuplicate] = useState(null);
+  const [checking, setChecking] = useState(false);
+  const [fetchingMeta, setFetchingMeta] = useState(false);
+  const [isMac, setIsMac] = useState(false);
+  const titleRef = useRef(null);
+  const submittedRef = useRef(false);
+  const paramsKeyRef = useRef(`${initialUrl}\u0001${initialTitle}\u0001${initialNote}`);
+
+  useEffect(() => {
+    document.title = '收藏到 Orbit';
+    setIsMac(typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent || ''));
   }, []);
 
-  // Auto-save exactly once (StrictMode runs effects twice in development).
+  // Reset form cleanly when the named popup window ('orbit_clip') is reused with new query params.
   useEffect(() => {
-    if (typeof document !== 'undefined') document.title = '收藏到 Orbit';
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const nextUrl = params.get('url') || '';
-    const nextTitle = (params.get('title') || '').trim();
-    setRawUrl(nextUrl);
-    setTitle(nextTitle);
+    const key = `${initialUrl}\u0001${initialTitle}\u0001${initialNote}`;
+    if (key === paramsKeyRef.current) return;
+    paramsKeyRef.current = key;
+    setUrl(initialUrl);
+    setTitle(initialTitle);
+    setNote(initialNote);
+    setTags('');
+    setSelectedGroups([]);
+    setPinned(false);
+    setError('');
+    setDuplicate(null);
+    setSavedBookmark(null);
+    submittedRef.current = false;
+    setPhase('form');
+    setTimeout(() => titleRef.current?.focus(), 60);
+  }, [initialUrl, initialTitle, initialNote]);
 
-    const parsed = parseHttpUrl(nextUrl);
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get('/api/groups')
+      .then((res) => {
+        if (cancelled) return;
+        const list = Array.isArray(res?.data?.groups) ? res.data.groups : [];
+        setGroups(flattenTree(buildTree(list)));
+      })
+      .catch(() => {
+        if (!cancelled) setGroups([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Auto-focus the title (after search-params are hydrated).
+  useEffect(() => {
+    const timer = setTimeout(() => titleRef.current?.focus(), 60);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Live duplicate check: 200ms debounce on a valid http(s) URL.
+  useEffect(() => {
+    const parsed = parseHttpUrl(url);
+    if (!String(url || '').trim() || parsed.error) {
+      setDuplicate(null);
+      setChecking(false);
+      return undefined;
+    }
+    let cancelled = false;
+    setChecking(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await api.get(`/api/bookmarks/duplicates?checkUrl=${encodeURIComponent(parsed.url)}`);
+        if (!cancelled) setDuplicate(res?.data?.bookmark || null);
+      } catch {
+        if (!cancelled) setDuplicate(null);
+      } finally {
+        if (!cancelled) setChecking(false);
+      }
+    }, 200);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [url]);
+
+  const groupsById = useMemo(() => new Map(groups.map((g) => [g.id, g])), [groups]);
+  const filteredGroups = useMemo(() => {
+    const q = groupSearch.trim().toLowerCase();
+    return groups.filter((g) => !q || g.pathLabel.toLowerCase().includes(q) || g.name.toLowerCase().includes(q)).slice(0, 60);
+  }, [groups, groupSearch]);
+
+  const toggleGroup = (id) => {
+    setSelectedGroups((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const duplicateGroupLabels = useMemo(() => {
+    if (!duplicate) return [];
+    const ids = Array.from(
+      new Set([
+        ...(Array.isArray(duplicate.groupIds) ? duplicate.groupIds : []),
+        ...(duplicate.groupId ? [duplicate.groupId] : []),
+      ]),
+    );
+    return ids.map((id) => groupsById.get(id)?.pathLabel || '未命名分组');
+  }, [duplicate, groupsById]);
+
+  const fetchMeta = useCallback(async () => {
+    if (fetchingMeta) return;
+    const parsed = parseHttpUrl(url);
     if (parsed.error) {
-      setInvalid(true);
       setError(parsed.error);
-      setPhase('error');
       return;
     }
-    setTarget(parsed.url);
+    setError('');
+    setFetchingMeta(true);
     try {
-      setHost(new URL(parsed.url).hostname.replace(/^www\./i, ''));
-    } catch {
-      setHost('');
-    }
-    if (startedRef.current) return;
-    startedRef.current = true;
-    save(parsed.url, nextTitle);
-  }, [save]);
-
-  const retrySave = () => {
-    if (!target) return;
-    save(target, title);
-  };
-
-  const clipToNote = async () => {
-    if (!target || clip === 'running') return;
-    setClip('running');
-    setClipError('');
-    try {
-      const res = await api.post('/api/bookmarks/clip-note', { url: target, title: title || undefined });
-      setNote(res.data?.note || null);
-      setClip('done');
+      const res = await api.post('/api/bookmarks/metadata', { url: parsed.url });
+      const d = res?.data || {};
+      if (d.url) setUrl(d.url);
+      if (d.title) setTitle(d.title);
+      if (d.description && !note.trim()) setNote(String(d.description).slice(0, 400));
     } catch (err) {
-      setClip('idle');
-      setClipError(err?.message || '剪藏失败，请确认网页可以公开访问后重试。');
+      setError(err?.message || '抓取网页标题失败，请手动输入。');
+    } finally {
+      setFetchingMeta(false);
     }
+  }, [fetchingMeta, note, url]);
+
+  const submit = useCallback(async () => {
+    if (submittedRef.current) return;
+    if (phase === 'saved') return;
+    const parsed = parseHttpUrl(url);
+    if (parsed.error) {
+      setError(parsed.error);
+      return;
+    }
+    setError('');
+    setPhase('saving');
+    submittedRef.current = true;
+    try {
+      const res = await api.post('/api/bookmarks', {
+        url: parsed.url,
+        title: title.trim(),
+        note: note.trim(),
+        groupIds: selectedGroups,
+        tags: splitTags(tags),
+        pinned,
+      });
+      setSavedBookmark(res?.data?.bookmark || null);
+      setPhase('saved');
+    } catch (err) {
+      submittedRef.current = false;
+      setError(err?.message || '收藏失败，请确认 Orbit 本地服务正在运行后重试。');
+      setPhase('form');
+    }
+  }, [note, phase, pinned, selectedGroups, tags, title, url]);
+
+  const cancel = useCallback(() => {
+    if (window.opener || window.history.length <= 2) window.close();
+    else window.location.href = '/#bookmarks';
+  }, []);
+
+  // ⌘/Ctrl + Enter submits from anywhere; Esc closes when idle.
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        void submit();
+        return;
+      }
+      if (e.key === 'Escape' && phase === 'form') {
+        e.preventDefault();
+        cancel();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [cancel, phase, submit]);
+
+  // Auto-close the popup 950ms after a successful save when it has an opener.
+  useEffect(() => {
+    if (phase !== 'saved') return undefined;
+    const timer = setTimeout(() => {
+      if (window.opener || window.history.length <= 2) window.close();
+    }, 950);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  const closeNow = () => {
+    window.close();
+    setTimeout(() => {
+      if (!window.closed) window.location.href = '/#bookmarks';
+    }, 120);
   };
 
-  const displayTitle = bookmark?.title || title || host || '未命名网页';
-  const displayUrl = bookmark?.url || target || rawUrl || '未提供链接';
-  const savedState = phase === 'saved';
+  if (phase === 'saved') {
+    const savedTitle = savedBookmark?.title || title || savedBookmark?.url || url;
+    const savedUrl = savedBookmark?.url || url;
+    return (
+      <ClipFrame>
+        <div className="flex min-h-0 flex-1 items-center justify-center px-4">
+          <section className="w-full rounded-xl border border-success/35 bg-success/10 px-5 py-7 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-success/30 bg-card/90 text-success">
+              <CheckCircle2 size={24} />
+            </div>
+            <h1 className="mt-3 text-lg font-semibold tracking-tight text-foreground">已成功收藏到 Orbit!</h1>
+            <p className="mt-1.5 line-clamp-2 break-words text-md font-medium leading-relaxed text-foreground/90">{savedTitle}</p>
+            {savedUrl ? (
+              <p className="mt-1 truncate font-mono text-xs text-muted-foreground">{savedUrl}</p>
+            ) : null}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              <Button variant="outline" size="sm" onClick={closeNow}>
+                关闭窗口
+              </Button>
+              <a
+                href="/#bookmarks"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-brand px-3 text-sm font-medium text-brand-foreground transition-colors hover:bg-brand-hover"
+              >
+                <Bookmark size={13} /> 打开书签库
+              </a>
+            </div>
+          </section>
+        </div>
+      </ClipFrame>
+    );
+  }
+
+  const shortcutLabel = isMac ? '⌘+Enter' : 'Ctrl+Enter';
+  const hasValidUrl = !!String(url || '').trim() && !parseHttpUrl(url).error;
 
   return (
-    <div className="orbit-scroll orbit-ambient relative h-dvh w-full overflow-x-hidden bg-background">
-      <div className="orbit-noise pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="relative flex min-h-full w-full items-center justify-center px-3 py-8 sm:px-5 sm:py-12">
-        <div className="w-full max-w-[540px]">
-          <div className="mb-5 flex items-center justify-center gap-2.5">
-            <OrbitRing size={34} />
-            <div className="leading-tight">
-              <div className="text-[16px] font-semibold tracking-tight text-foreground">Orbit</div>
-              <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                Local-first workspace
+    <ClipFrame>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+        className="flex min-h-0 flex-1 flex-col"
+      >
+        <div className="orbit-scroll min-h-0 flex-1 overflow-y-auto px-3.5 py-2.5">
+          {duplicate ? (
+            <div
+              role="alert"
+              className="mb-2.5 rounded-[10px] border border-warning/35 bg-warning/10 px-2.5 py-2 text-xs leading-relaxed text-muted-foreground"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-medium text-warning">
+                  <AlertTriangle size={12} className="shrink-0" /> 该网址已在你的书签库中
+                </span>
+                <a
+                  href="/#bookmarks"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex shrink-0 items-center gap-0.5 font-medium text-warning underline-offset-2 hover:underline"
+                >
+                  查看 <ArrowUpRight size={10} />
+                </a>
               </div>
+              <div className="mt-1 break-words">
+                已有标题：{duplicate.title || '未命名'}
+                <span className="mx-1 opacity-50">·</span>
+                分组：{duplicateGroupLabels.length > 0 ? duplicateGroupLabels.join('、') : '未分组'}
+              </div>
+            </div>
+          ) : null}
+
+          <div className="space-y-2">
+            <label className="block">
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted-foreground">网址（URL）</span>
+                {checking ? (
+                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                    <Spinner size={10} /> 检查重复…
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex items-center gap-1.5">
+                <div className="relative min-w-0 flex-1">
+                  <GlobeIcon />
+                  <input
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    placeholder="https://…"
+                    aria-label="网址（URL）"
+                    spellCheck={false}
+                    className="h-8 w-full rounded-[9px] border border-border bg-card/70 pl-7 pr-2.5 font-mono text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60 focus:ring-2 focus:ring-brand/15"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={fetchMeta}
+                  disabled={!hasValidUrl || fetchingMeta}
+                  title="自动抓取网页标题与简介"
+                  aria-label="自动抓取网页标题"
+                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[9px] border border-border bg-card/70 px-2 text-xs font-medium text-muted-foreground transition-colors hover:border-brand/40 hover:text-foreground disabled:pointer-events-none disabled:opacity-45"
+                >
+                  {fetchingMeta ? <Spinner size={11} /> : <Sparkles size={11} />}
+                  <span className="hidden sm:inline">抓取</span>
+                </button>
+              </div>
+            </label>
+
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-muted-foreground">标题</span>
+              <input
+                ref={titleRef}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="网页标题…"
+                aria-label="标题"
+                className="h-8 w-full rounded-[9px] border border-border bg-card/70 px-2.5 text-sm font-medium text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60 focus:ring-2 focus:ring-brand/15"
+              />
+            </label>
+
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-muted-foreground">全局标签（逗号分隔）</span>
+              <input
+                value={tags}
+                onChange={(e) => setTags(e.target.value)}
+                placeholder="devops, docs, reading"
+                aria-label="全局标签（逗号分隔）"
+                className="h-8 w-full rounded-[9px] border border-border bg-card/70 px-2.5 font-mono text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60 focus:ring-2 focus:ring-brand/15"
+              />
+            </label>
+
+            <label className="block">
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted-foreground">摘录 / 备注（可选）</span>
+                {note.length > 0 ? (
+                  <span className="font-mono text-xs tabular-nums text-muted-foreground">{note.length}/400</span>
+                ) : null}
+              </div>
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                rows={2}
+                placeholder="网页选中的前 400 字会自动填在这里…"
+                aria-label="摘录 / 备注（可选）"
+                className="orbit-scroll w-full resize-none rounded-[9px] border border-border bg-card/70 px-2.5 py-1.5 text-sm leading-snug text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60 focus:ring-2 focus:ring-brand/15"
+              />
+            </label>
+          </div>
+
+          <div className="mt-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex min-w-0 items-center gap-1 text-xs font-medium text-muted-foreground">
+                <Folder size={11} className="shrink-0" /> 选择分组
+                {selectedGroups.length > 0 ? <span className="text-brand">（已选 {selectedGroups.length}）</span> : null}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPinned((v) => !v)}
+                aria-pressed={pinned}
+                title="常用置顶"
+                className={cn(
+                  'inline-flex h-6 shrink-0 items-center gap-1 rounded-full border px-2 text-xs font-medium transition-colors',
+                  pinned ? 'border-brand/40 bg-brand/15 text-brand' : 'border-border text-muted-foreground hover:text-foreground',
+                )}
+              >
+                <Pin size={11} className={pinned ? 'fill-current' : ''} /> 常用置顶
+              </button>
+            </div>
+            <div className="relative mt-1.5">
+              <Search size={11} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={groupSearch}
+                onChange={(e) => setGroupSearch(e.target.value)}
+                placeholder="筛选分组…"
+                aria-label="筛选分组"
+                className="h-7 w-full rounded-[8px] border border-border bg-card/60 pl-6 pr-2 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60"
+              />
+            </div>
+            <div className="orbit-scroll mt-1.5 max-h-32 overflow-y-auto rounded-[9px] border border-border/80 bg-card/50 p-1.5">
+              {groups.length === 0 ? (
+                <p className="px-1.5 py-2.5 text-center text-xs text-muted-foreground">还没有分组，保存后可以在书签工作区继续整理</p>
+              ) : filteredGroups.length === 0 ? (
+                <p className="px-1.5 py-2.5 text-center text-xs text-muted-foreground">没有匹配的分组</p>
+              ) : (
+                <div className="grid grid-cols-2 gap-1">
+                  {filteredGroups.map((group) => {
+                    const selected = selectedGroups.includes(group.id);
+                    return (
+                      <button
+                        key={group.id}
+                        type="button"
+                        onClick={() => toggleGroup(group.id)}
+                        aria-pressed={selected}
+                        title={group.pathLabel}
+                        className={cn(
+                          'flex h-7 min-w-0 items-center gap-1.5 rounded-md border px-2 text-left text-xs transition-colors',
+                          selected
+                            ? 'border-brand/35 bg-brand/15 font-medium text-brand'
+                            : 'border-transparent text-muted-foreground hover:bg-accent hover:text-foreground',
+                        )}
+                      >
+                        <Folder size={11} className="shrink-0" />
+                        <span className="min-w-0 flex-1 truncate">{group.pathLabel}</span>
+                        {selected ? <Check size={11} className="shrink-0" /> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
 
-          <section
-            className="orbit-panel relative overflow-hidden p-5 shadow-[0_30px_80px_-40px_var(--shadow-color)] sm:p-7"
-            aria-live="polite"
-            aria-busy={phase === 'loading' || clip === 'running'}
-          >
+          {error ? (
             <div
-              className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full opacity-30 blur-3xl"
-              style={{ background: 'radial-gradient(circle, var(--brand), transparent 68%)' }}
-              aria-hidden="true"
-            />
-
-            <div className="relative flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                <Bookmark size={12} className="text-brand" /> Bookmarklet
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                <span className="h-1.5 w-1.5 rounded-full bg-brand" /> 本地收藏
-              </span>
+              role="alert"
+              className="mt-2.5 rounded-[9px] border border-destructive/30 bg-destructive/10 px-2.5 py-2 text-xs leading-relaxed text-destructive"
+            >
+              {error}
             </div>
-
-            <h1 className="relative mt-4 text-balance text-[22px] font-semibold leading-tight tracking-tight text-foreground sm:text-[26px]">
-              收藏到 Orbit
-            </h1>
-            <p className="relative mt-1.5 text-[12px] leading-relaxed text-muted-foreground">
-              把当前网页收进你的本地书签库，数据只保存在这台设备上。
-            </p>
-
-            {/* Page preview */}
-            <div className="relative mt-5 flex items-start gap-3 rounded-[14px] border border-border/70 bg-card/50 p-3.5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-brand/12 text-brand">
-                <Globe size={18} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="line-clamp-2 break-words text-[13px] font-semibold leading-snug text-foreground">
-                  {displayTitle}
-                </div>
-                <div className="mt-1 flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
-                  <Link2 size={10} className="shrink-0" />
-                  <span className="truncate" title={displayUrl}>
-                    {displayUrl}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative mt-4 space-y-3">
-              {/* Loading */}
-              {phase === 'loading' ? (
-                <div className="flex flex-col items-center gap-2 rounded-[14px] border border-border/70 bg-background/30 px-4 py-6 text-center">
-                  <Spinner size={20} />
-                  <div className="text-[12.5px] font-medium text-foreground">正在收藏到 Orbit…</div>
-                  <p className="max-w-xs text-[11px] leading-relaxed text-muted-foreground">
-                    正在保存网页标题与链接，请稍候。
-                  </p>
-                </div>
-              ) : null}
-
-              {/* Error */}
-              {phase === 'error' ? (
-                <>
-                  <div role="alert" className="rounded-[14px] border border-destructive/30 bg-destructive/10 p-4">
-                    <div className="flex items-start gap-2.5">
-                      <AlertTriangle size={16} className="mt-0.5 shrink-0 text-destructive" />
-                      <div className="min-w-0">
-                        <div className="text-[12.5px] font-semibold text-destructive">收藏没有成功</div>
-                        <p className="mt-1 break-words text-[11.5px] leading-relaxed text-destructive/90">
-                          {error || '发生了未知错误，请稍后重试。'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                    {!invalid && target ? (
-                      <Button variant="outline" size="md" className="w-full sm:w-auto" onClick={retrySave}>
-                        <RefreshCw size={13} /> 重试
-                      </Button>
-                    ) : null}
-                    <a href="/#bookmarks" className={`${PRIMARY_LINK} sm:ml-auto`}>
-                      打开 Orbit 工作台 <ArrowRight size={14} />
-                    </a>
-                  </div>
-                </>
-              ) : null}
-
-              {/* Saved */}
-              {savedState ? (
-                <>
-                  <div className="rounded-[14px] border border-success/30 bg-success/10 p-4">
-                    <div className="flex items-center gap-2 text-[13px] font-semibold text-success">
-                      <CheckCircle2 size={16} /> 已收藏到 Orbit
-                    </div>
-                    <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted-foreground">
-                      书签已保存到本地。可以继续把它剪藏成笔记，或打开工作台整理分组和标签。
-                    </p>
-                  </div>
-
-                  {clip === 'done' ? (
-                    <div className="rounded-[14px] border border-success/30 bg-success/10 p-4">
-                      <div className="flex items-center gap-2 text-[13px] font-semibold text-success">
-                        <FileText size={15} /> 已剪藏为笔记
-                      </div>
-                      <div className="mt-1.5 break-words text-[12px] font-medium text-foreground">
-                        {note?.title || '剪藏笔记'}
-                      </div>
-                      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                        正文已转为 Markdown，保存到笔记模块，可继续编辑。
-                      </p>
-                    </div>
-                  ) : null}
-
-                  {clipError ? (
-                    <p
-                      role="alert"
-                      className="rounded-[12px] border border-destructive/30 bg-destructive/10 px-3 py-2 text-[11.5px] leading-relaxed text-destructive"
-                    >
-                      {clipError}
-                    </p>
-                  ) : null}
-
-                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                    {clip !== 'done' ? (
-                      <Button
-                        variant="outline"
-                        size="md"
-                        className="w-full sm:w-auto"
-                        onClick={clipToNote}
-                        disabled={clip === 'running'}
-                      >
-                        {clip === 'running' ? <Spinner size={13} /> : <FileText size={14} />}
-                        {clip === 'running' ? '正在剪藏正文…' : '剪藏为笔记'}
-                      </Button>
-                    ) : (
-                      <a href="/#notes" className={OUTLINE_LINK}>
-                        <FileText size={14} /> 查看笔记
-                      </a>
-                    )}
-                    <a href="/#bookmarks" className={`${PRIMARY_LINK} sm:ml-auto`}>
-                      打开 Orbit 工作台 <ArrowRight size={14} />
-                    </a>
-                  </div>
-                </>
-              ) : null}
-            </div>
-          </section>
-
-          <p className="mt-5 text-center text-[11px] leading-relaxed text-muted-foreground">
-            Orbit · 本地优先的个人知识与效率工作台 · 链接仅保存在本机
-          </p>
+          ) : null}
         </div>
-      </div>
-    </div>
+
+        <div className="flex h-12 shrink-0 items-center gap-2 border-t border-border bg-surface px-3.5">
+          <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+            <kbd className="kbd-cap">{shortcutLabel}</kbd> 快速保存
+          </span>
+          <span className="min-w-0 flex-1" />
+          <Button variant="ghost" size="sm" type="button" onClick={cancel} disabled={phase === 'saving'}>
+            取消
+          </Button>
+          <Button variant="primary" size="sm" type="submit" disabled={phase === 'saving'}>
+            {phase === 'saving' ? <Spinner size={13} /> : <Bookmark size={13} />}
+            {phase === 'saving' ? '保存中…' : '收藏到 Orbit'}
+          </Button>
+        </div>
+      </form>
+    </ClipFrame>
+  );
+}
+
+function GlobeIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="12"
+      height="12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      aria-hidden="true"
+      className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+    >
+      <circle cx="8" cy="8" r="6" />
+      <path d="M2 8h12M8 2c1.8 1.8 2.6 3.8 2.6 6S9.8 12.2 8 14c-1.8-1.8-2.6-3.8-2.6-6S6.2 3.8 8 2Z" />
+    </svg>
+  );
+}
+
+export default function ClipPage() {
+  return (
+    <Suspense fallback={<ClipLoading />}>
+      <ClipClient />
+    </Suspense>
   );
 }

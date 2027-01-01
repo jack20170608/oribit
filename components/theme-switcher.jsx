@@ -51,7 +51,7 @@ export default function ThemeSwitcher({
           type="button"
           onClick={() => setOpen((v) => !v)}
           className={cn(
-            'inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-card/60 px-2.5 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground',
+            'inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-card/60 px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground',
             open && 'bg-accent text-foreground',
             buttonClassName,
           )}
@@ -83,17 +83,17 @@ export default function ThemeSwitcher({
           style={{ width }}
         >
           <div className="flex items-center justify-between px-2 py-1">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               外观主题
             </span>
-            <span className="font-mono text-[11px] text-muted-foreground">
+            <span className="font-mono text-xs text-muted-foreground">
               {THEMES.find((t) => t.id === theme)?.name || ''}
             </span>
           </div>
           <div className="orbit-scroll max-h-[360px] pr-0.5">
             {groups.map((group) => (
               <div key={group.id}>
-                <div className="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <div className="px-2 pb-1 pt-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   {group.label}
                 </div>
                 <div className="grid grid-cols-2 gap-0.5">
@@ -111,7 +111,7 @@ export default function ThemeSwitcher({
                         }}
                         title={t.hint}
                         className={cn(
-                          'group flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[11.5px] transition-colors',
+                          'group flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors',
                           active ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent/70 hover:text-foreground',
                         )}
                       >

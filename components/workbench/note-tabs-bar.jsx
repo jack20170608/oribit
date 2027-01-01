@@ -69,7 +69,7 @@ export default function NoteTabsBar({
   const menuNote = menu ? notesById.get(menu.noteId) : null;
 
   return (
-    <div className="orbit-notes-tabs relative flex h-9 shrink-0 items-center gap-1 border-b border-border bg-background/70 px-2">
+    <div className="orbit-notes-tabs relative flex h-8 shrink-0 items-center gap-1 border-b border-border bg-background/70 px-2">
       {onToggleRail ? (
         <button
           type="button"
@@ -97,7 +97,7 @@ export default function NoteTabsBar({
 
       <div className="no-scrollbar flex min-w-0 flex-1 items-end gap-0.5 self-end overflow-x-auto">
         {tabs.length === 0 ? (
-          <span className="pb-2 pl-2 text-[11px] text-muted-foreground">没有打开的笔记</span>
+          <span className="pb-2 pl-2 text-xs text-muted-foreground">没有打开的笔记</span>
         ) : null}
         {tabs.map((tab) => {
           const note = notesById.get(tab.id);
@@ -120,7 +120,7 @@ export default function NoteTabsBar({
               onContextMenu={(e) => openMenu(e, tab.id)}
               title={`${title}\n双击进入禅模式 · 右键更多操作`}
               className={cn(
-                'group relative flex h-9 min-w-[112px] max-w-[190px] shrink-0 cursor-default items-center gap-1.5 rounded-t-[10px] border border-b-0 px-2.5 text-[12px] transition-colors',
+                'group relative flex h-8 min-w-[112px] max-w-[190px] shrink-0 cursor-default items-center gap-1.5 rounded-t-[10px] border border-b-0 px-2.5 text-md transition-colors',
                 active
                   ? 'border-border/80 bg-card text-foreground shadow-sm'
                   : 'border-transparent bg-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground',
@@ -170,7 +170,7 @@ export default function NoteTabsBar({
           <button
             type="button"
             role="menuitem"
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[12px] text-foreground transition-colors hover:bg-muted"
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-md text-foreground transition-colors hover:bg-muted"
             onClick={() => {
               setMenu(null);
               onZen?.();
@@ -181,7 +181,7 @@ export default function NoteTabsBar({
           <button
             type="button"
             role="menuitem"
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[12px] text-foreground transition-colors hover:bg-muted"
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-md text-foreground transition-colors hover:bg-muted"
             onClick={() => {
               const n = menuNote;
               const id = menu.noteId;
@@ -197,7 +197,7 @@ export default function NoteTabsBar({
           <button
             type="button"
             role="menuitem"
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[12px] text-foreground transition-colors hover:bg-muted"
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-md text-foreground transition-colors hover:bg-muted"
             onClick={async () => {
               setMenu(null);
               const title = menuNote?.title || '未命名笔记';
@@ -215,7 +215,7 @@ export default function NoteTabsBar({
           <button
             type="button"
             role="menuitem"
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[12px] text-foreground transition-colors hover:bg-muted"
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-md text-foreground transition-colors hover:bg-muted"
             onClick={() => {
               const id = menu.noteId;
               setMenu(null);
@@ -227,7 +227,7 @@ export default function NoteTabsBar({
           <button
             type="button"
             role="menuitem"
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[12px] text-foreground transition-colors hover:bg-muted"
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-md text-foreground transition-colors hover:bg-muted"
             onClick={() => {
               const id = menu.noteId;
               setMenu(null);
@@ -239,7 +239,7 @@ export default function NoteTabsBar({
           <button
             type="button"
             role="menuitem"
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[12px] text-destructive transition-colors hover:bg-destructive/10"
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-md text-destructive transition-colors hover:bg-destructive/10"
             onClick={() => {
               setMenu(null);
               onCloseAll?.();

@@ -3,6 +3,8 @@
 > 评审对象：当前工作台 + 数字花园 + 便利贴桌面（Windows / Edge，1440×900，2026-12-30）
 > 范围：先聚焦字体系统与文字层级，最后附非字体类界面问题。
 >
+>
+> **2027-01-01 更新**：布局、字体与免安装收藏已按 `docs/readonly/ORBIT_LAYOUT_TYPOGRAPHY_BOOKMARKLET_SPEC.md` 重新校准；本文 P0 记录中的字体栈、阅读行高与中文标题字距结论由新规范覆盖（见该文档 §二）。
 > **状态（2026-12-30 晚）**：本文的问题数据来自实施前审计。**P0 已开始落地并完成**（字体栈、中文小字与对比度、编辑/预览统一、字重收敛、中文标题字距）；P1/P2 仍待做。实施结果见 §11。
 
 ## 0. 结论先行
@@ -215,7 +217,7 @@
 
 - Windows Edge（1440×900）实际加载 focus / notes（编辑+预览）/ tasks / settings / stickies / contacts / showcase；页面无 console/page error。
 - 实测编辑器 14.5px / 27.985px，预览 14.5px / 27.985px；`.md-preview h1` 600、letter-spacing normal。
-- `node scripts/check-imports.mjs`：134 个文件 0 错误 0 告警；`npx tsc --noEmit` 通过；`node --test tests/` 62 个用例全部通过。
+- `node scripts/check-imports.mjs`：134 个文件 0 错误 0 告警；`npx tsc --noEmit` 通过；`node --test tests/` 63 个用例全部通过。
 
 ### 仍待做（未在本次 P0 范围）
 

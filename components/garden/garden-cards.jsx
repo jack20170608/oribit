@@ -107,18 +107,18 @@ export function SectionHeading({ eyebrow, title, description, action, className 
     <div className={cn('mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6', className)}>
       <div className="min-w-0">
         {eyebrow ? (
-          <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+          <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
             {eyebrow}
           </div>
         ) : null}
         <h2
-          className="text-balance break-words text-[22px] font-semibold leading-tight tracking-[-0.01em] text-foreground sm:text-[26px]"
+          className="text-balance break-words text-[23px] font-semibold leading-tight tracking-[-0.01em] text-foreground sm:text-[27px]"
           style={SERIF}
         >
           {title}
         </h2>
         {description ? (
-          <p className="mt-1.5 max-w-[62ch] text-[12.5px] leading-relaxed text-muted-foreground sm:text-[13px]">
+          <p className="mt-1.5 max-w-[62ch] text-[13.5px] leading-relaxed text-muted-foreground sm:text-[14px]">
             {description}
           </p>
         ) : null}
@@ -138,7 +138,7 @@ function NoteFlags({ note, className }) {
       {note.pinned ? (
         <span
           className={cn(
-            'inline-flex shrink-0 items-center gap-1 rounded-full border border-brand/25 bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand',
+            'inline-flex shrink-0 items-center gap-1 rounded-full border border-brand/25 bg-brand/10 px-2 py-0.5 text-[12px] font-medium text-brand',
             className,
           )}
         >
@@ -149,7 +149,7 @@ function NoteFlags({ note, className }) {
       {note.isPublic === false ? (
         <span
           className={cn(
-            'inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-muted-foreground',
+            'inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-surface px-2 py-0.5 text-[12px] font-medium text-muted-foreground',
             className,
           )}
         >
@@ -174,7 +174,7 @@ export function EssayCard({ note, folderPath, author, onOpen }) {
         aria-label={`阅读《${note.title || '未命名文章'}》`}
         className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-inset"
       />
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
         <NoteFlags note={note} />
         {folderPath ? (
           <span className="inline-flex min-w-0 max-w-full items-center gap-1">
@@ -185,13 +185,13 @@ export function EssayCard({ note, folderPath, author, onOpen }) {
       </div>
 
       <h3
-        className="mt-3 line-clamp-2 break-words text-[19px] font-semibold leading-snug tracking-[-0.01em] text-foreground transition-colors duration-200 group-hover:text-brand sm:text-[20px]"
+        className="mt-3 line-clamp-2 break-words text-[20px] font-semibold leading-snug tracking-[-0.01em] text-foreground transition-colors duration-200 group-hover:text-brand sm:text-[21px]"
         style={SERIF}
       >
         {note.title || '未命名文章'}
       </h3>
       {note.excerpt ? (
-        <p className="mt-2 line-clamp-3 break-words text-[13px] leading-relaxed text-muted-foreground">{note.excerpt}</p>
+        <p className="mt-2 line-clamp-3 break-words text-[14px] leading-relaxed text-muted-foreground">{note.excerpt}</p>
       ) : null}
 
       <div className="mt-auto pt-5">
@@ -200,15 +200,15 @@ export function EssayCard({ note, folderPath, author, onOpen }) {
             {tags.map((tag) => (
               <span
                 key={tag}
-                className="max-w-full truncate rounded-full border border-border/70 bg-surface px-2 py-0.5 text-[11px] text-muted-foreground"
+                className="max-w-full truncate rounded-full border border-border/70 bg-surface px-2 py-0.5 text-[12px] text-muted-foreground"
               >
                 #{tag}
               </span>
             ))}
-            {more > 0 ? <span className="px-1 text-[11px] text-muted-foreground">+{more}</span> : null}
+            {more > 0 ? <span className="px-1 text-[12px] text-muted-foreground">+{more}</span> : null}
           </div>
         ) : null}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
           <span className="tabular-nums">{formatDate(note.updatedAt)}</span>
           <span className="inline-flex items-center gap-1">
             <Clock size={11} />
@@ -231,17 +231,17 @@ export function EssayRow({ note, index = 0, seriesName, folderPath, onOpen }) {
       className="group flex w-full min-w-0 items-start gap-3 rounded-xl px-2 py-5 text-left transition-colors hover:bg-surface/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 sm:gap-5 sm:px-3"
     >
       <span
-        className="mt-1 hidden w-8 shrink-0 text-right text-[20px] font-medium leading-none text-muted-foreground/45 transition-colors group-hover:text-brand/70 sm:block"
+        className="mt-1 hidden w-8 shrink-0 text-right text-[21px] font-medium leading-none text-muted-foreground/45 transition-colors group-hover:text-brand/70 sm:block"
         style={SERIF}
         aria-hidden="true"
       >
         {String(index + 1).padStart(2, '0')}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+        <span className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
           <NoteFlags note={note} />
           {seriesName ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+            <span className="inline-flex items-center gap-1 text-[12px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
               <BookOpen size={11} className="text-brand" />
               {seriesName}
             </span>
@@ -254,18 +254,18 @@ export function EssayRow({ note, index = 0, seriesName, folderPath, onOpen }) {
         </span>
         <span className="block">
           <span
-            className="block break-words text-[18px] font-semibold leading-snug tracking-[-0.01em] text-foreground transition-colors group-hover:text-brand sm:text-[20px]"
+            className="block break-words text-[19px] font-semibold leading-snug tracking-[-0.01em] text-foreground transition-colors group-hover:text-brand sm:text-[21px]"
             style={SERIF}
           >
             {note.title || '未命名文章'}
           </span>
         </span>
         {note.excerpt ? (
-          <span className="mt-1.5 line-clamp-2 break-words text-[12.5px] leading-relaxed text-muted-foreground">
+          <span className="mt-1.5 line-clamp-2 break-words text-[13.5px] leading-relaxed text-muted-foreground">
             {note.excerpt}
           </span>
         ) : null}
-        <span className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+        <span className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
           <span className="tabular-nums">{formatDate(note.updatedAt)}</span>
           <span className="inline-flex items-center gap-1">
             <Clock size={11} />
@@ -311,11 +311,11 @@ export function SeriesBookCard({ series, onOpen, limit = 0 }) {
       <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            <div className="text-[12px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               专题 · 共 {chapters.length} 章
             </div>
             <h3
-              className="mt-1.5 line-clamp-2 break-words text-[20px] font-semibold leading-snug tracking-[-0.01em] text-foreground"
+              className="mt-1.5 line-clamp-2 break-words text-[21px] font-semibold leading-snug tracking-[-0.01em] text-foreground"
               style={SERIF}
             >
               {series.name || '未命名专题'}
@@ -339,12 +339,12 @@ export function SeriesBookCard({ series, onOpen, limit = 0 }) {
                   className="group/ch flex w-full min-w-0 items-center gap-2.5 rounded-lg px-1.5 py-2 text-left transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                 >
                   <span
-                    className="w-6 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-foreground"
+                    className="w-6 shrink-0 text-right font-mono text-[12px] tabular-nums text-muted-foreground"
                     aria-hidden="true"
                   >
                     {padOrder(chapter.seriesOrder, idx + 1)}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-[13px] text-foreground/85 transition-colors group-hover/ch:text-brand">
+                  <span className="min-w-0 flex-1 truncate text-[14px] text-foreground/85 transition-colors group-hover/ch:text-brand">
                     {chapter.title || '未命名章节'}
                   </span>
                   <ArrowRight
@@ -357,11 +357,11 @@ export function SeriesBookCard({ series, onOpen, limit = 0 }) {
             ))}
           </ol>
         ) : (
-          <p className="mt-4 text-[12.5px] text-muted-foreground">这个专题下暂时没有可读的章节。</p>
+          <p className="mt-4 text-[13.5px] text-muted-foreground">这个专题下暂时没有可读的章节。</p>
         )}
 
         {rest > 0 ? (
-          <div className="mt-1 pl-2 text-[11.5px] text-muted-foreground">还有 {rest} 章未展开</div>
+          <div className="mt-1 pl-2 text-[12.5px] text-muted-foreground">还有 {rest} 章未展开</div>
         ) : null}
 
         <div className="mt-auto pt-4">
@@ -369,7 +369,7 @@ export function SeriesBookCard({ series, onOpen, limit = 0 }) {
             <button
               type="button"
               onClick={() => onOpen?.(chapters[0].id)}
-              className="inline-flex items-center gap-1.5 rounded-md text-[12.5px] font-medium text-brand transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              className="inline-flex items-center gap-1.5 rounded-md text-[13.5px] font-medium text-brand transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
             >
               从第一章开始
               <ArrowRight size={13} aria-hidden="true" />
@@ -401,13 +401,13 @@ export function SparkCard({ spark, compact = false }) {
         style={{ background: `linear-gradient(90deg, ${tone.dot}, transparent 88%)`, opacity: 0.8 }}
       />
       <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+        <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: tone.dot }} aria-hidden="true" />
           <span className="truncate">{when || '闪念'}</span>
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
           {spark.isPublic === false ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/40 px-1.5 py-0.5 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/40 px-1.5 py-0.5 text-[12px] text-muted-foreground">
               <Lock size={9} />
               私密
             </span>
@@ -423,7 +423,7 @@ export function SparkCard({ spark, compact = false }) {
 
       <p
         className={cn(
-          'whitespace-pre-wrap break-words text-[13.5px] leading-[1.75] text-foreground/90',
+          'whitespace-pre-wrap break-words text-[14.5px] leading-[1.75] text-foreground/90',
           compact && 'line-clamp-4',
         )}
       >
@@ -435,7 +435,7 @@ export function SparkCard({ spark, compact = false }) {
           {tags.map((tag) => (
             <span
               key={tag}
-              className="max-w-full truncate rounded-full px-2 py-0.5 text-[11px] text-muted-foreground"
+              className="max-w-full truncate rounded-full px-2 py-0.5 text-[12px] text-muted-foreground"
               style={{ backgroundColor: 'color-mix(in srgb, var(--foreground) 6%, transparent)' }}
             >
               #{tag}
@@ -476,7 +476,7 @@ export function TagCloud({ tags = [], onTag, activeTag, limit = 0 }) {
             style={{ fontSize: `${size}px`, ...SERIF }}
           >
             <span className="break-words">#{tag}</span>
-            <span className="shrink-0 font-sans text-[11px] tabular-nums text-muted-foreground">{count}</span>
+            <span className="shrink-0 font-sans text-[12px] tabular-nums text-muted-foreground">{count}</span>
           </button>
         );
       })}
@@ -529,7 +529,7 @@ export function FeaturedLink({ item, compact = false }) {
         <span className="min-w-0 flex-1">
           <span
             className={cn(
-              'block break-words text-[14.5px] font-semibold leading-snug text-foreground transition-colors group-hover:text-brand',
+              'block break-words text-[15.5px] font-semibold leading-snug text-foreground transition-colors group-hover:text-brand',
               compact ? 'line-clamp-1' : 'line-clamp-2',
             )}
             style={SERIF}
@@ -537,11 +537,11 @@ export function FeaturedLink({ item, compact = false }) {
             {item.title || host || '未命名收藏'}
           </span>
           {!compact && item.description ? (
-            <span className="mt-1.5 line-clamp-2 break-words text-[12px] leading-relaxed text-muted-foreground">
+            <span className="mt-1.5 line-clamp-2 break-words text-[13px] leading-relaxed text-muted-foreground">
               {item.description}
             </span>
           ) : null}
-          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
             {host ? <span className="max-w-full truncate">{host}</span> : null}
             {tags.map((tag) => (
               <span key={tag} className="max-w-full truncate text-muted-foreground">

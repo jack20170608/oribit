@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { useWorkbench } from './workbench-context.jsx';
+import { ViewHeader, ViewToolbar } from './view-chrome.jsx';
 import { Button, ConfirmDialog, ToggleChip } from '@/components/ui/index.js';
 import { api, formatDate, relativeTime } from '@/lib/api.js';
 import { cn } from '@/lib/utils.js';
@@ -202,7 +203,7 @@ function SearchField({ value, onChange, placeholder, ariaLabel, className }) {
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className="min-w-0 flex-1 bg-transparent text-[12px] text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+        className="min-w-0 flex-1 bg-transparent text-md text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button
@@ -227,7 +228,7 @@ function ColorDots({ value, onChange, size = 20, withAll = false, allActive = fa
           onClick={onAll}
           aria-pressed={allActive}
           className={cn(
-            'h-6 rounded-full border px-2 text-[11px] font-medium transition-colors',
+            'h-6 rounded-full border px-2 text-xs font-medium transition-colors',
             allActive
               ? 'border-brand/35 bg-brand/14 text-brand'
               : 'border-border text-muted-foreground hover:border-foreground/25 hover:text-foreground',
@@ -1029,74 +1030,57 @@ export default function StickiesView() {
   const showEmptyBoard = !listError && !showBoardLoading && visibleItems.length === 0;
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden px-3 pb-3 pt-3 sm:px-4 sm:pt-4">
-      {/* Title row */}
-      <div className="mb-2 flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
-        <div className="min-w-0 flex-1 basis-[220px]">
-          <h2 className="flex items-center gap-2 text-[20px] font-semibold tracking-tight text-foreground">
-            <StickyNote size={18} strokeWidth={1.9} className="text-[var(--sem-amber)]" />
-            便利贴桌面
-          </h2>
-          <p className="mt-1 max-w-2xl text-[11.5px] leading-relaxed text-muted-foreground">
-            像桌面便签一样随手拖动、缩放，位置与尺寸会自动保存；点一下「一键整理」立刻排好队。
-          </p>
-        </div>
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/50 px-2.5 py-1 text-[11px] text-muted-foreground">
-            <Lock size={10} strokeWidth={1.75} />
-            <span>默认私密</span>
-            <span className="h-2.5 w-px bg-border" />
-            <Globe size={10} strokeWidth={1.75} /> 公开 {publicCount}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/50 px-2.5 py-1 text-[11px] text-muted-foreground">
-            <StickyNote size={11} strokeWidth={1.75} className="text-[var(--sem-amber)]" />
-            {hasFilters ? (
-              <>
-                <span className="font-medium text-foreground/85">{visibleItems.length} 条匹配</span>
-                <span className="opacity-70">/ 共 {allCount} 条</span>
-              </>
-            ) : (
-              <span className="font-medium text-foreground/85">{allCount} 条便利贴</span>
-            )}
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+      <ViewHeader
+        title="便利贴桌面"
+        meta={
+          <span className="inline-flex items-center gap-1.5 tabular-nums">
+            {hasFilters ? `${visibleItems.length} / ${allCount} 张` : `${allCount} 张`}
+            <span className="opacity-45">·</span>
+            <Globe size={11} strokeWidth={1.75} />
+            公开 {publicCount}
             {loadingList ? <Loader2 size={11} className="animate-spin-slow" /> : null}
           </span>
-          <SearchField
-            value={query}
-            onChange={setQuery}
-            placeholder="搜索内容、标签…"
-            ariaLabel="搜索便利贴"
-            className="w-[200px] max-w-full"
-          />
-          <Button
-            variant="primary"
-            size="md"
-            onClick={() => quickCreate(color || newColor)}
-            disabled={creating}
-            title="新建一张空白便利贴，直接在里面写"
-            aria-label="新建便利贴"
-          >
-            {creating ? <Loader2 size={14} className="animate-spin-slow" /> : <Plus size={14} strokeWidth={2.3} />}
-            新建便利贴
-          </Button>
-        </div>
-      </div>
+        }
+        actions={
+          <>
+            <SearchField
+              value={query}
+              onChange={setQuery}
+              placeholder="搜索内容、标签…"
+              ariaLabel="搜索便利贴"
+              className="w-[190px] max-w-full sm:w-[220px]"
+            />
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => quickCreate(color || newColor)}
+              disabled={creating}
+              title="新建一张空白便利贴，直接在里面写"
+              aria-label="新建便利贴"
+            >
+              {creating ? <Loader2 size={13} className="animate-spin-slow" /> : <Plus size={14} strokeWidth={2.3} />}
+              新建便利贴
+            </Button>
+          </>
+        }
+      />
 
-      {/* Filters + tidy */}
-      <div className="orbit-panel mb-2 flex flex-col gap-2 px-2.5 py-2">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            <Tag size={11} strokeWidth={1.75} /> 颜色
+      <ViewToolbar className="flex-col items-stretch gap-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+            颜色
           </span>
           <ColorDots
             value={color}
             onChange={setColor}
-            size={20}
+            size={18}
             withAll
             allActive={!hasFilters}
             onAll={clearFilters}
             allLabel={`全部 (${allCount})`}
           />
-          <span className="mx-0.5 hidden h-4 w-px bg-border sm:block" />
+          <span className="mx-0.5 hidden h-3.5 w-px bg-border sm:block" />
           <ToggleChip active={pinnedOnly} onClick={() => setPinnedOnly((v) => !v)} title="只看置顶便利贴">
             <Pin size={11} strokeWidth={1.75} /> 置顶{pinnedCount ? ` ${pinnedCount}` : ''}
           </ToggleChip>
@@ -1107,31 +1091,31 @@ export default function StickiesView() {
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="inline-flex items-center gap-1 rounded-[5px] px-2 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <X size={11} strokeWidth={1.75} /> 清除筛选
             </button>
           ) : null}
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 text-[11px] text-muted-foreground xl:inline-flex">
-              拖动顶部移动 · 拖右边 / 下边 / 右下角缩放
+            <span className="hidden items-center gap-1.5 text-xs text-muted-foreground xl:inline-flex">
+              拖动顶部移动 · 拖边角缩放
             </span>
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="xs"
               onClick={tidyBoard}
               disabled={!visibleItems.length || !!interaction}
               title="整理排列：按当前卡片宽高自动换行平铺（gap 16px）"
               aria-label="整理排列"
-              className="inline-flex h-7 items-center gap-1.5 rounded-md border border-brand/35 bg-brand/10 px-2.5 text-[11px] font-medium text-brand transition-colors hover:bg-brand/15 disabled:cursor-not-allowed disabled:opacity-45"
             >
-              <LayoutGrid size={13} strokeWidth={1.75} /> 一键整理
-            </button>
+              <LayoutGrid size={12} strokeWidth={1.75} /> 一键整理
+            </Button>
           </div>
         </div>
 
         {tagOptions.length > 0 ? (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-0.5 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <span className="mr-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
               <Tag size={11} strokeWidth={1.75} /> 标签
             </span>
             <ToggleChip active={!tag} onClick={() => setTag('')}>
@@ -1144,10 +1128,10 @@ export default function StickiesView() {
             ))}
           </div>
         ) : null}
-      </div>
+      </ViewToolbar>
 
-      {/* Free desktop board */}
-      <div className="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-border/60 bg-background">
+      {/* Edge-to-edge desktop board */}
+      <div className="relative min-h-0 flex-1 overflow-hidden bg-background">
         <div ref={boardScrollRef} className="orbit-scroll relative h-full w-full overflow-auto">
           <div
             className="geek-grid-bg relative"
@@ -1335,12 +1319,12 @@ export default function StickiesView() {
                     }}
                     placeholder="写点什么…"
                     aria-label={`便利贴内容：${cardTitle}`}
-                    className="orbit-scroll min-h-0 w-full flex-1 resize-none border-0 bg-transparent px-3 py-2 text-[13px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
+                    className="orbit-scroll min-h-0 w-full flex-1 resize-none border-0 bg-transparent px-3 py-2 text-base leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
                   />
 
                   {/* Tag chips + telemetry */}
                   <div
-                    className="flex h-8 shrink-0 items-center gap-1 px-2 text-[11px]"
+                    className="flex h-8 shrink-0 items-center gap-1 px-2 text-xs"
                     style={{ borderTop: `1px solid ${tone.border}` }}
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
@@ -1364,7 +1348,7 @@ export default function StickiesView() {
                           onFocus={(e) => e.currentTarget.select()}
                           placeholder="标签，逗号分隔"
                           aria-label="标签（逗号分隔）"
-                          className="h-6 w-32 min-w-0 rounded border border-foreground/20 bg-background/50 px-1.5 font-mono text-[11px] text-foreground outline-none focus:border-brand/60"
+                          className="h-6 w-32 min-w-0 rounded border border-foreground/20 bg-background/50 px-1.5 font-mono text-xs text-foreground outline-none focus:border-brand/60"
                         />
                       ) : (
                         <>
@@ -1374,14 +1358,14 @@ export default function StickiesView() {
                               type="button"
                               onClick={() => setTag(tag === t ? '' : t)}
                               title={`按标签 #${t} 筛选`}
-                              className="max-w-[76px] shrink-0 truncate rounded-full border px-1.5 py-px text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+                              className="max-w-[76px] shrink-0 truncate rounded-full border px-1.5 py-px text-xs text-muted-foreground transition-colors hover:text-foreground"
                               style={{ borderColor: tone.border }}
                             >
                               #{t}
                             </button>
                           ))}
                           {tags.length > 2 ? (
-                            <span className="shrink-0 text-[11px] text-muted-foreground" title={tags.join(', ')}>
+                            <span className="shrink-0 text-xs text-muted-foreground" title={tags.join(', ')}>
                               +{tags.length - 2}
                             </span>
                           ) : null}
@@ -1402,7 +1386,7 @@ export default function StickiesView() {
                     </div>
                     <span
                       className={cn(
-                        'shrink-0 whitespace-nowrap text-right font-mono text-[11px] tabular-nums text-muted-foreground',
+                        'shrink-0 whitespace-nowrap text-right font-mono text-xs tabular-nums text-muted-foreground',
                         interacting && 'font-semibold text-foreground/75',
                       )}
                       title={`创建于 ${formatDate(s.createdAt, true) || '—'} · 更新于 ${formatDate(s.updatedAt, true) || '—'}`}
@@ -1450,8 +1434,8 @@ export default function StickiesView() {
                     <AlertTriangle size={18} />
                   </span>
                   <div>
-                    <div className="text-[13.5px] font-semibold text-foreground">便利贴加载失败</div>
-                    <p className="mt-1 break-words text-xs leading-relaxed text-muted-foreground">{listError}</p>
+                    <div className="text-base font-semibold text-foreground">便利贴加载失败</div>
+                    <p className="mt-1 break-words text-sm leading-relaxed text-muted-foreground">{listError}</p>
                   </div>
                   <Button variant="outline" size="sm" onClick={reloadList}>
                     <RefreshCw size={13} /> 重试
@@ -1460,7 +1444,7 @@ export default function StickiesView() {
               </div>
             ) : showBoardLoading ? (
               <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
-                <div className="flex items-center gap-2 rounded-full border border-border/70 bg-card/90 px-4 py-2 text-[11.5px] text-muted-foreground shadow-lg backdrop-blur-md">
+                <div className="flex items-center gap-2 rounded-full border border-border/70 bg-card/90 px-4 py-2 text-sm text-muted-foreground shadow-lg backdrop-blur-md">
                   <Loader2 size={13} className="animate-spin-slow" /> 正在铺开桌面…
                 </div>
               </div>
@@ -1472,8 +1456,8 @@ export default function StickiesView() {
                       <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-border/70 bg-background/50 text-muted-foreground">
                         <Search size={18} />
                       </div>
-                      <p className="text-[13.5px] font-semibold text-foreground">没有符合条件的便利贴</p>
-                      <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
+                      <p className="text-base font-semibold text-foreground">没有符合条件的便利贴</p>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                         换个关键词、颜色或标签试试。
                       </p>
                       <Button variant="outline" size="sm" className="mt-4" onClick={clearFilters}>
@@ -1485,8 +1469,8 @@ export default function StickiesView() {
                       <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-border/70 bg-background/50">
                         <StickyNote size={19} strokeWidth={1.75} className="text-[var(--sem-amber)]" />
                       </div>
-                      <p className="text-[13.5px] font-semibold text-foreground">桌面还是空的</p>
-                      <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
+                      <p className="text-base font-semibold text-foreground">桌面还是空的</p>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                         选一个颜色，立刻贴一张空白便利贴并直接开始写；之后可以随意拖动和缩放。
                       </p>
                       <div className="mt-4 flex flex-wrap items-center justify-center gap-2">

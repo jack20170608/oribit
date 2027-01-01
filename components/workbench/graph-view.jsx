@@ -1817,7 +1817,7 @@ export default function GraphView() {
           <div className="flex min-w-0 items-center gap-1.5">
             {focusNode ? (
               <span
-                className="inline-flex min-w-0 max-w-[128px] items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-2 py-1 text-[11px] font-medium text-foreground sm:max-w-[220px]"
+                className="inline-flex min-w-0 max-w-[128px] items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-2 py-1 text-xs font-medium text-foreground sm:max-w-[220px]"
                 title={`当前焦点：${focusNode.label}`}
               >
                 <span
@@ -1902,7 +1902,7 @@ export default function GraphView() {
                     onMouseEnter={() => setActiveIdx(index)}
                     onClick={() => handlePickNode(node)}
                     className={cn(
-                      'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] transition-colors',
+                      'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-md transition-colors',
                       index === activeIdx
                         ? 'bg-brand/12 text-foreground'
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -1914,13 +1914,13 @@ export default function GraphView() {
                       aria-hidden="true"
                     />
                     <span className="min-w-0 flex-1 truncate">{node.label || '（无标题）'}</span>
-                    <span className="shrink-0 text-[11px] text-muted-foreground">
+                    <span className="shrink-0 text-xs text-muted-foreground">
                       {KIND_LABEL[node.kind] || node.kind}
                     </span>
                   </button>
                 ))
               ) : (
-                <div className="px-2.5 py-2 text-[11.5px] text-muted-foreground">没有匹配的节点</div>
+                <div className="px-2.5 py-2 text-sm text-muted-foreground">没有匹配的节点</div>
               )}
             </div>
           ) : null}
@@ -1988,7 +1988,7 @@ export default function GraphView() {
         />
 
         {mode === 'focus' && focusNode ? (
-          <div className="pointer-events-none absolute left-3 top-3 hidden max-w-[320px] items-center gap-1.5 rounded-full border border-border/70 bg-card/80 px-2.5 py-1 text-[11px] text-muted-foreground backdrop-blur sm:inline-flex">
+          <div className="pointer-events-none absolute left-3 top-3 hidden max-w-[320px] items-center gap-1.5 rounded-full border border-border/70 bg-card/80 px-2.5 py-1 text-xs text-muted-foreground backdrop-blur sm:inline-flex">
             <Radar size={11} className="shrink-0 text-brand" />
             <span className="truncate">焦点雷达 · {depth}° 邻域 · 点击邻居继续深入，点击中心打开</span>
           </div>
@@ -2006,21 +2006,21 @@ export default function GraphView() {
                 style={{ background: palette[tooltip.kind] || 'var(--brand)' }}
                 aria-hidden="true"
               />
-              <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-foreground">
+              <span className="min-w-0 flex-1 truncate text-md font-semibold text-foreground">
                 {tooltip.label || '（无标题）'}
               </span>
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
               <span>{KIND_LABEL[tooltip.kind] || tooltip.kind}</span>
               <span className="opacity-40">·</span>
               <span>{tooltip.degree} 条连接</span>
             </div>
             {tooltip.hint ? (
-              <div className="mt-1 line-clamp-2 break-all text-[11px] leading-relaxed text-muted-foreground">
+              <div className="mt-1 line-clamp-2 break-all text-sm leading-relaxed text-muted-foreground">
                 {tooltip.hint}
               </div>
             ) : null}
-            <div className="mt-1.5 text-[11px] text-muted-foreground">{tooltip.actionHint}</div>
+            <div className="mt-1.5 text-xs text-muted-foreground">{tooltip.actionHint}</div>
           </div>
         ) : null}
 
@@ -2039,8 +2039,8 @@ export default function GraphView() {
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-destructive/25 bg-destructive/10 text-destructive">
                 <AlertTriangle size={18} />
               </div>
-              <div className="text-[13.5px] font-semibold text-foreground">无法加载知识图谱</div>
-              <p className="max-w-[260px] break-words text-[11.5px] leading-relaxed text-muted-foreground">
+              <div className="text-base font-semibold text-foreground">无法加载知识图谱</div>
+              <p className="max-w-[260px] break-words text-sm leading-relaxed text-muted-foreground">
                 {loadError}
               </p>
               <Button variant="primary" size="sm" onClick={retry} className="mt-1">
@@ -2100,7 +2100,7 @@ export default function GraphView() {
 
       {/* Footer: stats + legend */}
       <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border/60 px-3 py-2 sm:px-4">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
           <span className="inline-flex items-center gap-1.5">
             <Network size={12} className="shrink-0 text-muted-foreground" aria-hidden="true" />
             <span className="font-medium tabular-nums text-foreground">{visibleNodes} 节点</span>
@@ -2108,12 +2108,12 @@ export default function GraphView() {
             <span className="font-medium tabular-nums text-foreground">{visibleEdges} 连线</span>
           </span>
           {isFiltered ? (
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               全库 {totalNodes} 节点 · {totalEdges} 连线
             </span>
           ) : null}
           {refreshing ? (
-            <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
               <Loader2 size={11} className="animate-spin-slow" aria-hidden="true" />
               同步中
             </span>
@@ -2131,7 +2131,7 @@ export default function GraphView() {
                 title={`${on ? '隐藏' : '显示'}${label}节点（全库 ${totalOfKind} 个）`}
                 onClick={() => toggleKind(kind)}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full border px-2 py-[3px] text-[11px] font-medium transition-colors',
+                  'inline-flex items-center gap-1.5 rounded-full border px-2 py-[3px] text-xs font-medium transition-colors',
                   on
                     ? 'border-border/70 bg-card/50 text-foreground hover:bg-muted'
                     : 'border-transparent text-muted-foreground/45 hover:bg-muted hover:text-muted-foreground',
@@ -2170,7 +2170,7 @@ export default function GraphView() {
               onChange={(event) => setListQuery(event.target.value)}
               placeholder="搜索节点标题、类型或链接…"
               aria-label="搜索节点列表"
-              className="h-9 text-[12.5px]"
+              className="h-9 text-md"
               style={{ paddingLeft: 30 }}
             />
           </div>
@@ -2200,10 +2200,10 @@ export default function GraphView() {
                         aria-hidden="true"
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[12.5px] text-foreground">
+                        <span className="block truncate text-md text-foreground">
                           {node.label || '（无标题）'}
                         </span>
-                        <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
+                        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                           {KIND_LABEL[node.kind] || node.kind} · {node.degree ?? 0} 条连接
                         </span>
                       </span>
@@ -2224,7 +2224,7 @@ export default function GraphView() {
                 ))}
               </div>
               {listNodes.length > LIST_LIMIT ? (
-                <p className="px-1 text-[11px] leading-relaxed text-muted-foreground">
+                <p className="px-1 text-sm leading-relaxed text-muted-foreground">
                   共 {listNodes.length} 个节点，仅显示前 {LIST_LIMIT} 个，输入关键词可缩小范围。
                 </p>
               ) : null}

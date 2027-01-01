@@ -194,7 +194,7 @@ function ReaderSidePanel({
           aria-selected={panelTab === 'toc'}
           onClick={() => onPanelTab('toc')}
           className={cn(
-            'inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
+            'inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
             panelTab === 'toc' ? 'bg-brand/12 text-brand' : 'text-muted-foreground hover:bg-surface hover:text-foreground',
           )}
         >
@@ -207,7 +207,7 @@ function ReaderSidePanel({
           aria-selected={panelTab === 'series'}
           onClick={() => onPanelTab('series')}
           className={cn(
-            'inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
+            'inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
             panelTab === 'series' ? 'bg-brand/12 text-brand' : 'text-muted-foreground hover:bg-surface hover:text-foreground',
           )}
         >
@@ -231,7 +231,7 @@ function ReaderSidePanel({
                         onClick={() => onHeading(item.id)}
                         aria-current={active ? 'location' : undefined}
                         className={cn(
-                          'flex w-full min-w-0 items-start gap-2 rounded-lg py-1.5 pr-2 text-left text-[12.5px] leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
+                          'flex w-full min-w-0 items-start gap-2 rounded-lg py-1.5 pr-2 text-left text-[13.5px] leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
                           active ? 'bg-brand/10 font-medium text-brand' : 'text-muted-foreground hover:bg-surface hover:text-foreground',
                         )}
                         style={{ paddingLeft: 8 + depth * 12 }}
@@ -251,15 +251,15 @@ function ReaderSidePanel({
               </ol>
             </nav>
           ) : (
-            <p className="px-3 py-4 text-[12px] leading-relaxed text-muted-foreground">
+            <p className="px-3 py-4 text-[13px] leading-relaxed text-muted-foreground">
               这篇文章没有小标题，直接向下阅读即可。
             </p>
           )
         ) : chapters.length ? (
           <nav aria-label="系列章节">
             <div className="px-2 pb-2 pt-1.5">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">专题</div>
-              <div className="mt-0.5 break-words text-[13.5px] font-semibold leading-snug text-foreground" style={SERIF}>
+              <div className="text-[12px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">专题</div>
+              <div className="mt-0.5 break-words text-[14.5px] font-semibold leading-snug text-foreground" style={SERIF}>
                 {seriesName || '未命名专题'}
               </div>
             </div>
@@ -282,7 +282,7 @@ function ReaderSidePanel({
                     >
                       <span
                         className={cn(
-                          'mt-[2px] w-5 shrink-0 text-right font-mono text-[11px] tabular-nums',
+                          'mt-[2px] w-5 shrink-0 text-right font-mono text-[12px] tabular-nums',
                           active ? 'text-brand' : 'text-muted-foreground',
                         )}
                         aria-hidden="true"
@@ -291,7 +291,7 @@ function ReaderSidePanel({
                       </span>
                       <span
                         className={cn(
-                          'min-w-0 flex-1 break-words text-[12.5px] leading-snug',
+                          'min-w-0 flex-1 break-words text-[13.5px] leading-snug',
                           active ? 'font-medium text-brand' : 'text-foreground/80',
                         )}
                       >
@@ -304,7 +304,7 @@ function ReaderSidePanel({
             </ol>
           </nav>
         ) : (
-          <p className="px-3 py-4 text-[12px] leading-relaxed text-muted-foreground">
+          <p className="px-3 py-4 text-[13px] leading-relaxed text-muted-foreground">
             这篇文章还没有归入任何专题。
           </p>
         )}
@@ -704,7 +704,7 @@ export default function GardenArticleReader({
           </button>
 
           <div className="min-w-0 flex-1">
-            <div className="hidden min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground sm:flex">
+            <div className="hidden min-w-0 items-center gap-1.5 text-[12px] text-muted-foreground sm:flex">
               {folderPath ? (
                 <>
                   <Folder size={11} className="shrink-0" aria-hidden="true" />
@@ -724,7 +724,7 @@ export default function GardenArticleReader({
               ) : null}
               {!folderPath && !seriesInfo.name ? <span>文章</span> : null}
             </div>
-            <div className="truncate text-[13px] font-medium text-foreground" style={SERIF}>
+            <div className="truncate text-[14px] font-medium text-foreground" style={SERIF}>
               {note.title || '未命名文章'}
             </div>
           </div>
@@ -743,7 +743,7 @@ export default function GardenArticleReader({
                 aria-pressed={fontKey === key}
                 title={FONTS[key].title}
                 className={cn(
-                  'h-7 w-7 rounded-md text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
+                  'h-7 w-7 rounded-md text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
                   fontKey === key ? 'bg-brand/15 text-brand' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -766,7 +766,7 @@ export default function GardenArticleReader({
                 aria-pressed={widthKey === key}
                 title={WIDTHS[key].title}
                 className={cn(
-                  'h-7 rounded-md px-2.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
+                  'h-7 rounded-md px-2.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
                   widthKey === key ? 'bg-brand/15 text-brand' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -830,29 +830,29 @@ export default function GardenArticleReader({
                 <div className="flex flex-wrap items-center gap-2">
                   {seriesInfo.name ? (
                     <>
-                      <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-2.5 py-1 text-[11px] font-medium text-brand">
+                      <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-2.5 py-1 text-[12px] font-medium text-brand">
                         <BookOpen size={11} className="shrink-0" aria-hidden="true" />
                         <span className="truncate">{seriesInfo.name}</span>
                       </span>
                       {chapterLabel !== null ? (
-                        <span className="rounded-full border border-border/80 bg-surface px-2.5 py-1 text-[11px] text-muted-foreground">
+                        <span className="rounded-full border border-border/80 bg-surface px-2.5 py-1 text-[12px] text-muted-foreground">
                           第 {chapterLabel} 章
                         </span>
                       ) : null}
                     </>
                   ) : (
-                    <span className="rounded-full border border-border/80 bg-surface px-2.5 py-1 text-[11px] text-muted-foreground">
+                    <span className="rounded-full border border-border/80 bg-surface px-2.5 py-1 text-[12px] text-muted-foreground">
                       随笔
                     </span>
                   )}
                   {note.pinned ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-brand/25 bg-brand/10 px-2.5 py-1 text-[11px] font-medium text-brand">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-brand/25 bg-brand/10 px-2.5 py-1 text-[12px] font-medium text-brand">
                       <Pin size={11} className="fill-current" aria-hidden="true" />
                       置顶
                     </span>
                   ) : null}
                   {note.isPublic === false ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-1 text-[11px] text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-1 text-[12px] text-muted-foreground">
                       <Lock size={11} aria-hidden="true" />
                       私密草稿
                     </span>
@@ -861,19 +861,19 @@ export default function GardenArticleReader({
 
                 <h1
                   id="garden-reader-title"
-                  className="mt-5 break-words text-balance text-[30px] font-semibold leading-[1.16] tracking-[-0.02em] text-foreground sm:text-[40px] lg:text-[46px]"
+                  className="mt-5 break-words text-balance text-[31px] font-semibold leading-[1.16] tracking-[-0.02em] text-foreground sm:text-[41px] lg:text-[47px]"
                   style={SERIF}
                 >
                   {note.title || '未命名文章'}
                 </h1>
 
                 {note.excerpt ? (
-                  <p className="mt-4 max-w-[62ch] break-words text-[14.5px] leading-[1.8] text-muted-foreground sm:text-[15.5px]">
+                  <p className="mt-4 max-w-[62ch] break-words text-[15.5px] leading-[1.8] text-muted-foreground sm:text-[16.5px]">
                     {note.excerpt}
                   </p>
                 ) : null}
 
-                <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-muted-foreground">
+                <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted-foreground">
                   <span className="inline-flex min-w-0 items-center gap-2">
                     <GardenMark size={20} className="text-foreground/70" />
                     <span className="max-w-full truncate font-medium text-foreground/85">{author || 'Orbit'}</span>
@@ -896,7 +896,7 @@ export default function GardenArticleReader({
 
                 {tags.length ? (
                   <div className="mt-5 flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    <span className="text-[12px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                       Tags
                     </span>
                     {tags.map((tag) =>
@@ -906,14 +906,14 @@ export default function GardenArticleReader({
                           type="button"
                           onClick={() => onTagClick(tag)}
                           title={`查看所有 #${tag} 相关文章`}
-                          className="max-w-full truncate rounded-full border border-border/70 bg-surface px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:border-brand/50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                          className="max-w-full truncate rounded-full border border-border/70 bg-surface px-2.5 py-1 text-[12px] text-muted-foreground transition-colors hover:border-brand/50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                         >
                           #{tag}
                         </button>
                       ) : (
                         <span
                           key={tag}
-                          className="max-w-full truncate rounded-full border border-border/70 bg-surface px-2.5 py-1 text-[11px] text-muted-foreground"
+                          className="max-w-full truncate rounded-full border border-border/70 bg-surface px-2.5 py-1 text-[12px] text-muted-foreground"
                         >
                           #{tag}
                         </span>
@@ -932,7 +932,7 @@ export default function GardenArticleReader({
               {rendered.error ? (
                 <p
                   role="alert"
-                  className="rounded-2xl border border-border bg-card px-5 py-6 text-[13px] leading-relaxed text-muted-foreground"
+                  className="rounded-2xl border border-border bg-card px-5 py-6 text-[14px] leading-relaxed text-muted-foreground"
                 >
                   {rendered.error}
                 </p>
@@ -973,11 +973,11 @@ export default function GardenArticleReader({
                       aria-hidden="true"
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                      <span className="block text-[12px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                         {labelPrev}
                       </span>
                       <span
-                        className="mt-1 line-clamp-2 break-words text-[14.5px] font-semibold leading-snug text-foreground transition-colors group-hover:text-brand"
+                        className="mt-1 line-clamp-2 break-words text-[15.5px] font-semibold leading-snug text-foreground transition-colors group-hover:text-brand"
                         style={SERIF}
                       >
                         {prevNote.title || '未命名文章'}
@@ -995,11 +995,11 @@ export default function GardenArticleReader({
                     className="group flex min-w-0 items-start gap-3 rounded-2xl border border-border/80 bg-card p-4 text-left transition-colors hover:border-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 sm:text-right"
                   >
                     <span className="order-2 min-w-0 flex-1 sm:order-1">
-                      <span className="block text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                      <span className="block text-[12px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                         {labelNext}
                       </span>
                       <span
-                        className="mt-1 line-clamp-2 break-words text-[14.5px] font-semibold leading-snug text-foreground transition-colors group-hover:text-brand"
+                        className="mt-1 line-clamp-2 break-words text-[15.5px] font-semibold leading-snug text-foreground transition-colors group-hover:text-brand"
                         style={SERIF}
                       >
                         {nextNote.title || '未命名文章'}
@@ -1021,7 +1021,7 @@ export default function GardenArticleReader({
                     if (onBackToList) onBackToList();
                     else onClose?.();
                   }}
-                  className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-surface px-4 text-[12.5px] font-medium text-foreground transition-colors hover:border-brand/50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45"
+                  className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-surface px-4 text-[13.5px] font-medium text-foreground transition-colors hover:border-brand/50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45"
                 >
                   <ArrowLeft size={14} aria-hidden="true" />
                   返回文章列表
@@ -1029,7 +1029,7 @@ export default function GardenArticleReader({
                 <button
                   type="button"
                   onClick={copyLink}
-                  className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45"
+                  className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-[13.5px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45"
                 >
                   {copied ? <Check size={14} className="text-brand" aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
                   {copied ? '链接已复制' : '复制本文链接'}
@@ -1075,7 +1075,7 @@ export default function GardenArticleReader({
               className="flex shrink-0 items-center justify-between gap-2 border-b px-4 py-3"
               style={{ borderColor: 'var(--border)' }}
             >
-              <span className="text-[14px] font-semibold text-foreground" style={SERIF}>
+              <span className="text-[15px] font-semibold text-foreground" style={SERIF}>
                 目录与系列
               </span>
               <button
@@ -1109,7 +1109,7 @@ export default function GardenArticleReader({
       <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4" aria-live="polite">
         {notice ? (
           <div
-            className="pointer-events-auto flex max-w-full items-start gap-2 rounded-2xl border px-4 py-2.5 text-[12.5px] shadow-xl"
+            className="pointer-events-auto flex max-w-full items-start gap-2 rounded-2xl border px-4 py-2.5 text-[13.5px] shadow-xl"
             style={{
               background: 'var(--surface-elevated)',
               borderColor: 'var(--border)',

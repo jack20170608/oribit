@@ -205,18 +205,18 @@ const MarkdownPreview = forwardRef(function MarkdownPreview(
             onClick={() => setLightbox(null)}
           >
             <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-4" onClick={(e) => e.stopPropagation()}>
-              <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-foreground">Mermaid 图表</span>
+              <span className="min-w-0 flex-1 truncate text-md font-semibold text-foreground">Mermaid 图表</span>
               <button
                 type="button"
                 onClick={() => downloadSvgAsPng(lightbox.svg, 'orbit-mermaid')}
-                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2 text-[11px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="inline-flex h-(--row-height) items-center gap-1.5 rounded-md border border-border px-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <Download size={12} strokeWidth={1.75} /> 下载 PNG
               </button>
               <button
                 type="button"
                 onClick={() => setLightbox(null)}
-                className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[11px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="inline-flex h-(--row-height) items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <X size={13} strokeWidth={1.75} /> 关闭
               </button>

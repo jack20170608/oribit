@@ -12,7 +12,7 @@
 
 - **框架**：Next.js App Router + Tailwind CSS v4 + Lucide 图标 + Radix UI 原语（Dialog / AlertDialog / Slot / Tabs）。
 - **16 套 CSS Custom Property 主题**：`linear-dark`（默认）、`linear-midnight`、`linear-graphite`、`raycast-dark`、`tokyo-night`、`nord-frost`、`catppuccin-mocha`、`rose-pine`、`emerald-noir`、`warm-dark`、`obsidian-oled` + 5 套亮色主题；业务组件不写死具体色值，全部消费语义 Token。
-- **桌面级三层框架**：`h-screen w-screen overflow-hidden`，全宽 `h-10` 顶栏（Orbit / Local / 快捷键 / 全局搜索 ⌘K / +便签 +笔记 +待办 +书签 / 主题切换器）+ 可拖拽折叠（216px，176–360px，折叠 48px）的 CSS Grid 手风琴侧栏（发光选中竖条、悬停联动、全局标签池、Git 同步胶囊、ZIP/JSON 备份、数据统计、系统设置）+ 无双滚动条主画布。
+- **桌面级三层框架**：`h-screen w-screen overflow-hidden`，左侧全高可拖拽折叠手风琴侧栏（默认 212px，拖拽 168–300px，折叠 48px，`localStorage['orbit:sidebarWidth']` 持久化；顶部 Orbit 品牌 + 发光选中竖条、悬停联动、全局标签池、Git 同步胶囊、ZIP/JSON 备份、数据统计、系统设置）+ 右侧 `h-10` 顶栏（全局搜索 / 命令面板 ⌘K、标签筛选、+便签 +待办 +书签、数字花园、主题切换器）+ 无双滚动条主画布。
 - **笔记 Studio**：双栏目录树 / 多标签 / 元信息卡片（完整目录路径、逗号标签、系列自动序号、关键词）/ `relative z-30` 工具栏（6×6 表格选择器、Callout 6 模板、书签速插、查找替换、行号开关、大纲抽屉、导出 .md/.zip、编辑/分屏/预览、禅模式）/ 交互 Checklist 预览 / Mermaid 灯箱与 PNG 导出 / 全屏暗黑幻灯片。
 - **数字花园**：`/showcase` 编辑部杂志风；`?note=<id>` 直达阅读抽屉（兼容旧 `?post=`），`?private=1` 与「显示私密」锁仅本机生效；系列卡 6px 书脊条；阅读抽屉支持标准 / 宽屏 / 极宽三档。
 
@@ -22,13 +22,13 @@
 | ⌘1 | 今日执行台（Focus Home） | 去虚荣 KPI 化行动首页：正在进行焦点大卡（首页直勾子任务 + 关联笔记/书签上下文 + 一键完成）、逾期/今日截止与高优队列（一键 ▶ 开始）、极简手边笔记/便签/常用书签；全库数据统计独立收纳于左下角「数据统计 · Insights」 |
 | ⌘2 | 个人笔记（Notes） | Linear/Obsidian 级双栏 Studio：可拖拽目录树（默认折叠、1px 引导线、选中 2px 品牌竖条、MOC 微点、右键六类菜单、全向拖拽、懒加载附件子树、常驻草稿箱/回收站 Dock）+ CodeMirror 6 内核 + 顶部 8 篇多标签页 + 目录主页（MOC）纯预览导航 + 精准行号双向同步滚动 + `/` Slash 菜单 + `[[wiki 双链]]` 自动补全（改标题自动全库同步所有双链）+ KaTeX 数学公式 / Mermaid 流程图 / Highlight.js / 可折叠 Callout / 6×6 可视化表格插入 + 今日日记（Daily Note）+ 9 套专业模板（含 ADR / Brag Doc / Postmortem）+ 本地滚动版本历史 & 逐行红绿 Diff + 外部编辑器 Frontmatter 读时自动自愈 |
 | ⌘3 | 待办事项（Tasks） | 清单 / 拖拽看板双视图、子任务行内展开、重复任务规则、截止提醒与跨模块双向关联 |
-| ⌘4 | 收藏链接（Bookmarks） | 支持 1,500+ 书签分页按需加载、嵌套目录、浏览器 HTML 导入、Bookmarklet 免安装一键收藏（`/clip`）、重复链接无损合并、一键剪藏网页正文为本地离线笔记、8 并发死链体检 + Wayback 存档找回 |
+| ⌘4 | 收藏链接（Bookmarks） | 支持 1,500+ 书签分页按需加载、嵌套目录、浏览器 HTML 导入、Bookmarklet 免安装一键收藏（`/clip`：自动带入标题与选中摘录、200ms 实时防重、多分组选择、常用置顶、⌘/Ctrl+Enter 保存）、重复链接无损合并、一键剪藏网页正文为本地离线笔记、8 并发死链体检 + Wayback 存档找回 |
 | ⌘5 | 自由便利贴（Stickies） | Windows Sticky Notes 式自由桌面：点阵画布上任意拖动标题栏移动、拖右边/下边/右下角缩放（210–680 × 150–620）、点击置顶、位置/尺寸自动持久化，一键「整理排列」按实际宽高 gap 16px 自动换行平铺（可撤销）；「新建便利贴」直接生成空白卡片并聚焦输入、6 色筛选、内联自动保存、改色/标签/置顶/公开、复制、一键转待办/长笔记，支持发布为数字花园「随想闪念（Sparks）」 |
 | ⌘6 | 知识图谱（Graph） | 高清 Canvas 2D 引擎（>260 节点自动切换 Spatial Hash Grid 空间网格物理算法，支持千级节点流畅交互）+ 全局力导向 & 1°/2° 焦点雷达双模式 |
 | ⌘7 | 联络矩阵（Contacts） | 面向企业/团队协作的绝对私密上下游通讯录（支持上游/下游/同级、Internal/External、Team/Person、10 类渠道含 Email/Symphony/Teams/Zoom/Slack、Outlook 邮箱串批量解析、多选一键复制分号群发串、⌘I 实时对方当地时间、⌘K 回车秒复制首选渠道） |
 | ⌘8 | 个人资源库（Assets） | 全屏三栏 Eagle 级媒体与附件库：统一纳管独立资料与笔记 `./assets/`、整页拖拽上传、自定义分类/标签/搜索备注、PDF 在线内嵌预览、一键复制图片本体到剪贴板、在线重命名 & 零依赖浏览器原生 WebP 瘦身（均自动同步重写笔记正文）、SHA-256 重复文件去重、反向引用笔记追踪与防误删守卫；写作时支持 `/asset` 速插与右侧停靠非遮挡资源抽屉（含粘贴 >300KB 截图自动转 WebP） |
 | 顶栏右上 | 个人数字花园（`/showcase`） | 独立 Presentation 展示态：四页签胶囊导航（首页 / 文章专栏 / 随想闪念 / 精选收藏）、8/4 杂志首页、专题书脊卡片（6px 渐变书脊 + SERIES 徽标 + 前 3 章直达）、本机静默主题切换与「显示私密」锁、3 档自适应栏宽阅读器（标准 / 宽屏 / 极宽）（进度条/Sticky TOC & 系列章节切换/文末上下篇连读/双链漫游）、Sparks 瀑布流与精选收藏；默认服务端隐私过滤（`/api/showcase`）仅暴露 `isPublic: true` 内容，联络矩阵永不暴露 |
-| ⌘, | 系统设置（Settings） | 16 套精选主题（11 深色含 Nord/Catppuccin/Rosé Pine/OLED + 5 浅色含抹茶护眼/晨曦粉白）+ 8 种自定义强调色 + 3 套阅读字体风格 + 自定义存储根目录迁移 + 一键全库 ZIP 快照导出/安全还原 |
+| ⌘, | 系统设置（Settings） | 16 套精选主题（11 深色含 Nord/Catppuccin/Rosé Pine/OLED + 5 浅色含抹茶护眼/晨曦粉白）+ 8 种自定义强调色 + 3 套全局字体（现代无衬线 / 书卷衬线体 / 极客等宽体，`localStorage['orbit:font']` 首帧恢复） + 自定义存储根目录迁移 + 一键全库 ZIP 快照导出/安全还原 |
 
 ## 高级搜索使用方法
 
@@ -134,7 +134,9 @@ Remove-Item -Recurse -Force .next; npm run dev
 完整的系统架构图、数据 Schema、57 个 RESTful / SSE API 清单、千级规模（1,200 笔记 + 1,500 书签）性能压测报告与工程演进实录，请参阅：
 
 - [Orbit 产品设计与系统架构全景文档](docs/ORBIT_DESIGN_AND_ARCHITECTURE.md)
-- [Orbit 可复刻产品与工程设计规范](docs/ORBIT_REPRODUCIBLE_SPEC.md)
+- [Orbit 可复刻产品与工程设计规范](docs/readonly/ORBIT_REPRODUCIBLE_SPEC.md)
+- [Orbit 界面设计规范](docs/readonly/ORBIT_UI_DESIGN_SPEC.md)
+- [Orbit 界面布局、字体排版与 Bookmarklet 规范](docs/readonly/ORBIT_LAYOUT_TYPOGRAPHY_BOOKMARKLET_SPEC.md)
 
 ## 验证基线
 

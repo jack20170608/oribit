@@ -1,697 +1,250 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  Play,
-  Check,
-  Circle,
-  ListChecks,
-  FileText,
-  Bookmark as BookmarkIcon,
-  StickyNote,
-  Sparkles,
-  ArrowRight,
-  Clock,
-  Flame,
-  CalendarDays,
-  Link2,
-  RefreshCw,
-  ChevronRight,
-  Pin,
-  Wand2,
+  ArrowRight, ArrowUpRight, Bookmark, CalendarDays, Check, ChevronRight, Circle,
+  CircleDashed, Clock3, FileText, ListChecks, Pause, Play, Plus, Repeat2, StickyNote,
 } from 'lucide-react';
-import { useWorkbench } from './workbench-context.jsx';
-import { Button, EmptyState, SectionTitle, Badge, IconButton } from '@/components/ui/index.js';
-import { api, relativeTime, todayLocal, formatDate } from '@/lib/api.js';
+import { Button, IconButton } from '@/components/ui/index.js';
+import { api, formatDate, relativeTime, todayLocal } from '@/lib/api.js';
 import { cn } from '@/lib/utils.js';
+import { useWorkbench } from './workbench-context.jsx';
+import { ViewHeader } from './view-chrome.jsx';
 
-const STICKY_TONES = {
-  amber: { bg: 'var(--sticky-amber-bg)', border: 'var(--sticky-amber-border)', dot: 'var(--sticky-amber-dot)' },
-  sky: { bg: 'var(--sticky-sky-bg)', border: 'var(--sticky-sky-border)', dot: 'var(--sticky-sky-dot)' },
-  emerald: { bg: 'var(--sticky-emerald-bg)', border: 'var(--sticky-emerald-border)', dot: 'var(--sticky-emerald-dot)' },
-  rose: { bg: 'var(--sticky-rose-bg)', border: 'var(--sticky-rose-border)', dot: 'var(--sticky-rose-dot)' },
-  violet: { bg: 'var(--sticky-violet-bg)', border: 'var(--sticky-violet-border)', dot: 'var(--sticky-violet-dot)' },
-  slate: { bg: 'var(--sticky-slate-bg)', border: 'var(--sticky-slate-border)', dot: 'var(--sticky-slate-dot)' },
-};
+const priority = { high: 0, medium: 1, low: 2 };
+const newest = (a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt);
 
-function greeting(hour) {
-  if (hour < 5) return '夜深了';
-  if (hour < 11) return '早上好';
-  if (hour < 14) return '中午好';
-  if (hour < 18) return '下午好';
-  return '晚上好';
+function rank(task, today) {
+  if (task.status === 'in_progress') return 0;
+  if (task.dueDate && task.dueDate < today) return 1;
+  if (task.dueDate === today) return 2;
+  return task.priority === 'high' ? 3 : 4;
 }
 
-function priorityTone(priority) {
-  return priority === 'high' ? 'danger' : priority === 'medium' ? 'warning' : 'neutral';
-}
-function priorityLabel(priority) {
-  return priority === 'high' ? '高优先' : priority === 'medium' ? '中优先' : '低优先';
-}
-
-function dueInfo(dueDate) {
-  if (!dueDate) return null;
-  const today = todayLocal();
-  if (dueDate < today) {
-    const days = Math.max(1, Math.round((new Date(`${today}T00:00:00`) - new Date(`${dueDate}T00:00:00`)) / 86400000));
-    return { label: `逾期 ${days} 天`, tone: 'danger' };
-  }
-  if (dueDate === today) return { label: '今天到期', tone: 'warning' };
-  return { label: formatDate(`${dueDate}T00:00:00`), tone: 'neutral' };
-}
-
-function subtaskProgress(task) {
-  const total = task.subtasks?.length || 0;
-  const done = (task.subtasks || []).filter((s) => s.done).length;
-  return { total, done, pct: total ? Math.round((done / total) * 100) : 0 };
-}
-
-function TaskCheck({ done, onToggle, busy, size = 18 }) {
+function Due({ date, today }) {
+  if (!date) return null;
+  const days = Math.round((Date.parse(today) - Date.parse(date)) / 86400000);
   return (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation();
-        onToggle?.();
-      }}
-      disabled={busy}
-      aria-label={done ? '标记为未完成' : '标记为完成'}
-      className={cn(
-        'flex shrink-0 items-center justify-center rounded-full border transition-all duration-150',
-        done
-          ? 'border-success/60 bg-success/15 text-success'
-          : 'border-border bg-transparent text-transparent hover:border-brand/70 hover:bg-brand/10 hover:text-brand',
-        busy && 'opacity-50',
-      )}
-      style={{ width: size, height: size }}
-    >
-      {busy ? <RefreshCw size={size - 7} className="animate-spin-slow text-muted-foreground" /> : <Check size={size - 8} strokeWidth={3} />}
+    <span className={cn('inline-flex shrink-0 items-center gap-1 text-xs tabular-nums', days > 0 ? 'text-destructive' : 'text-muted-foreground')}>
+      <Clock3 size={13} />
+      {days > 0 ? `逾期 ${days} 天` : days === 0 ? '今天截止' : days === -1 ? '明天截止' : date.slice(5).replace('-', '/')}
+    </span>
+  );
+}
+
+function SectionLink({ children, onClick }) {
+  return (
+    <button type="button" onClick={onClick} className="group mb-2 flex w-full items-center justify-between py-1 text-lg font-semibold">
+      {children}
+      <ChevronRight size={15} className="text-muted-foreground group-hover:text-foreground" />
     </button>
   );
 }
 
-export default function DashboardView() {
-  const { data, notes, tasks, lists, bookmarks, stickies, folders, navigate, openNote, refresh, toast, insights, t } = useWorkbench();
-  const [busyId, setBusyId] = useState('');
-  const [starting, setStarting] = useState(false);
-
-  const now = new Date();
-  const today = todayLocal();
-  const openTasks = useMemo(
-    () => (tasks || []).filter((task) => task.status !== 'done'),
-    [tasks],
-  );
-
-  const focusTask = useMemo(() => {
-    const inProgress = openTasks
-      .filter((task) => task.status === 'in_progress')
-      .sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0));
-    if (inProgress.length) return { task: inProgress[0], auto: false };
-    const ranked = [...openTasks].sort((a, b) => {
-      const overdue = (task) => (task.dueDate && task.dueDate <= today ? 0 : 1);
-      if (overdue(a) !== overdue(b)) return overdue(a) - overdue(b);
-      const pri = { high: 0, medium: 1, low: 2 };
-      if ((pri[a.priority] ?? 1) !== (pri[b.priority] ?? 1)) return (pri[a.priority] ?? 1) - (pri[b.priority] ?? 1);
-      if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) return a.dueDate < b.dueDate ? -1 : 1;
-      return (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0);
-    });
-    return ranked.length ? { task: ranked[0], auto: true } : { task: null, auto: true };
-  }, [openTasks, today]);
-
-  const queue = useMemo(
-    () => openTasks.filter((task) => task.id !== focusTask.task?.id),
-    [focusTask.task?.id, openTasks],
-  );
-
-  const doneToday = useMemo(
-    () => (tasks || []).filter((task) => task.status === 'done' && (task.completedAt || '').slice(0, 10) === today).length,
-    [tasks, today],
-  );
-
-  const recentNotes = useMemo(
-    () =>
-      [...(notes || [])]
-        .filter((n) => !n.trashedAt && !n.folderIndex)
-        .sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0))
-        .slice(0, 4),
-    [notes],
-  );
-
-  const pinnedStickies = useMemo(() => {
-    const sorted = [...(stickies || [])].sort((a, b) => {
-      if (!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
-      return (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0);
-    });
-    return sorted.slice(0, 3);
-  }, [stickies]);
-
-  const topBookmarks = useMemo(() => {
-    const sorted = [...(bookmarks || [])].sort((a, b) => {
-      if (!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
-      return (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0);
-    });
-    return sorted.slice(0, 4);
-  }, [bookmarks]);
-
-  const folderName = (id) => folders?.find((f) => f.id === id)?.name || '草稿箱';
-  const listName = (id) => lists?.find((l) => l.id === id)?.name || '收件箱';
-
-  async function patchTask(taskId, patch, okMessage) {
-    setBusyId(taskId);
-    try {
-      await api.put(`/api/tasks/${taskId}`, patch);
-      await refresh();
-      if (okMessage) toast.success(okMessage);
-    } catch (err) {
-      toast.error(err?.message || '更新任务失败');
-    } finally {
-      setBusyId('');
-    }
-  }
-
-  const focus = focusTask.task;
-  const focusProgress = focus ? subtaskProgress(focus) : null;
-  const focusLinks = focus
-    ? {
-        notes: (focus.linkedNoteIds || []).map((id) => notes.find((n) => n.id === id)).filter(Boolean),
-        bookmarks: (focus.linkedBookmarkIds || []).map((id) => bookmarks.find((b) => b.id === id)).filter(Boolean),
-      }
-    : { notes: [], bookmarks: [] };
-
-  const toggleSubtask = async (task, subId) => {
-    const next = (task.subtasks || []).map((s) => (s.id === subId ? { ...s, done: !s.done } : s));
-    await patchTask(task.id, { subtasks: next });
-  };
-
-  const startFocus = async () => {
-    if (!focus || starting) return;
-    setStarting(true);
-    try {
-      await patchTask(focus.id, { status: 'in_progress' }, '开始专注，保持节奏');
-    } finally {
-      setStarting(false);
-    }
-  };
-
-  const counts = insights?.counts || {};
-  const publicNotes = counts.publicNotes || 0;
-
+function TaskFocus({ task, today, list, update, busy }) {
+  const { navigate, notes, bookmarks, openNote } = useWorkbench();
+  const active = task.status === 'in_progress';
+  const subtasks = task.subtasks || [];
+  const done = subtasks.filter((s) => s.done).length;
+  const linkedNotes = (task.linkedNoteIds || []).map((id) => notes.find((n) => n.id === id && !n.trashedAt)).filter(Boolean);
+  const links = (task.linkedBookmarkIds || []).map((id) => bookmarks.find((b) => b.id === id)).filter(Boolean);
+  const open = () => navigate('tasks', { taskId: task.id });
   return (
-    <div className="orbit-scroll h-full">
-      <div className="mx-auto w-full max-w-[1420px] px-4 pb-10 pt-5 sm:px-6 lg:px-8 lg:pt-7">
-        {/* Greeting */}
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div className="min-w-0">
-            <div className="mb-1.5 flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-2.5 py-1">
-                <CalendarDays size={11} />
-                {now.getFullYear()} 年 {now.getMonth() + 1} 月 {now.getDate()} 日 · 星期{['日', '一', '二', '三', '四', '五', '六'][now.getDay()]}
-              </span>
-              {doneToday > 0 ? (
-                <span className="inline-flex items-center gap-1 text-success/90">
-                  <Check size={12} /> 今天已完成 {doneToday} 项
-                </span>
-              ) : null}
+    <section aria-label="当前任务" className="focus-sheet">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1.5 font-medium text-brand">
+          <CircleDashed size={15} /> {active ? '正在进行' : '建议下一步'}
+        </span>
+        <span className="truncate">{list}</span>
+        {task.priority === 'high' && <span className="text-warning">高优先级</span>}
+        {task.recurrence && task.recurrence !== 'none' && <Repeat2 size={14} aria-label="重复任务" />}
+        <span className="ml-auto flex"><Due date={task.dueDate} today={today} /></span>
+      </div>
+      <h2 className="mt-3 text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
+        <button type="button" onClick={open} className="max-w-full text-left [overflow-wrap:anywhere] hover:text-brand">{task.title}</button>
+      </h2>
+      {task.notes && <p className="mt-1.5 line-clamp-2 text-base text-muted-foreground [overflow-wrap:anywhere]">{task.notes}</p>}
+      {subtasks.length > 0 && (
+        <div className="mt-4">
+          <div className="mb-1.5 flex items-center gap-3 text-xs tabular-nums text-muted-foreground">
+            <div className="h-1 flex-1 rounded-full bg-foreground/10">
+              <div className="h-full rounded-full bg-brand transition-[width]" style={{ width: `${100 * done / subtasks.length}%` }} />
             </div>
-            <h2 className="text-balance text-[22px] font-semibold tracking-tight text-foreground sm:text-[26px]">
-              {greeting(now.getHours())}，欢迎回来
-            </h2>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
-              今天只看该做什么——把注意力放在最重要的一件事上。
-            </p>
+            {done} / {subtasks.length}
           </div>
-          <div className="flex items-center gap-2">
-            <div className="hidden items-center gap-3 rounded-full border border-border/70 bg-card/50 px-3.5 py-1.5 text-[11px] text-muted-foreground sm:flex">
-              <span>{openTasks.length} 项待办</span>
-              <span className="h-3 w-px bg-border" />
-              <span>{recentNotes.length ? counts.notes || 0 : 0} 篇笔记</span>
-              <span className="h-3 w-px bg-border" />
-              <span>{publicNotes} 篇公开</span>
-            </div>
-            <Button variant="outline" size="sm" onClick={() => navigate('insights')}>
-              <Sparkles size={13} /> Insights
-            </Button>
+          <div className="orbit-scroll max-h-48">
+            {subtasks.map((sub) => (
+              <label key={sub.id} className="flex cursor-pointer items-center gap-2.5 py-1.5 text-base">
+                <input type="checkbox" checked={sub.done} disabled={busy} className="size-4 shrink-0 accent-brand"
+                  onChange={() => update(task, { subtasks: subtasks.map((s) => s.id === sub.id ? { ...s, done: !s.done } : s) })} />
+                <span className={cn('[overflow-wrap:anywhere]', sub.done && 'text-muted-foreground line-through')}>{sub.title}</span>
+              </label>
+            ))}
           </div>
         </div>
+      )}
+      {(linkedNotes.length > 0 || links.length > 0) && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {linkedNotes.map((n) => (
+            <button key={n.id} type="button" className="focus-link" onClick={() => openNote(n.id)}>
+              <FileText size={14} /><span className="truncate">{n.title}</span>
+            </button>
+          ))}
+          {links.map((b) => (
+            <a key={b.id} className="focus-link" href={b.url} target="_blank" rel="noreferrer">
+              <Bookmark size={14} /><span className="truncate">{b.title || b.url}</span>
+            </a>
+          ))}
+        </div>
+      )}
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        {!active && <Button variant="primary" disabled={busy} onClick={() => update(task, { status: 'in_progress' })}><Play size={14} />开始专注</Button>}
+        <Button variant={active ? 'primary' : 'outline'} disabled={busy} onClick={() => update(task, { status: 'done' })}><Check size={15} />完成</Button>
+        {active && <Button variant="outline" disabled={busy} onClick={() => update(task, { status: 'todo' })}><Pause size={14} />暂停</Button>}
+        <Button className="ml-auto" variant="ghost" onClick={open}>详情<ArrowRight size={14} /></Button>
+      </div>
+    </section>
+  );
+}
 
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_332px]">
-          {/* Left main column */}
-          <div className="min-w-0 space-y-5">
-            {/* Focus card */}
-            <section
-              className="orbit-noise relative overflow-hidden rounded-[22px] border border-border/80 p-5 shadow-[0_30px_80px_-40px_var(--shadow-color)] sm:p-6"
-              style={{
-                background:
-                  'linear-gradient(135deg, color-mix(in srgb, var(--brand) 20%, var(--card)) 0%, var(--card) 52%, color-mix(in srgb, var(--brand) 7%, var(--surface)) 100%)',
-              }}
-            >
-              <div
-                className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full opacity-40 blur-3xl"
-                style={{ background: 'radial-gradient(circle, var(--brand), transparent 68%)' }}
-              />
-              <div className="relative flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                  <span className={cn('h-1.5 w-1.5 rounded-full', focus?.status === 'in_progress' ? 'animate-pulse-soft bg-brand' : 'bg-muted-foreground/50')} />
-                  {focus?.status === 'in_progress' ? '正在进行' : '建议现在开始'}
-                </div>
-                {focus ? (
-                  <div className="flex items-center gap-1.5">
-                    <Badge tone={priorityTone(focus.priority)}>{priorityLabel(focus.priority)}</Badge>
-                    {focus.recurrence && focus.recurrence !== 'none' ? (
-                      <Badge tone="neutral">
-                        <RefreshCw size={10} />
-                        {focus.recurrence === 'daily'
-                          ? '每天'
-                          : focus.recurrence === 'weekly'
-                            ? '每周'
-                            : focus.recurrence === 'monthly'
-                              ? '每月'
-                              : '工作日'}
-                      </Badge>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
+export default function DashboardView() {
+  const { tasks, lists, notes, folders, bookmarks, stickies, navigate, openNote, refresh, toast } = useWorkbench();
+  const [now, setNow] = useState(() => new Date());
+  const [showAll, setShowAll] = useState(false);
+  const [busy, setBusy] = useState('');
+  const [title, setTitle] = useState('');
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+  const today = todayLocal();
+  const [focus, ...remaining] = useMemo(() => tasks.filter((t) => t.status !== 'done').sort((a, b) => {
+    const diff = rank(a, today) - rank(b, today);
+    if (diff) return diff;
+    if (a.status === 'in_progress') return newest(a, b);
+    return priority[a.priority] - priority[b.priority] || (a.dueDate || '9999').localeCompare(b.dueDate || '9999') || newest(a, b);
+  }), [tasks, today]);
+  const queue = showAll ? remaining : remaining.filter((t) => rank(t, today) < 4);
+  const completed = tasks.filter((t) => t.status === 'done' && t.completedAt && formatDate(t.completedAt) === today).length;
+  const recent = useMemo(() => notes.filter((n) => !n.trashedAt && !n.folderIndex).sort(newest).slice(0, 5), [notes]);
+  const pins = useMemo(() => bookmarks.filter((b) => b.pinned).sort(newest).slice(0, 5), [bookmarks]);
+  const scratch = useMemo(() => stickies.filter((s) => s.content.trim()).sort((a, b) => Number(b.pinned) - Number(a.pinned) || newest(a, b)).slice(0, 3), [stickies]);
 
-              {focus ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => navigate('tasks', { taskId: focus.id })}
-                    className="relative mt-3 block max-w-full text-left"
-                  >
-                    <h3 className="text-balance break-words text-[21px] font-semibold leading-snug tracking-tight text-foreground transition-colors hover:text-brand sm:text-[25px]">
-                      {focus.title}
-                    </h3>
+  async function run(id, action) {
+    if (busy) return;
+    setBusy(id);
+    try {
+      const result = await action();
+      await refresh({ silent: false });
+      if (id === 'daily') openNote(result.data.note.id);
+      if (id === 'add') {
+        setTitle('');
+        toast.success('已添加待办', { action: { label: '查看', onClick: () => navigate('tasks', { taskId: result.data.task.id }) } });
+      }
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setBusy('');
+    }
+  }
+  const update = (task, patch) => run(task.id, () => api.put(`/api/tasks/${task.id}`, patch));
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <ViewHeader
+        title="今天"
+        meta={
+          <>
+            <time dateTime={today}>
+              {now.getMonth() + 1} 月 {now.getDate()} 日 · {now.toLocaleDateString('zh-CN', { weekday: 'long' })}
+            </time>
+            {completed > 0 ? <span className="hidden sm:inline">· 已完成 {completed} 项</span> : null}
+          </>
+        }
+        actions={
+          <Button variant="outline" size="sm" disabled={!!busy} onClick={() => run('daily', () => api.post('/api/notes/daily', {}))}>
+            <CalendarDays size={14} />今日日记
+          </Button>
+        }
+      />
+      <div className="orbit-scroll focus-layout min-h-0 flex-1">
+        <div className="focus-columns">
+          <div className="min-w-0 px-4 py-5 sm:px-6 lg:py-6">
+            {focus ? (
+              <TaskFocus task={focus} today={today} list={lists.find((l) => l.id === focus.listId)?.name} update={update} busy={!!busy} />
+            ) : (
+              <section className="focus-sheet">
+                <Check className="mb-3 text-success" size={21} />
+                <h2 className="text-lg font-semibold">{completed ? '待办已全部完成' : '还没有待办'}</h2>
+                <p className="mt-1 text-base text-muted-foreground">在下方记下下一件事，或从最近的笔记继续。</p>
+              </section>
+            )}
+            <form className="mt-4 flex items-center gap-2 rounded-[7px] border border-border bg-surface/75 px-3 py-1.5 transition-colors focus-within:border-brand/70 focus-within:bg-card"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (title.trim()) run('add', () => api.post('/api/tasks', { title: title.trim(), parse: true }));
+              }}>
+              <Plus size={16} className="text-muted-foreground" />
+              <input aria-label="快速添加待办" placeholder="添加待办，例如：明天整理笔记 #工作" value={title}
+                onChange={(e) => setTitle(e.target.value)} disabled={busy === 'add'} className="h-7 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
+              <Button type="submit" size="sm" variant={title.trim() ? 'primary' : 'ghost'} disabled={!!busy || !title.trim()}>添加</Button>
+            </form>
+            <section className="mt-6">
+              <div className="mb-1 flex items-center gap-4 border-b border-border">
+                {['需要关注', '其他未完成'].map((label, i) => (
+                  <button type="button" key={label} aria-pressed={showAll === !!i} onClick={() => setShowAll(!!i)}
+                    className={cn('border-b-2 py-2.5 text-md transition-colors', showAll === !!i ? 'border-brand font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
+                    {label}
                   </button>
-                  <div className="relative mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-muted-foreground">
-                    <span className="inline-flex items-center gap-1">
-                      <ListChecks size={12} /> {listName(focus.listId)}
-                    </span>
-                    {dueInfo(focus.dueDate) ? (
-                      <span
-                        className={cn(
-                          'inline-flex items-center gap-1 font-medium',
-                          dueInfo(focus.dueDate).tone === 'danger'
-                            ? 'text-destructive'
-                            : dueInfo(focus.dueDate).tone === 'warning'
-                              ? 'text-warning'
-                              : 'text-muted-foreground',
-                        )}
-                      >
-                        <Clock size={12} /> {dueInfo(focus.dueDate).label}
-                      </span>
-                    ) : null}
-                    {focus.notes ? <span className="line-clamp-1 max-w-[420px] opacity-80">· {focus.notes}</span> : null}
-                  </div>
-
-                  {focusProgress && focusProgress.total > 0 ? (
-                    <div className="relative mt-4">
-                      <div className="mb-2 flex items-center justify-between text-[11px] text-muted-foreground">
-                        <span>子任务进度</span>
-                        <span className="font-medium text-foreground/80">
-                          {focusProgress.done} / {focusProgress.total}
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/8">
-                        <div
-                          className="h-full rounded-full bg-brand transition-[width] duration-500"
-                          style={{ width: `${focusProgress.pct}%` }}
-                        />
-                      </div>
-                      <div className="mt-3 space-y-1.5">
-                        {(focus.subtasks || []).map((sub) => (
-                          <div key={sub.id} className="flex items-center gap-2.5">
-                            <TaskCheck done={sub.done} busy={busyId === focus.id} onToggle={() => toggleSubtask(focus, sub.id)} size={17} />
-                            <span className={cn('text-[12.5px]', sub.done ? 'text-muted-foreground line-through' : 'text-foreground/90')}>
-                              {sub.title}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ) : null}
-
-                  {(focusLinks.notes.length > 0 || focusLinks.bookmarks.length > 0) ? (
-                    <div className="relative mt-4 flex flex-wrap items-center gap-1.5">
-                      <span className="mr-1 inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                        <Link2 size={11} /> 上下文
-                      </span>
-                      {focusLinks.notes.map((n) => (
-                        <button
-                          key={n.id}
-                          type="button"
-                          onClick={() => openNote(n.id)}
-                          className="inline-flex max-w-[220px] items-center gap-1.5 rounded-full border border-border/80 bg-card/70 px-2.5 py-1 text-[11px] text-foreground transition-colors hover:border-brand/40 hover:bg-brand/10"
-                        >
-                          <FileText size={11} className="shrink-0 text-brand" />
-                          <span className="truncate">{n.title}</span>
-                        </button>
-                      ))}
-                      {focusLinks.bookmarks.map((b) => (
-                        <a
-                          key={b.id}
-                          href={b.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex max-w-[220px] items-center gap-1.5 rounded-full border border-border/80 bg-card/70 px-2.5 py-1 text-[11px] text-foreground transition-colors hover:border-brand/40 hover:bg-brand/10"
-                        >
-                          <BookmarkIcon size={11} className="shrink-0 text-warning" />
-                          <span className="truncate">{b.title}</span>
-                        </a>
-                      ))}
-                    </div>
-                  ) : null}
-
-                  <div className="relative mt-5 flex flex-wrap items-center gap-2">
-                    <Button variant="primary" size="md" onClick={() => patchTask(focus.id, { status: 'done' }, '完成一件事，继续前进')} disabled={busyId === focus.id}>
-                      <Check size={15} strokeWidth={2.4} /> 完成
-                    </Button>
-                    {focus.status !== 'in_progress' ? (
-                      <Button variant="secondary" size="md" onClick={startFocus} disabled={starting || busyId === focus.id}>
-                        <Play size={14} /> {starting ? '开始中…' : '开始专注'}
-                      </Button>
-                    ) : (
-                      <Button variant="ghost" size="md" onClick={() => navigate('tasks', { taskId: focus.id })}>
-                        打开任务详情 <ArrowRight size={13} />
-                      </Button>
-                    )}
-                    {focus.status === 'in_progress' ? (
-                      <Button variant="ghost" size="md" onClick={() => patchTask(focus.id, { status: 'todo' })} disabled={busyId === focus.id}>
-                        暂停
-                      </Button>
-                    ) : null}
-                    <span className="ml-auto hidden items-center gap-1 text-[11px] text-muted-foreground sm:flex">
-                      <Wand2 size={11} /> 完成当前任务后会自动推荐下一件最重要的事
-                    </span>
-                  </div>
-                </>
-              ) : (
-                <div className="relative mt-4 flex flex-col items-start gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-brand/25 bg-brand/10 text-brand">
-                    <ListChecks size={22} />
-                  </div>
-                  <div>
-                    <h3 className="text-[19px] font-semibold tracking-tight">今天还没有待办</h3>
-                    <p className="mt-1 max-w-md text-[12.5px] leading-relaxed text-muted-foreground">
-                      清空待办也是一种成就。写下今天最想推进的一件事，或者去看看知识库里最近的想法。
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Button variant="primary" onClick={() => navigate('tasks', { focusComposer: true, createNonce: Date.now() })}>
-                      <ListChecks size={14} /> 新建第一项任务
-                    </Button>
-                    <Button variant="outline" onClick={() => navigate('notes')}>
-                      <FileText size={14} /> 去写笔记
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </section>
-
-            {/* Queue */}
-            <section className="orbit-panel p-4 sm:p-5">
-              <SectionTitle
-                sub={queue.length ? `${queue.length} 项待办在队列中` : '队列已清空'}
-                action={
-                  <button
-                    type="button"
-                    onClick={() => navigate('tasks')}
-                    className="inline-flex items-center gap-1 text-[11.5px] font-medium text-muted-foreground transition-colors hover:text-brand"
-                  >
-                    查看全部 <ChevronRight size={13} />
-                  </button>
-                }
-              >
-                逾期 / 今日截止与高优队列
-              </SectionTitle>
-              {queue.length === 0 ? (
-                <EmptyState
-                  compact
-                  icon={<Check size={17} />}
-                  title={openTasks.length === 0 ? '队列为空' : '没有其他待办'}
-                  description={openTasks.length === 0 ? '写下今天最想推进的一件事。' : '当前只剩正在进行的焦点任务，保持专注。'}
-                />
-              ) : (
-                <div className="-mx-1.5 space-y-0.5">
-                  {queue.slice(0, 8).map((task) => {
-                    const due = dueInfo(task.dueDate);
-                    return (
-                      <div
-                        key={task.id}
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => navigate('tasks', { taskId: task.id })}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') navigate('tasks', { taskId: task.id });
-                        }}
-                        className="group flex items-center gap-3 rounded-[12px] px-2.5 py-2 transition-colors hover:bg-muted/60"
-                      >
-                        <TaskCheck done={false} busy={busyId === task.id} onToggle={() => patchTask(task.id, { status: 'done' }, '已完成')} />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="truncate text-[13px] font-medium text-foreground">{task.title}</span>
-                            {task.priority === 'high' ? <Flame size={12} className="shrink-0 text-destructive/80" /> : null}
-                          </div>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-muted-foreground">
-                            <span>{listName(task.listId)}</span>
-                            {due ? (
-                              <span className={due.tone === 'danger' ? 'font-medium text-destructive' : due.tone === 'warning' ? 'font-medium text-warning' : ''}>
-                                {due.label}
-                              </span>
-                            ) : null}
-                            {task.subtasks?.length ? (
-                              <span>
-                                {task.subtasks.filter((s) => s.done).length}/{task.subtasks.length} 子任务
-                              </span>
-                            ) : null}
-                          </div>
-                        </div>
-                        <Button
-                          variant="subtle"
-                          size="xs"
-                          className="opacity-0 transition-opacity group-hover:opacity-100"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            patchTask(task.id, { status: 'in_progress' }, '已设为正在进行');
-                          }}
-                          disabled={busyId === task.id}
-                          title="设为正在进行"
-                        >
-                          <Play size={11} /> 开始
-                        </Button>
-                      </div>
-                    );
-                  })}
-                  {queue.length > 8 ? (
-                    <button
-                      type="button"
-                      onClick={() => navigate('tasks')}
-                      className="mt-1 flex w-full items-center justify-center gap-1 rounded-lg py-2 text-[11.5px] text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                    >
-                      还有 {queue.length - 8} 项，查看全部 <ArrowRight size={12} />
-                    </button>
-                  ) : null}
-                </div>
-              )}
-            </section>
-
-            {/* Garden strip */}
-            <section className="orbit-panel flex flex-wrap items-center gap-4 p-4 sm:p-5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-brand/12 text-brand">
-                <Sparkles size={18} />
+                ))}
+                <IconButton className="ml-auto" title="打开待办事项" onClick={() => navigate('tasks')}><ListChecks size={16} /></IconButton>
               </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-[13px] font-semibold">个人数字花园</div>
-                <div className="mt-0.5 text-[11.5px] leading-relaxed text-muted-foreground">
-                  {publicNotes > 0
-                    ? `${publicNotes} 篇公开笔记与 ${insights?.counts?.stickiesPublic || 0} 条公开随想，随时可对外展示。`
-                    : '把值得分享的笔记或便利贴设为「公开」，就会出现在数字花园展示页。'}
+              {!queue.length && <p className="py-5 text-md text-muted-foreground">{showAll ? '没有其他待办。' : '没有其他进行中、逾期、今日截止或高优先级任务。'}</p>}
+              {queue.slice(0, 8).map((t) => (
+                <div key={t.id} className="group flex items-center gap-1.5 border-b border-border/65 py-2 transition-colors hover:bg-accent/35">
+                  <IconButton title={`完成：${t.title}`} disabled={!!busy} onClick={() => update(t, { status: 'done' })}>
+                    <Circle size={16} className={t.priority === 'high' ? 'text-warning' : ''} />
+                  </IconButton>
+                  <button type="button" className="min-w-0 flex-1 truncate py-1 text-left text-base hover:text-brand" onClick={() => navigate('tasks', { taskId: t.id })}>{t.title}</button>
+                  <Due date={t.dueDate} today={today} />
+                  {t.status === 'in_progress' ? <span className="rounded-[5px] bg-brand/12 px-1.5 py-px text-xs font-medium text-brand">进行中</span> : (
+                    <IconButton disabled={!!busy} title={`开始：${t.title}`} onClick={() => update(t, { status: 'in_progress' })}><Play size={13} /></IconButton>
+                  )}
                 </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" onClick={() => navigate('settings')}>
-                  隐私设置
-                </Button>
-                <a href="/showcase" target="_blank" rel="noreferrer">
-                  <Button variant="primary" size="sm">
-                    打开花园 <ArrowRight size={13} />
-                  </Button>
-                </a>
-              </div>
+              ))}
+              {queue.length > 8 && <Button className="mt-2" variant="ghost" onClick={() => navigate('tasks')}>查看其余 {queue.length - 8} 项 <ArrowRight size={13} /></Button>}
             </section>
           </div>
-
-          {/* Right column */}
-          <aside className="min-w-0 space-y-5">
-            {/* Stickies */}
-            <section className="orbit-panel p-4">
-              <SectionTitle
-                sub="置顶的随手灵感"
-                action={
-                  <button
-                    type="button"
-                    onClick={() => navigate('stickies')}
-                    className="inline-flex items-center gap-1 text-[11.5px] text-muted-foreground hover:text-brand"
-                  >
-                    全部 <ChevronRight size={13} />
-                  </button>
-                }
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <StickyNote size={13} className="text-brand" /> 手边便利贴
-                </span>
-              </SectionTitle>
-              {pinnedStickies.length === 0 ? (
-                <EmptyState
-                  compact
-                  icon={<StickyNote size={16} />}
-                  title="还没有便利贴"
-                  description="随手记下灵感，稍后可一键转为笔记或待办。"
-                  action={
-                    <Button size="sm" variant="outline" onClick={() => navigate('stickies', { createNonce: Date.now() })}>
-                      <StickyNote size={13} /> 写一条
-                    </Button>
-                  }
-                />
-              ) : (
-                <div className="space-y-2.5">
-                  {pinnedStickies.map((sticky) => {
-                    const tone = STICKY_TONES[sticky.color] || STICKY_TONES.amber;
-                    return (
-                      <button
-                        key={sticky.id}
-                        type="button"
-                        onClick={() => navigate('stickies', { stickyId: sticky.id })}
-                        className="block w-full rounded-[14px] border p-3 text-left transition-transform duration-200 hover:-translate-y-0.5"
-                        style={{ background: tone.bg, borderColor: tone.border }}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="h-1.5 w-1.5 rounded-full" style={{ background: tone.dot }} />
-                          <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                            {sticky.pinned ? <Pin size={10} /> : null}
-                            {relativeTime(sticky.updatedAt)}
-                          </span>
-                        </div>
-                        <p className="mt-1.5 line-clamp-4 whitespace-pre-wrap break-words text-[12.5px] leading-relaxed text-foreground/90">
-                          {sticky.content}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+          <aside className="min-w-0 space-y-6 px-4 py-5 sm:px-6 lg:py-6">
+            <section>
+              <SectionLink onClick={() => navigate('notes')}>继续工作</SectionLink>
+              {recent.map((n) => (
+                <button type="button" key={n.id} onClick={() => openNote(n.id)} className="resume-row">
+                  <FileText size={16} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{n.title}</span>
+                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">{folders.find((f) => f.id === n.folderId)?.name || '草稿箱'} · {relativeTime(n.updatedAt)}</span>
+                  </span>
+                </button>
+              ))}
+              {!recent.length && <Button variant="ghost" onClick={() => navigate('notes')}>打开笔记工作区 <ArrowRight size={14} /></Button>}
             </section>
-
-            {/* Recent notes */}
-            <section className="orbit-panel p-4">
-              <SectionTitle
-                sub="最近续写"
-                action={
-                  <button
-                    type="button"
-                    onClick={() => navigate('notes')}
-                    className="inline-flex items-center gap-1 text-[11.5px] text-muted-foreground hover:text-brand"
-                  >
-                    全部 <ChevronRight size={13} />
-                  </button>
-                }
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <FileText size={13} className="text-brand" /> 最近续写
-                </span>
-              </SectionTitle>
-              {recentNotes.length === 0 ? (
-                <EmptyState compact icon={<FileText size={16} />} title="知识库还是空的" description="从一篇笔记开始，让想法在这里生长。" />
-              ) : (
-                <div className="-mx-1.5 space-y-0.5">
-                  {recentNotes.map((note) => (
-                    <button
-                      key={note.id}
-                      type="button"
-                      onClick={() => openNote(note.id)}
-                      className="group flex w-full items-start gap-2.5 rounded-[11px] px-2.5 py-2 text-left transition-colors hover:bg-muted/60"
-                    >
-                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] border border-border/70 bg-card/60 text-muted-foreground group-hover:text-brand">
-                        <FileText size={12} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-1.5">
-                          <span className="truncate text-[12.5px] font-medium text-foreground">{note.title}</span>
-                          {note.isPublic ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-success" title="已公开" /> : null}
-                        </span>
-                        <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
-                          {folderName(note.folderId)} · {relativeTime(note.updatedAt)}
-                        </span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </section>
-
-            {/* Bookmarks */}
-            <section className="orbit-panel p-4">
-              <SectionTitle
-                sub="常用收藏"
-                action={
-                  <button
-                    type="button"
-                    onClick={() => navigate('bookmarks')}
-                    className="inline-flex items-center gap-1 text-[11.5px] text-muted-foreground hover:text-brand"
-                  >
-                    全部 <ChevronRight size={13} />
-                  </button>
-                }
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <BookmarkIcon size={13} className="text-warning" /> 常用书签
-                </span>
-              </SectionTitle>
-              {topBookmarks.length === 0 ? (
-                <EmptyState compact icon={<BookmarkIcon size={16} />} title="还没有书签" description="收藏工具、文档与值得反复阅读的链接。" />
-              ) : (
-                <div className="-mx-1.5 space-y-0.5">
-                  {topBookmarks.map((bm) => (
-                    <a
-                      key={bm.id}
-                      href={bm.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="group flex items-center gap-2.5 rounded-[11px] px-2.5 py-2 transition-colors hover:bg-muted/60"
-                    >
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-[7px] border border-border/70 bg-card/70 text-[11px] font-semibold uppercase text-muted-foreground">
-                        {bm.favicon ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={bm.favicon}
-                            alt=""
-                            className="h-4 w-4"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none';
-                            }}
-                          />
-                        ) : (
-                          (bm.title || '?').slice(0, 1)
-                        )}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[12.5px] font-medium text-foreground group-hover:text-brand">{bm.title}</span>
-                        <span className="block truncate text-[11px] text-muted-foreground">
-                          {(() => {
-                            try {
-                              return new URL(bm.url).hostname;
-                            } catch {
-                              return bm.url;
-                            }
-                          })()}
-                        </span>
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              )}
-            </section>
+            {scratch.length > 0 && <section className="border-t border-border pt-4">
+              <SectionLink onClick={() => navigate('stickies')}>手边便签</SectionLink>
+              {scratch.map((s) => (
+                <button type="button" key={s.id} className="resume-row" onClick={() => navigate('stickies', { stickyId: s.id })}>
+                  <StickyNote size={15} /><span className="line-clamp-2 [overflow-wrap:anywhere]">{s.content}</span>
+                </button>
+              ))}
+            </section>}
+            {pins.length > 0 && <section className="border-t border-border pt-4">
+              <SectionLink onClick={() => navigate('bookmarks')}>置顶书签</SectionLink>
+              {pins.map((b) => (
+                <a key={b.id} className="resume-row" href={b.url} target="_blank" rel="noreferrer">
+                  <Bookmark size={15} /><span className="flex-1 truncate">{b.title || b.url}</span><ArrowUpRight size={13} />
+                </a>
+              ))}
+            </section>}
           </aside>
         </div>
       </div>

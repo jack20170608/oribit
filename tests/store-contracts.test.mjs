@@ -209,6 +209,32 @@ test('stickies can be created blank and cleared again (Windows-style in-card wri
   assert.equal(cleared.content, '', 'clearing a sticky from inside its card must be allowed');
 });
 
+test('clip bookmarks keep multi-group membership, note excerpts and URL duplicate lookup', async () => {
+  const g1 = await store.saveGroup({ name: 'Clip Work' });
+  const g2 = await store.saveGroup({ name: 'Clip Reading' });
+  const bm = await store.createBookmark({
+    url: 'https://clip.example.com/page',
+    title: 'Clip Page',
+    note: 'selected excerpt',
+    groupIds: [g1.id, g2.id],
+    tags: ['clip', 'docs'],
+    pinned: true,
+  });
+  assert.equal(bm.groupId, g1.id);
+  assert.deepEqual(bm.groupIds, [g1.id, g2.id]);
+  assert.equal(bm.description, 'selected excerpt');
+  assert.ok(store.listBookmarks({ groupId: g1.id }).bookmarks.some((b) => b.id === bm.id));
+  assert.ok(store.listBookmarks({ groupId: g2.id }).bookmarks.some((b) => b.id === bm.id));
+  assert.equal(store.findBookmarkByUrl('https://clip.example.com/page#section').bookmark.id, bm.id);
+  assert.equal(store.findBookmarkByUrl('https://no-such-bookmark.example.com/').bookmark, null);
+
+  await store.deleteGroup(g1.id);
+  const row = store.readDataSync().bookmarks.bookmarks.find((b) => b.id === bm.id);
+  assert.ok(!(row.groupIds || []).includes(g1.id));
+  assert.ok((row.groupIds || []).includes(g2.id));
+  assert.equal(row.groupId, g2.id);
+});
+
 test('contacts CRUD and channel validation', async () => {
   const contact = await store.createContact({
     name: 'Jane Doe',

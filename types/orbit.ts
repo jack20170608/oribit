@@ -215,6 +215,7 @@ export interface OrbitConfig {
   defaultTheme: ThemeId;
   accentColor: AccentId;
   fontStyle: FontStyleId;
+  density: 'compact' | 'standard' | 'comfortable';
   language: LanguageId;
   storage: { dataRoot: string; notesDir: string; bookmarksDir: string };
   notes: { autosaveDelayMs: number; maxKeywords: number; enableLocalHistory: boolean };

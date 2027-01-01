@@ -54,6 +54,16 @@ test('notes search: AND terms, phrase, exclusion, tag, title, is:public/pinned, 
   assert.equal(exact.notes[0].id, a.id, 'exact title match ranks first');
 });
 
+test('palette limit is applied after relevance, not recency or pinning', async () => {
+  const target = await store.createNote({ title: '发布手册', content: '操作步骤' });
+  for (let i = 0; i < 6; i++) {
+    await store.createNote({ title: `进展 ${i}`, content: '参考发布手册', pinned: true });
+  }
+  const result = await store.listNotes({ q: '发布手册', limit: 6 });
+  assert.equal(result.total, 7);
+  assert.equal(result.notes[0].id, target.id);
+});
+
 test('bookmark search: tags, exclusions, pinned and group operators', async () => {
   const group = await store.saveGroup({ name: 'Dev Tools' });
   await store.createBookmark({ url: 'https://docker.example.com', title: 'Docker Docs', tags: ['工具', 'docker'], groupId: group.id, pinned: true });

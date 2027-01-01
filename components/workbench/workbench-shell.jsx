@@ -1,18 +1,19 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   Menu,
   Search,
-  Plus,
   StickyNote,
-  FileText,
   ListChecks,
   Bookmark,
   RefreshCw,
   AlertTriangle,
   X,
   Hash,
+  Sparkles,
+  Zap,
 } from 'lucide-react';
 import { WorkbenchProvider, useWorkbench } from './workbench-context.jsx';
 import SidebarNav, { OrbitMark } from './sidebar-nav.jsx';
@@ -32,7 +33,7 @@ import InsightsView from './insights-view.jsx';
 import SettingsView from './settings-view.jsx';
 import { Button, IconButton, Spinner, Modal, Input } from '@/components/ui/index.js';
 import { api } from '@/lib/api.js';
-import { applyTheme } from '@/lib/themes.js';
+import { applyWorkbenchAppearance } from '@/lib/themes.js';
 import { cn } from '@/lib/utils.js';
 
 const VIEW_COMPONENTS = {
@@ -50,8 +51,10 @@ const VIEW_COMPONENTS = {
 
 const ALL_ITEMS = [...NAV_ITEMS, ...SECONDARY_ITEMS];
 const SIDEBAR_KEY = 'favhub:sidebar-collapsed';
-const SIDEBAR_WIDTH_KEY = 'favhub:sidebar-width';
-const SIDEBAR_DEFAULT = 216;
+const SIDEBAR_WIDTH_KEY = 'orbit:sidebarWidth';
+const SIDEBAR_DEFAULT = 212;
+const SIDEBAR_MIN = 168;
+const SIDEBAR_MAX = 300;
 
 function SplashScreen() {
   return (
@@ -61,7 +64,7 @@ function SplashScreen() {
         <OrbitMark size={56} />
         <div className="text-center">
           <div className="text-lg font-semibold tracking-tight text-foreground">Orbit</div>
-          <div className="mt-1 text-[11.5px] tracking-wide text-muted-foreground">正在打开本地工作台…</div>
+          <div className="mt-1 text-sm tracking-wide text-muted-foreground">正在打开本地工作台…</div>
         </div>
         <Spinner size={18} />
       </div>
@@ -77,7 +80,7 @@ function ErrorScreen({ message, onRetry }) {
           <AlertTriangle size={20} />
         </div>
         <h1 className="text-sm font-semibold">无法载入工作台</h1>
-        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{message || '请确认本地服务仍在运行，然后重试。'}</p>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{message || '请确认本地服务仍在运行，然后重试。'}</p>
         <Button variant="primary" className="mt-4" onClick={onRetry}>
           <RefreshCw size={14} /> 重试
         </Button>
@@ -86,17 +89,17 @@ function ErrorScreen({ message, onRetry }) {
   );
 }
 
-function QuickAddButton({ icon: Icon, label, onClick, busy, colorClass }) {
+function QuickAddButton({ icon: Icon, label, onClick, busy }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={!!busy}
-      title={`${label}`}
+      title={`添加${label}`}
       aria-label={label}
-      className="group inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50 sm:px-2"
+      className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-md font-medium text-foreground/75 transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
     >
-      <Icon size={13} strokeWidth={1.75} className={cn('shrink-0 transition-transform duration-150 group-hover:scale-105', colorClass)} />
+      <Icon size={15} strokeWidth={1.75} />
       <span className="hidden lg:inline">{label}</span>
     </button>
   );
@@ -105,8 +108,8 @@ function QuickAddButton({ icon: Icon, label, onClick, busy, colorClass }) {
 function GlobalTopBar({ onOpenMobileNav }) {
   const {
     view,
+    modKey,
     navigate,
-    openNote,
     refresh,
     config,
     setConfig,
@@ -114,18 +117,16 @@ function GlobalTopBar({ onOpenMobileNav }) {
     tagFilter,
     setTagFilter,
     toast,
-    loading,
   } = useWorkbench();
   const [busy, setBusy] = useState('');
   const [bookmarkDialog, setBookmarkDialog] = useState({ open: false, url: '', title: '', busy: false });
   const activeMeta = ALL_ITEMS.find((i) => i.id === view) || ALL_ITEMS[0];
-  const shortcut = view === 'settings' ? '⌘,' : NAV_ITEMS.find((i) => i.id === view)?.shortcut ? `⌘${NAV_ITEMS.find((i) => i.id === view).shortcut}` : null;
 
   const changeTheme = useCallback(
     async (themeId) => {
       const next = { ...(config || {}), defaultTheme: themeId };
       setConfig(next);
-      applyTheme(themeId, next.accentColor, next.fontStyle, next.language);
+      applyWorkbenchAppearance(next);
       try {
         const res = await api.put('/api/settings', { config: { defaultTheme: themeId } });
         if (res.data?.config) setConfig(res.data.config);
@@ -142,18 +143,13 @@ function GlobalTopBar({ onOpenMobileNav }) {
       setBookmarkDialog({ open: true, url: '', title: '', busy: false });
       return;
     }
+    if (kind === 'task') {
+      navigate('tasks', { focusComposer: true });
+      return;
+    }
     setBusy(kind);
     try {
-      if (kind === 'note') {
-        const res = await api.post('/api/notes', { title: '未命名笔记', content: '' });
-        await refresh();
-        openNote(res.data.note.id);
-      } else if (kind === 'task') {
-        const res = await api.post('/api/tasks', { title: '未命名任务', parse: false });
-        await refresh();
-        navigate('tasks', { taskId: res.data.task.id });
-        toast.success('已创建待办');
-      } else if (kind === 'sticky') {
+      if (kind === 'sticky') {
         const res = await api.post('/api/stickies', { content: '', color: 'amber' });
         await refresh();
         navigate('stickies', { stickyId: res.data.sticky.id, createNonce: Date.now() });
@@ -188,69 +184,58 @@ function GlobalTopBar({ onOpenMobileNav }) {
     <>
       <header
         data-active-view={view}
-        className="orbit-topbar relative z-40 flex h-10 w-full shrink-0 items-center gap-2 border-b border-border bg-surface px-2 sm:px-3"
+        className="orbit-topbar relative z-40 flex h-12 w-full shrink-0 items-center gap-2 border-b border-border/80 bg-surface/35 px-3 sm:gap-3 sm:px-5"
       >
         <IconButton className="h-7 w-7 lg:hidden" onClick={onOpenMobileNav} aria-label="打开导航">
           <Menu size={16} strokeWidth={1.75} />
         </IconButton>
 
-        <button
-          type="button"
-          onClick={() => navigate('focus')}
-          className="flex shrink-0 items-center gap-1.5 rounded-md px-1 py-1 transition-colors hover:bg-accent/60"
-          title="Orbit"
-        >
-          <OrbitMark size={20} />
-          <span className="text-[13px] font-semibold tracking-tight text-foreground">Orbit</span>
-        </button>
-        <span className="hidden h-4 items-center rounded border border-border bg-card/60 px-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground sm:inline-flex">
-          Local
-        </span>
-        {shortcut ? <span className="kbd-cap hidden sm:inline-flex">{shortcut}</span> : null}
-        <span className="hidden items-center gap-1.5 text-[11px] text-muted-foreground xl:flex">
-          <span className="text-muted-foreground/40">/</span>
-          <span className={cn('inline-flex items-center gap-1', activeMeta.color)}>
-            <activeMeta.icon size={12} strokeWidth={1.75} />
-          </span>
-          <span className="text-foreground/80">{activeMeta.label}</span>
-          {loading ? <span className="h-1.5 w-1.5 animate-pulse-soft rounded-full bg-brand" /> : null}
-        </span>
-
-        {tagFilter && view === 'notes' ? (
-          <button
-            type="button"
-            onClick={() => {
-              setTagFilter(null);
-              navigate('notes', { search: '' });
-            }}
-            className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-brand/30 bg-brand/10 px-2 text-[11px] font-medium text-brand transition-colors hover:bg-brand/15"
-            title="清除标签筛选"
-          >
-            <Hash size={10} strokeWidth={1.75} />
-            {tagFilter}
-            <X size={10} strokeWidth={2} />
-          </button>
-        ) : null}
-
-        <div className="flex min-w-0 flex-1 justify-center px-1">
+        <span className="hidden shrink-0 text-sm font-medium text-muted-foreground sm:inline">{activeMeta.label}</span>
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label="全局搜索"
-            className="flex h-7 w-full max-w-xl items-center gap-2 rounded-md border border-border bg-card/70 px-2.5 text-left text-[11.5px] text-muted-foreground transition-colors hover:border-brand/40 hover:bg-card hover:text-foreground"
+            className="flex h-8 min-w-8 max-w-[420px] flex-1 items-center gap-2 rounded-[7px] border border-border bg-card/85 px-2.5 text-left text-sm text-muted-foreground shadow-[inset_0_1px_0_color-mix(in_srgb,var(--foreground)_3%,transparent)] transition-colors hover:border-foreground/20 hover:bg-card hover:text-foreground"
           >
-            <Search size={13} strokeWidth={1.75} className="shrink-0" />
-            <span className="min-w-0 flex-1 truncate">搜索笔记、书签、待办与联系人…</span>
-            <span className="kbd-cap hidden sm:inline-flex">⌘K</span>
+            <Search size={15} strokeWidth={1.75} className="shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1 truncate">搜索或执行命令…</span>
+            <span className="orbit-kbd max-sm:!hidden">{modKey}K</span>
           </button>
+
+          {tagFilter && view === 'notes' ? (
+            <button
+              type="button"
+              onClick={() => {
+                setTagFilter(null);
+                navigate('notes', { search: '' });
+              }}
+              className="inline-flex h-6 min-w-0 max-w-[40%] items-center gap-1 rounded-md bg-brand/10 px-2 text-xs font-medium text-brand hover:bg-brand/15"
+              title="清除标签筛选"
+            >
+              <Hash size={10} strokeWidth={1.75} />
+              <span className="truncate">{tagFilter}</span>
+              <X size={10} strokeWidth={2} />
+            </button>
+          ) : null}
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5">
-          <QuickAddButton icon={StickyNote} label="便签" onClick={() => quick('sticky')} busy={busy === 'sticky'} colorClass="text-yellow-400" />
-          <QuickAddButton icon={FileText} label="笔记" onClick={() => quick('note')} busy={busy === 'note'} colorClass="text-violet-400" />
-          <QuickAddButton icon={ListChecks} label="待办" onClick={() => quick('task')} busy={busy === 'task'} colorClass="text-emerald-400" />
-          <QuickAddButton icon={Bookmark} label="书签" onClick={() => quick('bookmark')} busy={busy === 'bookmark'} colorClass="text-sky-400" />
+          <QuickAddButton icon={StickyNote} label="便签" onClick={() => quick('sticky')} busy={busy === 'sticky'} />
+          <QuickAddButton icon={ListChecks} label="待办" onClick={() => quick('task')} />
+          <QuickAddButton icon={Bookmark} label="书签" onClick={() => quick('bookmark')} busy={bookmarkDialog.busy} />
           <span className="mx-1 hidden h-4 w-px bg-border sm:block" />
+          <Link
+            href="/showcase"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="打开数字花园"
+            title="打开数字花园"
+            className="group inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-md font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:px-2"
+          >
+            <Sparkles size={13} strokeWidth={1.75} className="shrink-0 text-brand transition-transform duration-150 group-hover:scale-105" />
+            <span className="hidden xl:inline">数字花园</span>
+          </Link>
           <ThemeSwitcher theme={config?.defaultTheme} onChange={changeTheme} />
         </div>
       </header>
@@ -274,7 +259,7 @@ function GlobalTopBar({ onOpenMobileNav }) {
       >
         <div className="space-y-3">
           <div>
-            <label htmlFor="orbit-quick-bookmark-url" className="mb-1.5 block text-[11.5px] font-medium text-muted-foreground">
+            <label htmlFor="orbit-quick-bookmark-url" className="mb-1.5 block text-sm font-medium text-muted-foreground">
               URL
             </label>
             <Input
@@ -289,7 +274,7 @@ function GlobalTopBar({ onOpenMobileNav }) {
             />
           </div>
           <div>
-            <label htmlFor="orbit-quick-bookmark-title" className="mb-1.5 block text-[11.5px] font-medium text-muted-foreground">
+            <label htmlFor="orbit-quick-bookmark-title" className="mb-1.5 block text-sm font-medium text-muted-foreground">
               标题（可选）
             </label>
             <Input
@@ -302,6 +287,20 @@ function GlobalTopBar({ onOpenMobileNav }) {
               placeholder="留空则使用域名"
             />
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              setBookmarkDialog({ open: false, url: '', title: '', busy: false });
+              navigate('bookmarks', { tool: 'bookmarklet' });
+            }}
+            className="flex w-full items-center justify-between gap-2 rounded-lg border border-border/70 bg-surface/60 px-3 py-2 text-left text-xs text-muted-foreground transition-colors hover:border-brand/40 hover:text-foreground"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Zap size={12} className="shrink-0 text-brand" />
+              想在任意网页一键收藏？安装浏览器免插件 Bookmarklet
+            </span>
+            <span className="shrink-0 text-brand">去安装 →</span>
+          </button>
         </div>
       </Modal>
     </>
@@ -330,8 +329,10 @@ function ShellInner() {
   useEffect(() => {
     try {
       setCollapsed(localStorage.getItem(SIDEBAR_KEY) === '1');
-      const saved = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY));
-      if (Number.isFinite(saved) && saved >= 176 && saved <= 360) setSidebarWidth(saved);
+      const savedNew = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY));
+      const savedOld = Number(localStorage.getItem('favhub:sidebar-width'));
+      const saved = Number.isFinite(savedNew) && savedNew > 0 ? savedNew : savedOld;
+      if (Number.isFinite(saved) && saved >= SIDEBAR_MIN && saved <= SIDEBAR_MAX) setSidebarWidth(saved);
     } catch {
       /* ignore */
     }
@@ -347,6 +348,7 @@ function ShellInner() {
   // Global keyboard shortcuts: ⌘K / Ctrl+K, ⌘1..8, ⌘,, ⌘S
   useEffect(() => {
     const onKey = (e) => {
+      if (e.key === 'Escape' && mobileNavOpen) setMobileNavOpen(false);
       const mod = e.metaKey || e.ctrlKey;
       if (mod && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -371,7 +373,7 @@ function ShellInner() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [navigate, setSearchOpen]);
+  }, [navigate, setSearchOpen, mobileNavOpen, setMobileNavOpen]);
 
   useEffect(() => {
     setMobileNavOpen(false);
@@ -383,54 +385,57 @@ function ShellInner() {
 
   const ViewComponent = VIEW_COMPONENTS[view] || DashboardView;
 
+  const scrollView = view === 'focus' || view === 'insights';
+
   return (
-    <div className="orbit-shell flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground">
-      <GlobalTopBar onOpenMobileNav={() => setMobileNavOpen(true)} />
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        <div
-          className="hidden min-h-0 shrink-0 lg:flex"
-          style={{ width: collapsed ? 48 : sidebarWidth }}
-        >
-          <SidebarNav collapsed={collapsed} onToggleCollapsed={() => setCollapsed((v) => !v)} />
+    <div className="orbit-shell flex h-dvh w-screen overflow-hidden bg-background text-foreground">
+      <div className="hidden min-h-0 shrink-0 lg:flex" style={{ width: collapsed ? 48 : sidebarWidth }}>
+        <SidebarNav collapsed={collapsed} onToggleCollapsed={() => setCollapsed((v) => !v)} />
+      </div>
+      {!collapsed ? (
+        <div className="hidden min-h-0 shrink-0 lg:flex">
+          <ResizeHandle
+            width={sidebarWidth}
+            min={SIDEBAR_MIN}
+            max={SIDEBAR_MAX}
+            defaultValue={SIDEBAR_DEFAULT}
+            onChange={setSidebarWidth}
+            storageKey={SIDEBAR_WIDTH_KEY}
+            side="right"
+            ariaLabel="调整主侧栏宽度 · 双击复位"
+          />
         </div>
-        {!collapsed ? (
-          <div className="hidden min-h-0 shrink-0 lg:flex">
-            <ResizeHandle
-              width={sidebarWidth}
-              min={176}
-              max={360}
-              defaultValue={SIDEBAR_DEFAULT}
-              onChange={setSidebarWidth}
-              storageKey={SIDEBAR_WIDTH_KEY}
-              side="right"
-              ariaLabel="调整主侧栏宽度 · 双击复位"
-            />
-          </div>
-        ) : null}
+      ) : null}
 
-        {mobileNavOpen ? (
-          <div className="fixed inset-0 z-[70] lg:hidden">
-            <button
-              type="button"
-              className="orbit-overlay animate-fade-in !absolute"
-              style={{ zIndex: 0 }}
-              aria-label="关闭导航"
-              onClick={() => setMobileNavOpen(false)}
-            />
-            <div className="animate-slide-left absolute inset-y-0 left-0 z-10 w-[216px] shadow-2xl">
-              <SidebarNav onNavigate={() => setMobileNavOpen(false)} />
-            </div>
-          </div>
-        ) : null}
-
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <GlobalTopBar onOpenMobileNav={() => setMobileNavOpen(true)} />
         <div className="orbit-main relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          <div className="orbit-ambient pointer-events-none absolute inset-0 opacity-60" />
-          <main className="relative z-10 min-h-0 min-w-0 flex-1 overflow-hidden">
+          <main
+            className={cn(
+              'relative z-10 min-h-0 min-w-0 flex-1',
+              scrollView ? 'overflow-y-auto' : 'overflow-hidden',
+            )}
+          >
             <ViewComponent />
             {loading ? <div className="absolute inset-x-0 top-0 h-[2px] animate-pulse-soft bg-brand/70" /> : null}
           </main>
         </div>
       </div>
+
+      {mobileNavOpen ? (
+        <div className="fixed inset-0 z-[70] lg:hidden">
+          <button
+            type="button"
+            className="orbit-overlay animate-fade-in !absolute"
+            style={{ zIndex: 0 }}
+            aria-label="关闭导航"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <div className="animate-slide-left absolute inset-y-0 left-0 z-10 w-[212px] shadow-2xl">
+            <SidebarNav onNavigate={() => setMobileNavOpen(false)} />
+          </div>
+        </div>
+      ) : null}
 
       <CommandPalette />
     </div>

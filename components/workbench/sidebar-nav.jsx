@@ -20,7 +20,9 @@ import { cn } from '@/lib/utils.js';
 import { api } from '@/lib/api.js';
 
 const SECTIONS_KEY = 'favhub:sidebar-sections';
-const SECTION_DEFAULTS = { workbench: true, tags: true, tools: true };
+const SECTION_DEFAULTS = { workbench: true, tags: true, more: false, tools: false };
+const primary = NAV_ITEMS.slice(0, 5);
+const secondary = NAV_ITEMS.slice(5);
 
 export function OrbitMark({ size = 30, className }) {
   return (
@@ -86,13 +88,13 @@ function useSections() {
 
 function AccordionSection({ title, open, onToggle, right, children }) {
   return (
-    <section className="mt-1.5">
+    <section className="mb-3 mt-1.5">
       <div className="flex h-7 items-center justify-between gap-1 px-2">
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          className="group flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
+          className="group flex min-w-0 flex-1 items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ChevronDown
             size={12}
@@ -118,7 +120,7 @@ function AccordionSection({ title, open, onToggle, right, children }) {
 }
 
 function NavRow({ item, active, onNavigate }) {
-  const { navigate } = useWorkbench();
+  const { navigate, modKey } = useWorkbench();
   const Icon = item.icon;
   return (
     <button
@@ -129,32 +131,24 @@ function NavRow({ item, active, onNavigate }) {
       }}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'group relative flex h-7 w-full items-center gap-2 rounded-md pl-2.5 pr-1.5 text-left text-[12.5px] transition-all duration-150',
+        'group relative flex h-(--nav-height) w-full items-center gap-2.5 rounded-[7px] px-2.5 text-left text-base transition-colors',
         active
-          ? 'bg-accent font-medium text-foreground shadow-2xs'
-          : 'text-muted-foreground hover:translate-x-[2px] hover:bg-accent/65 hover:text-foreground',
+          ? 'bg-accent font-medium text-foreground shadow-[inset_0_1px_0_color-mix(in_srgb,var(--foreground)_4%,transparent)]'
+          : 'text-foreground/78 hover:bg-accent/55 hover:text-foreground',
       )}
     >
-      <span
-        className={cn(
-          'pointer-events-none absolute left-0 rounded-r-full transition-all duration-150',
-          active
-            ? 'top-1.5 bottom-1.5 w-[3px] bg-brand shadow-[0_0_6px_var(--brand)]'
-            : 'top-2 bottom-2 w-[2px] bg-brand/0 group-hover:bg-brand/45',
-        )}
-      />
+      {active ? (
+        <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[2px] rounded-r-full bg-brand" />
+      ) : null}
       <Icon
-        size={14}
+        size="1.125em"
         strokeWidth={1.75}
-        className={cn(
-          'shrink-0 transition-all duration-150 group-hover:scale-105',
-          active ? item.color : 'text-muted-foreground group-hover:text-foreground',
-        )}
+        className={cn('shrink-0', active ? 'text-brand' : 'text-muted-foreground group-hover:text-foreground')}
       />
       <span className="min-w-0 flex-1 truncate">{item.label}</span>
       {item.shortcut ? (
-        <span className="kbd-cap shrink-0 opacity-70">
-          {item.shortcut === ',' ? '⌘,' : `⌘${item.shortcut}`}
+        <span aria-hidden="true" className="shrink-0 font-mono text-xs text-muted-foreground opacity-0 group-focus-visible:opacity-100 group-hover:opacity-100">
+          {modKey}{item.shortcut}
         </span>
       ) : null}
     </button>
@@ -162,9 +156,9 @@ function NavRow({ item, active, onNavigate }) {
 }
 
 function RailIconButton({ item, active, onNavigate, collapsed = true }) {
-  const { navigate } = useWorkbench();
+  const { navigate, modKey } = useWorkbench();
   const Icon = item.icon;
-  const label = item.shortcut ? `${item.label} (${item.shortcut === ',' ? '⌘,' : `⌘${item.shortcut}`})` : item.label;
+  const label = item.shortcut ? `${item.label} (${modKey}${item.shortcut})` : item.label;
   return (
     <button
       type="button"
@@ -183,19 +177,19 @@ function RailIconButton({ item, active, onNavigate, collapsed = true }) {
       )}
     >
       {active ? (
-        <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-brand shadow-[0_0_6px_var(--brand)]" />
+        <span className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r-full bg-brand" />
       ) : null}
       <Icon
-        size={16}
+        size="1.125em"
         strokeWidth={1.75}
-        className={cn('transition-all duration-150 group-hover:scale-105', active ? item.color : '')}
+        className={active ? 'text-brand' : ''}
       />
     </button>
   );
 }
 
 const toolRowClass =
-  'group flex h-7 w-full items-center gap-2 rounded-md px-2.5 text-[12px] text-muted-foreground transition-all duration-150 hover:translate-x-[2px] hover:bg-accent/65 hover:text-foreground';
+  'group flex h-(--row-height) w-full items-center gap-2 rounded-md px-2.5 text-md text-muted-foreground transition-all duration-150 hover:translate-x-[2px] hover:bg-accent/65 hover:text-foreground';
 
 function GitCapsule() {
   const { refresh, toast } = useWorkbench();
@@ -252,11 +246,11 @@ function GitCapsule() {
       onClick={sync}
       disabled={busy}
       title={`${status.branch || 'main'} · 点击 Commit & Push`}
-      className="group flex h-7 w-full items-center gap-2 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 text-[11px] text-emerald-500 transition-all duration-150 hover:translate-x-[2px] hover:bg-emerald-500/15 disabled:opacity-60"
+      className="group flex h-7 w-full items-center gap-2 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 text-xs text-emerald-500 transition-all duration-150 hover:translate-x-[2px] hover:bg-emerald-500/15 disabled:opacity-60"
     >
       <GitBranch size={12} strokeWidth={1.75} className="shrink-0" />
       <span className="min-w-0 flex-1 truncate font-mono">{status.branch || 'main'}</span>
-      <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-px font-mono text-[11px] tabular-nums">{label}</span>
+      <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-px font-mono text-xs tabular-nums">{label}</span>
       <RefreshCw
         size={11}
         strokeWidth={1.75}
@@ -267,18 +261,18 @@ function GitCapsule() {
 }
 
 export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNavigate }) {
-  const { view, navigate, notes, stickies, tagFilter, setTagFilter, storeVersion } = useWorkbench();
+  const { view, navigate, notes, tagFilter, setTagFilter } = useWorkbench();
   const [sections, toggleSection] = useSections();
   const [tagQuery, setTagQuery] = useState('');
 
   const tags = useMemo(() => {
     const counts = new Map();
-    for (const item of [...(notes || []), ...(stickies || [])]) {
+    for (const item of notes) {
       if (item.trashedAt) continue;
       for (const tag of item.tags || []) counts.set(tag, (counts.get(tag) || 0) + 1);
     }
     return [...counts.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), 'zh-CN'));
-  }, [notes, stickies]);
+  }, [notes]);
 
   const filteredTags = useMemo(() => {
     const q = tagQuery.trim().toLowerCase();
@@ -302,9 +296,9 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
     return (
       <aside className="orbit-sidebar flex h-full min-h-0 w-full flex-col items-center select-none">
         <div className="flex w-full flex-col items-center gap-1.5 py-2">
-          <Link href="/" aria-label="Orbit 首页" className="flex h-7 w-7 items-center justify-center">
+          <button type="button" onClick={() => navigate('focus')} aria-label="Orbit 首页" className="flex h-7 w-7 items-center justify-center">
             <OrbitMark size={26} />
-          </Link>
+          </button>
           <button
             type="button"
             onClick={onToggleCollapsed}
@@ -341,25 +335,44 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
 
   return (
     <aside className="orbit-sidebar flex h-full min-h-0 w-full flex-col select-none">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-1 border-b border-border/80 px-3">
+        <button
+          type="button"
+          onClick={() => navigate('focus')}
+          title="Orbit"
+          aria-label="Orbit 首页"
+          className="flex min-w-0 items-center gap-2 rounded-md px-1 py-1 text-left transition-colors hover:bg-accent/60"
+        >
+          <OrbitMark size={24} />
+          <span className="truncate text-lg font-semibold tracking-tight text-foreground">Orbit</span>
+        </button>
+        <button
+          type="button"
+          onClick={onToggleCollapsed || onNavigate}
+          title={onToggleCollapsed ? '折叠侧栏' : '关闭导航'}
+          aria-label={onToggleCollapsed ? '折叠侧栏' : '关闭导航'}
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        >
+          <PanelLeftClose size={14} strokeWidth={1.75} />
+        </button>
+      </div>
       <div className="orbit-scroll min-h-0 flex-1 overflow-y-auto px-2 pb-2 pt-1.5">
         <AccordionSection
           title="工作台"
           open={sections.workbench}
           onToggle={() => toggleSection('workbench')}
-          right={
-            <button
-              type="button"
-              onClick={onToggleCollapsed}
-              title="折叠侧栏"
-              aria-label="折叠侧栏"
-              className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              <PanelLeftClose size={14} strokeWidth={1.75} />
-            </button>
-          }
         >
           <nav aria-label="主导航" className="space-y-0.5">
-            {NAV_ITEMS.map((item) => (
+            {primary.map((item) => (
+              <NavRow key={item.id} item={item} active={view === item.id} onNavigate={onNavigate} />
+            ))}
+          </nav>
+        </AccordionSection>
+
+        <AccordionSection title="更多工具" open={sections.more} onToggle={() => toggleSection('more')}
+          right={!sections.more && <span className="text-xs text-brand">{secondary.find((item) => item.id === view)?.label}</span>}>
+          <nav aria-label="更多工具" className="space-y-0.5">
+            {secondary.map((item) => (
               <NavRow key={item.id} item={item} active={view === item.id} onNavigate={onNavigate} />
             ))}
           </nav>
@@ -367,7 +380,7 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
 
         {tags.length > 0 ? (
           <AccordionSection
-            title="全局标签"
+            title="笔记标签"
             open={sections.tags}
             onToggle={() => toggleSection('tags')}
             right={
@@ -375,13 +388,13 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
                 <button
                   type="button"
                   onClick={resetTag}
-                  className="inline-flex h-5 items-center gap-1 rounded px-1.5 text-[11px] text-brand transition-colors hover:bg-brand/10"
+                  className="inline-flex h-5 items-center gap-1 rounded px-1.5 text-xs text-brand transition-colors hover:bg-brand/10"
                   title="清除全局标签筛选"
                 >
                   <RotateCcw size={10} strokeWidth={1.75} /> 重置
                 </button>
               ) : (
-                <span className="font-mono text-[11px] tabular-nums text-muted-foreground">{tags.length}</span>
+                <span className="font-mono text-xs tabular-nums text-muted-foreground">{tags.length}</span>
               )
             }
           >
@@ -398,13 +411,13 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
                     onChange={(e) => setTagQuery(e.target.value)}
                     placeholder="筛选标签…"
                     aria-label="筛选全局标签"
-                    className="h-6 w-full rounded-md border border-border bg-card pl-6 pr-2 font-mono text-[11px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60"
+                    className="h-6 w-full rounded-md border border-border bg-card pl-6 pr-2 font-mono text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60"
                   />
                 </div>
               ) : null}
               <div className="orbit-scroll flex max-h-[132px] flex-wrap gap-1 overflow-y-auto pr-0.5">
                 {filteredTags.length === 0 ? (
-                  <span className="px-1 text-[11px] text-muted-foreground">没有匹配的标签</span>
+                  <span className="px-1 text-xs text-muted-foreground">没有匹配的标签</span>
                 ) : (
                   filteredTags.map(([tag, count]) => {
                     const active = tagFilter === tag;
@@ -414,15 +427,15 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
                         type="button"
                         onClick={() => selectTag(tag)}
                         className={cn(
-                          'inline-flex h-5 max-w-full items-center gap-1 rounded border px-1.5 font-mono text-[11px] tabular-nums transition-all duration-150',
+                          'inline-flex h-6 max-w-full items-center gap-1 rounded-md border px-2 font-mono text-xs tabular-nums transition-colors duration-150',
                           active
                             ? 'border-brand/45 bg-brand/12 text-brand'
-                            : 'border-border/70 bg-card/50 text-muted-foreground hover:translate-x-[1px] hover:border-brand/30 hover:text-foreground',
+                            : 'border-border/70 bg-card/50 text-muted-foreground hover:border-brand/30 hover:text-foreground',
                         )}
                         title={`筛选 #${tag}`}
                       >
                         <span className="truncate">#{tag}</span>
-                        <span className="shrink-0 opacity-50">{count}</span>
+                        <span className="shrink-0 opacity-60">{count}</span>
                       </button>
                     );
                   })
@@ -437,21 +450,20 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
             <a href="/api/backup/zip" className={toolRowClass} title="导出整库 ZIP 快照">
               <Archive size={13} strokeWidth={1.75} className="shrink-0 transition-transform duration-150 group-hover:scale-110" />
               <span className="min-w-0 flex-1 truncate">ZIP 备份</span>
-              <span className="font-mono text-[11px] text-muted-foreground">.zip</span>
+              <span className="font-mono text-xs text-muted-foreground">.zip</span>
             </a>
             <a href="/api/export" className={toolRowClass} title="导出 JSON 备份">
               <FileJson size={13} strokeWidth={1.75} className="shrink-0 transition-transform duration-150 group-hover:scale-110" />
               <span className="min-w-0 flex-1 truncate">JSON 备份</span>
-              <span className="font-mono text-[11px] text-muted-foreground">.json</span>
+              <span className="font-mono text-xs text-muted-foreground">.json</span>
             </a>
             <Link href="/showcase" target="_blank" rel="noreferrer" className={toolRowClass} title="打开数字花园">
               <Sparkles size={13} strokeWidth={1.75} className="shrink-0 transition-transform duration-150 group-hover:scale-110" />
               <span className="min-w-0 flex-1 truncate">数字花园</span>
-              <span className="text-[11px] text-muted-foreground">↗</span>
+              <span className="text-xs text-muted-foreground">↗</span>
             </Link>
           </div>
         </AccordionSection>
-        <span className="hidden">{storeVersion}</span>
       </div>
 
       <div className="shrink-0 space-y-1 border-t border-border/70 px-2 py-2">

@@ -50,8 +50,8 @@ export function EmptyState({ icon, title, description, action, className, compac
           {icon}
         </div>
       ) : null}
-      {title ? <div className="text-[13.5px] font-semibold text-foreground">{title}</div> : null}
-      {description ? <div className="max-w-sm text-xs leading-relaxed text-muted-foreground">{description}</div> : null}
+      {title ? <div className="text-base font-semibold text-foreground">{title}</div> : null}
+      {description ? <div className="max-w-sm text-sm leading-relaxed text-muted-foreground">{description}</div> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );
@@ -61,7 +61,7 @@ export function Select({ className, children, ...props }) {
   return (
     <select
       className={cn(
-        'orbit-input h-9 cursor-pointer appearance-none bg-[length:12px] bg-[right_10px_center] bg-no-repeat pr-8',
+        'orbit-input cursor-pointer appearance-none bg-[length:12px] bg-[right_10px_center] bg-no-repeat pr-8',
         className,
       )}
       style={{
@@ -83,25 +83,26 @@ export function SectionTitle({ children, action, className, sub }) {
   return (
     <div className={cn('mb-3 flex items-end justify-between gap-3', className)}>
       <div>
-        <h2 className="text-[13px] font-semibold tracking-tight text-foreground">{children}</h2>
-        {sub ? <p className="mt-0.5 text-[11.5px] text-muted-foreground">{sub}</p> : null}
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">{children}</h2>
+        {sub ? <p className="mt-0.5 text-sm text-muted-foreground">{sub}</p> : null}
       </div>
       {action}
     </div>
   );
 }
 
-export function ToggleChip({ active, onClick, children, className }) {
+export function ToggleChip({ active, onClick, children, className, title }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={!!active}
+      title={title}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors',
+        'inline-flex items-center gap-1 rounded-[6px] border px-2 py-0.5 text-xs font-medium transition-colors',
         active
-          ? 'border-brand/35 bg-brand/14 text-brand'
-          : 'border-border bg-transparent text-muted-foreground hover:border-border hover:text-foreground',
+          ? 'border-brand/35 bg-brand/14 text-brand shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+          : 'border-border/80 bg-transparent text-muted-foreground hover:border-foreground/20 hover:bg-accent/55 hover:text-foreground',
         className,
       )}
     >
