@@ -208,7 +208,7 @@ export default function NotesView() {
       return false;
     }
   });
-  const [railWidth, setRailWidth] = useState(274);
+  const [railWidth, setRailWidth] = useState(284);
   const [railOpenMobile, setRailOpenMobile] = useState(false);
   const [lineNumbers, setLineNumbers] = useState(() => {
     try {
@@ -1391,6 +1391,14 @@ export default function NotesView() {
     if (!doc || doc.id !== activeNoteId) return;
     if (doc.title === '未命名笔记' && !String(doc.content || '').trim()) {
       const t = setTimeout(() => {
+        const cur = docRef.current;
+        if (!cur || cur.id !== activeNoteId || cur.title !== '未命名笔记' || String(cur.content || '').trim()) {
+          return;
+        }
+        const active = document.activeElement;
+        if (active && active !== document.body && active !== titleInputRef.current && active.closest?.('.cm-editor')) {
+          return;
+        }
         titleInputRef.current?.focus();
         titleInputRef.current?.select?.();
       }, 120);

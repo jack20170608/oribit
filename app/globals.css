@@ -960,9 +960,28 @@ button:hover > .orbit-icon-glass {
 .editor-tools {
   container: editor-tools / inline-size;
 }
+.editor-tools .tool-flat-group {
+  display: contents;
+}
+.editor-tools .tool-compact-format {
+  display: none;
+}
 @container editor-tools (max-width: 1130px) {
   .editor-tools .tool-label {
     display: none;
+  }
+}
+@container editor-tools (max-width: 680px) {
+  .editor-tools .tool-action-label {
+    display: none;
+  }
+}
+@container editor-tools (max-width: 520px) {
+  .editor-tools .tool-flat-group {
+    display: none;
+  }
+  .editor-tools .tool-compact-format {
+    display: block;
   }
 }
 @container editor-tools (max-width: 810px) {
@@ -974,8 +993,12 @@ button:hover > .orbit-icon-glass {
   @container editor-tools (max-width: 460px) {
     .editor-tools .lucide-chevron-down,
     .editor-tools [role='tab'] svg,
-    .editor-tools .tool-options span.font-mono {
+    .editor-tools .tool-options span.font-mono,
+    .editor-tools .tool-zen-label {
       display: none;
+    }
+    .editor-tools .tool-zen-btn {
+      padding-inline: 6px;
     }
     .editor-tools > .tool-popup > button,
     .editor-tools > button {

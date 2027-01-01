@@ -11,19 +11,19 @@ import {
   Strikethrough,
   Highlighter,
   Code,
-  Braces,
+  FileCode2,
   Sigma,
-  Workflow,
+  GitBranch,
   Quote,
   List,
   ListOrdered,
-  ListChecks,
+  CheckSquare,
   Minus,
-  Image as ImageIcon,
+  ImagePlus,
   Paperclip,
   Table2,
   Lightbulb,
-  BookmarkPlus,
+  Link2,
   Search,
   Hash,
   ListTree,
@@ -57,7 +57,7 @@ const CALLOUTS = [
   { type: 'note', folded: true, label: '折叠详情', desc: '默认折叠的 NOTE 块', icon: ChevronRight, color: 'text-muted-foreground' },
 ];
 
-function ToolButton({ icon: Icon, title, onClick, active, className, children, disabled }) {
+function ToolButton({ icon: Icon, iconClassName, title, onClick, active, className, children, disabled }) {
   return (
     <button
       type="button"
@@ -67,19 +67,35 @@ function ToolButton({ icon: Icon, title, onClick, active, className, children, d
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={cn(
-        'inline-flex h-(--row-height) shrink-0 items-center justify-center gap-1 rounded-md px-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-45',
+        'inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-md px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-45',
         active && 'bg-accent text-foreground',
         className,
       )}
     >
-      {Icon ? <Icon size={16} strokeWidth={1.75} className="shrink-0" /> : null}
+      {Icon ? <Icon size={15} strokeWidth={1.75} className={cn('shrink-0', iconClassName)} /> : null}
       {children}
     </button>
   );
 }
 
-function Divider() {
-  return <span className="mx-0.5 h-4 w-px shrink-0 bg-border" />;
+function HeadingChip({ level, title, onClick }) {
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-sans text-xs font-bold tracking-tight text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+    >
+      <span>H</span>
+      <span className="mt-0.5 text-[9px] font-bold leading-none">{level}</span>
+    </button>
+  );
+}
+
+function Divider({ className }) {
+  return <span className={cn('mx-1 h-4 w-px shrink-0 bg-border/85', className)} />;
 }
 
 /**
@@ -160,10 +176,10 @@ export default function NoteEditorToolbar({
   return (
     <div
       ref={rootRef}
-      className="editor-tools relative z-30 flex shrink-0 flex-wrap items-center gap-0.5 border-b border-border bg-surface/65 px-2 py-1"
+      className="editor-tools relative z-30 flex shrink-0 flex-wrap items-center gap-y-1 gap-x-0.5 border-b border-border bg-surface/65 px-2.5 py-1.5"
     >
-      {/* ---- Formatting group ---- */}
-      <div className="tool-popup relative">
+      {/* ---- Ultra-narrow compact formatting dropdown (visible <= 520px container width) ---- */}
+      <div className="tool-popup tool-compact-format relative">
         <ToolButton icon={Type} title="文本格式" active={openMenu === 'format'} onClick={() => toggleMenu('format')}>
           <span className="tool-label">格式</span><ChevronDown size={10} />
         </ToolButton>
@@ -171,9 +187,11 @@ export default function NoteEditorToolbar({
           <div className="animate-pop absolute left-0 top-8 z-40 grid w-[270px] grid-cols-2 gap-0.5 rounded-lg border border-border bg-popover p-1.5 shadow-xl">
             {[
               ['h1', '一级标题', Heading1], ['h2', '二级标题', Heading2], ['h3', '三级标题', Heading3],
+              ['bold', '粗体 (⌘B)', Bold], ['italic', '斜体 (⌘I)', Italic],
               ['strike', '删除线', Strikethrough], ['highlight', '重点高亮', Highlighter], ['inlineCode', '行内代码', Code],
-              ['codeBlock', '代码块', Braces], ['math', '数学公式', Sigma], ['mermaid', '流程图', Workflow],
-              ['quote', '引用', Quote], ['ul', '无序列表', List], ['ol', '有序列表', ListOrdered], ['hr', '分割线', Minus],
+              ['codeBlock', '代码块', FileCode2], ['math', '数学公式', Sigma], ['mermaid', 'Mermaid 流程图', GitBranch],
+              ['quote', '引用', Quote], ['ul', '无序列表', List], ['ol', '有序列表', ListOrdered],
+              ['todo', '待办复选框 (- [ ])', CheckSquare], ['hr', '分割线', Minus],
             ].map(([action, label, icon]) => (
               <ToolButton key={action} icon={icon} className="h-(--control-height) justify-start gap-2 text-md" title={label}
                 onClick={() => { format(action); setOpenMenu(null); }}>{label}</ToolButton>
@@ -181,16 +199,38 @@ export default function NoteEditorToolbar({
           </div>
         )}
       </div>
-      <ToolButton icon={Bold} title="粗体 (⌘B)" onClick={() => format('bold')} />
-      <ToolButton icon={Italic} title="斜体 (⌘I)" onClick={() => format('italic')} />
-      <ToolButton icon={ListChecks} title="待办复选框 (- [ ])" onClick={() => format('todo')} />
-      <Divider />
-      {/* ---- Media group ---- */}
-      <ToolButton icon={ImageIcon} title="上传图片（或 ⌘V 粘贴截图）" onClick={() => imageInputRef.current?.click()} disabled={uploading} />
+
+      {/* ---- Desktop flat Markdown toolbar (matches reference screenshot) ---- */}
+      <div className="tool-flat-group">
+        {/* Group 1: Headings */}
+        <HeadingChip level={1} title="一级标题 (# )" onClick={() => format('h1')} />
+        <HeadingChip level={2} title="二级标题 (## )" onClick={() => format('h2')} />
+        <HeadingChip level={3} title="三级标题 (### )" onClick={() => format('h3')} />
+        <Divider />
+
+        {/* Group 2: Inline styles */}
+        <ToolButton icon={Bold} title="粗体 (⌘B)" onClick={() => format('bold')} />
+        <ToolButton icon={Italic} title="斜体 (⌘I)" onClick={() => format('italic')} />
+        <ToolButton icon={Strikethrough} title="删除线 (~~)" onClick={() => format('strike')} />
+        <ToolButton icon={Highlighter} title="重点高亮 (==)" onClick={() => format('highlight')} />
+        <ToolButton icon={Code} title="行内代码 (`)" onClick={() => format('inlineCode')} />
+        <Divider />
+
+        {/* Group 3: Blocks, math, mermaid & lists */}
+        <ToolButton icon={FileCode2} title="代码块 (```)" onClick={() => format('codeBlock')} />
+        <ToolButton icon={Sigma} title="数学公式 (KaTeX)" onClick={() => format('math')} />
+        <ToolButton icon={GitBranch} title="Mermaid 流程图" onClick={() => format('mermaid')} />
+        <ToolButton icon={Quote} title="引用 (> )" onClick={() => format('quote')} />
+        <ToolButton icon={List} title="无序列表 (- )" onClick={() => format('ul')} />
+        <ToolButton icon={ListOrdered} title="有序列表 (1. )" onClick={() => format('ol')} />
+        <ToolButton icon={CheckSquare} title="待办复选框 (- [ ])" onClick={() => format('todo')} />
+        <ToolButton icon={Minus} title="分割线 (---)" onClick={() => format('hr')} />
+        <Divider />
+      </div>
+
+      {/* ---- Group 4: Media & Rich inserts ---- */}
+      <ToolButton icon={ImagePlus} title="上传图片（或 ⌘V 粘贴截图）" onClick={() => imageInputRef.current?.click()} disabled={uploading} />
       <ToolButton icon={Paperclip} title="上传附件（PDF / 文档 / 压缩包）" onClick={() => attachInputRef.current?.click()} disabled={uploading} />
-      <ToolButton icon={LayoutTemplate} title="打开资源库速插" onClick={onOpenAssets}>
-        <span className="tool-label">资源</span>
-      </ToolButton>
       {uploading ? <Loader2 size={13} className="mx-1 animate-spin-slow text-brand" /> : null}
       <input
         ref={imageInputRef}
@@ -215,13 +255,11 @@ export default function NoteEditorToolbar({
           if (files.length) onUploadAttachment?.(files);
         }}
       />
-      <Divider />
 
       {/* ---- Table picker ---- */}
       <div className="tool-popup relative">
-        <ToolButton icon={Table2} title="插入 GFM 表格（6×6 网格）" active={openMenu === 'table'} onClick={() => toggleMenu('table')}>
-          <span className="tool-label">表格</span>
-          <ChevronDown size={10} strokeWidth={1.75} />
+        <ToolButton icon={Table2} title="插入 GFM 表格（6×6 网格）" active={openMenu === 'table'} onClick={() => toggleMenu('table')} className="px-2">
+          <span className="tool-action-label">表格</span>
         </ToolButton>
         {openMenu === 'table' ? (
           <div className="animate-pop absolute left-0 top-8 z-40 w-52 rounded-lg border border-border bg-popover p-2.5 shadow-xl">
@@ -264,9 +302,8 @@ export default function NoteEditorToolbar({
 
       {/* ---- Callout picker ---- */}
       <div className="tool-popup relative">
-        <ToolButton icon={Lightbulb} title="插入 Callout 提示框" active={openMenu === 'callout'} onClick={() => toggleMenu('callout')}>
-          <span className="tool-label">提示框</span>
-          <ChevronDown size={10} strokeWidth={1.75} />
+        <ToolButton icon={Lightbulb} title="插入 Callout 提示框" active={openMenu === 'callout'} onClick={() => toggleMenu('callout')} className="px-2">
+          <span className="tool-action-label">Callout</span>
         </ToolButton>
         {openMenu === 'callout' ? (
           <div className="animate-pop absolute left-0 top-8 z-40 w-48 rounded-lg border border-border bg-popover p-1 shadow-xl">
@@ -294,9 +331,8 @@ export default function NoteEditorToolbar({
 
       {/* ---- Insert bookmark ---- */}
       <div className="tool-popup relative">
-        <ToolButton icon={BookmarkPlus} title="插入书签链接" active={openMenu === 'bookmark'} onClick={() => toggleMenu('bookmark')}>
-          <span className="tool-label">书签</span>
-          <ChevronDown size={10} strokeWidth={1.75} />
+        <ToolButton icon={Link2} title="插入书签链接" active={openMenu === 'bookmark'} onClick={() => toggleMenu('bookmark')} className="px-2">
+          <span className="tool-action-label">插书签</span>
         </ToolButton>
         {openMenu === 'bookmark' ? (
           <div className="animate-pop absolute left-0 top-8 z-40 w-72 rounded-lg border border-border bg-popover p-1.5 shadow-xl">
@@ -346,6 +382,17 @@ export default function NoteEditorToolbar({
           </div>
         ) : null}
       </div>
+
+      {/* ---- Asset library quick insert (brand-tinted icon just like reference) ---- */}
+      <ToolButton
+        icon={ImagePlus}
+        iconClassName="text-brand"
+        title="打开资源库速插"
+        onClick={onOpenAssets}
+        className="px-2 text-foreground/85 hover:text-brand"
+      >
+        <span className="tool-action-label">资源库</span>
+      </ToolButton>
 
       {/* ---- Templates ---- */}
       <div className="tool-popup relative">
@@ -436,12 +483,23 @@ export default function NoteEditorToolbar({
             { value: 'preview', label: '预览', icon: <Eye size={12} strokeWidth={1.75} /> },
           ]}
         />
-        <ToolButton
-          icon={zen ? Minimize2 : Maximize2}
-          title={zen ? '退出禅模式 (Esc)' : '禅模式（Esc 退出）'}
-          active={zen}
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
           onClick={onToggleZen}
-        />
+          title={zen ? '退出禅模式 (Esc)' : '禅模式（Esc 退出）'}
+          aria-label={zen ? '退出禅模式 (Esc)' : '禅模式（Esc 退出）'}
+          aria-pressed={zen}
+          className={cn(
+            'tool-zen-btn inline-flex h-7 shrink-0 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors',
+            zen
+              ? 'border-brand/40 bg-brand/12 text-brand'
+              : 'border-border/80 bg-card/75 text-muted-foreground hover:border-brand/35 hover:bg-brand/10 hover:text-brand',
+          )}
+        >
+          {zen ? <Minimize2 size={12} strokeWidth={1.85} /> : <Maximize2 size={12} strokeWidth={1.85} />}
+          <span className="tool-zen-label">{zen ? '退出禅模式' : '禅模式'}</span>
+        </button>
       </div>
     </div>
   );

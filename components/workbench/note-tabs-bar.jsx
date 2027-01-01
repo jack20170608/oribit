@@ -150,13 +150,20 @@ export default function NoteTabsBar({
         })}
       </div>
 
-      <div className="flex shrink-0 items-center gap-0.5">
+      <div className="flex shrink-0 items-center gap-1">
         <IconButton size="icon-sm" title="新建笔记" aria-label="新建笔记" onClick={onNewNote}>
           <Plus size={14} />
         </IconButton>
-        <IconButton size="icon-sm" title="禅模式专注写作" aria-label="禅模式专注写作" onClick={onZen}>
-          <Maximize2 size={13} />
-        </IconButton>
+        <button
+          type="button"
+          title="禅模式专注写作"
+          aria-label="禅模式专注写作"
+          onClick={onZen}
+          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-border/80 bg-card/75 px-2 text-xs font-medium text-muted-foreground transition-colors hover:border-brand/35 hover:bg-brand/10 hover:text-brand"
+        >
+          <Maximize2 size={12} strokeWidth={1.85} />
+          <span>禅模式</span>
+        </button>
       </div>
 
       {menu ? (

@@ -1108,17 +1108,17 @@ export default function NotesExplorerRail({
       />
       {/* Header: title + solid brand +新建 + inline tree tools */}
       <div className="shrink-0 px-2.5 pb-2 pt-2.5">
-        <div className="flex h-7 items-center gap-1">
-          <Folder size={14} strokeWidth={1.85} className="shrink-0 text-brand" />
+        <div className="flex h-7 items-center gap-0.5">
+          <Folder size={14} strokeWidth={1.85} className="mr-0.5 shrink-0 text-brand" />
           <span className="shrink-0 text-sm font-semibold text-foreground">笔记目录</span>
-          <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{totalNotes}</span>
+          <span className="ml-0.5 shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{totalNotes}</span>
           <span className="min-w-0 flex-1" />
           <button
             type="button"
             onClick={() => onCreateNote?.(null)}
             title="新建笔记"
             aria-label="新建笔记"
-            className="inline-flex h-6.5 shrink-0 items-center gap-1 rounded-[7px] bg-brand px-2 text-xs font-medium text-brand-foreground shadow-xs transition-colors hover:bg-brand-hover"
+            className="mr-0.5 inline-flex h-6 shrink-0 items-center gap-0.5 rounded-[6px] bg-brand px-1.5 text-xs font-medium text-brand-foreground shadow-xs transition-colors hover:bg-brand-hover"
           >
             <Plus size={12} strokeWidth={2.2} /> 新建
           </button>
@@ -1127,7 +1127,7 @@ export default function NotesExplorerRail({
             onClick={locateActive}
             title="定位当前笔记"
             aria-label="定位当前笔记"
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="flex h-6 w-5.5 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <Crosshair size={13} strokeWidth={1.75} />
           </button>
@@ -1136,7 +1136,7 @@ export default function NotesExplorerRail({
             onClick={onExpandAll}
             title="展开全部目录"
             aria-label="展开全部目录"
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="flex h-6 w-5.5 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <ChevronsUpDown size={13} strokeWidth={1.75} />
           </button>
@@ -1145,7 +1145,7 @@ export default function NotesExplorerRail({
             onClick={onCollapseAll}
             title="折叠全部目录"
             aria-label="折叠全部目录"
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="flex h-6 w-5.5 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <ChevronsDownUp size={13} strokeWidth={1.75} />
           </button>
@@ -1154,7 +1154,7 @@ export default function NotesExplorerRail({
             onClick={onCollapseRail}
             title="折叠目录栏"
             aria-label="折叠目录栏"
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="flex h-6 w-5.5 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <PanelLeftClose size={13} strokeWidth={1.75} />
           </button>
