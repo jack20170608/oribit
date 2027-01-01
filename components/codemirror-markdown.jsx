@@ -519,13 +519,43 @@ const CodeMirrorMarkdown = forwardRef(function CodeMirrorMarkdown(
     }
   }, [showLineNumbers]);
 
-  // External value updates (e.g. a loaded note or a template applied by the parent).
+  // External value updates (loaded note, template, or external disk sync):
+  // apply a minimal common prefix/suffix patch so cursor & scroll position survive smoothly.
   useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
     const current = view.state.doc.toString();
-    if (value === current) return;
-    view.dispatch({ changes: { from: 0, to: current.length, insert: String(value ?? '') } });
+    const nextVal = String(value ?? '');
+    if (nextVal === current) return;
+    let start = 0;
+    const minLen = Math.min(current.length, nextVal.length);
+    while (start < minLen && current.charCodeAt(start) === nextVal.charCodeAt(start)) {
+      start += 1;
+    }
+    let endCur = current.length;
+    let endNext = nextVal.length;
+    while (endCur > start && endNext > start && current.charCodeAt(endCur - 1) === nextVal.charCodeAt(endNext - 1)) {
+      endCur -= 1;
+      endNext -= 1;
+    }
+    const prevScrollTop = view.scrollDOM?.scrollTop ?? 0;
+    const prevSel = view.state.selection.main;
+    const mapPos = (pos) => {
+      if (pos <= start) return pos;
+      if (pos >= endCur) return Math.max(0, pos + (endNext - endCur));
+      return Math.min(nextVal.length, start + (endNext - start));
+    };
+    const nextAnchor = Math.min(nextVal.length, Math.max(0, mapPos(prevSel.anchor)));
+    const nextHead = Math.min(nextVal.length, Math.max(0, mapPos(prevSel.head)));
+    view.dispatch({
+      changes: { from: start, to: endCur, insert: nextVal.slice(start, endNext) },
+      selection: { anchor: nextAnchor, head: nextHead },
+    });
+    if (view.scrollDOM && prevScrollTop > 0) {
+      requestAnimationFrame(() => {
+        if (view.scrollDOM) view.scrollDOM.scrollTop = prevScrollTop;
+      });
+    }
   }, [value]);
 
   return <div ref={hostRef} className={`orbit-editor h-full min-h-0 ${className || ''}`} />;

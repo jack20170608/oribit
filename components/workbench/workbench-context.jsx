@@ -38,10 +38,13 @@ export function WorkbenchProvider({ children }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [tagFilter, setTagFilter] = useState(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [liveSyncStatus, setLiveSyncStatus] = useState('connecting');
+  const [externalSync, setExternalSync] = useState({ seq: 0, at: null, source: '', stats: null });
   const dataRef = useRef(null);
   const viewRef = useRef(typeof window !== 'undefined' ? readHashView() : 'focus');
   const loadingRef = useRef(false);
   const sseTimerRef = useRef(null);
+  const lastFocusSyncRef = useRef(0);
   const navNonceRef = useRef(0);
 
   const applyIncomingData = useCallback((next) => {
@@ -170,19 +173,42 @@ export function WorkbenchProvider({ children }) {
     if (typeof window === 'undefined' || typeof EventSource === 'undefined') return undefined;
     let source;
     let retryTimer;
+    let closed = false;
     const connect = () => {
+      if (closed) return;
       try {
         source = new EventSource('/api/events');
       } catch {
+        setLiveSyncStatus('reconnecting');
         return;
       }
-      source.addEventListener('notes-synced', () => {
+      source.onopen = () => {
+        setLiveSyncStatus('connected');
+      };
+      source.addEventListener('connected', () => {
+        setLiveSyncStatus('connected');
+      });
+      source.addEventListener('notes-synced', (evt) => {
+        setLiveSyncStatus('connected');
+        let payload = null;
+        try {
+          payload = evt?.data ? JSON.parse(evt.data) : null;
+        } catch {
+          payload = null;
+        }
+        setExternalSync((prev) => ({
+          seq: prev.seq + 1,
+          at: payload?.at || new Date().toISOString(),
+          source: payload?.source || 'external',
+          stats: payload?.stats || null,
+        }));
         if (sseTimerRef.current) clearTimeout(sseTimerRef.current);
         sseTimerRef.current = setTimeout(() => {
           refresh({ silent: true });
-        }, 220);
+        }, 180);
       });
       source.onerror = () => {
+        setLiveSyncStatus('reconnecting');
         // Let the browser retry; recreate only when the connection is fully closed.
         if (source && source.readyState === 2) {
           retryTimer = setTimeout(connect, 4000);
@@ -190,7 +216,24 @@ export function WorkbenchProvider({ children }) {
       };
     };
     connect();
+    const triggerVisibilitySync = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      const now = Date.now();
+      if (now - lastFocusSyncRef.current < 3000) return;
+      lastFocusSyncRef.current = now;
+      refresh({ silent: true });
+      try {
+        window.dispatchEvent(new CustomEvent('orbit:visibility-sync'));
+      } catch {
+        /* ignore */
+      }
+    };
+    window.addEventListener('focus', triggerVisibilitySync);
+    document.addEventListener('visibilitychange', triggerVisibilitySync);
     return () => {
+      closed = true;
+      window.removeEventListener('focus', triggerVisibilitySync);
+      document.removeEventListener('visibilitychange', triggerVisibilitySync);
       if (sseTimerRef.current) clearTimeout(sseTimerRef.current);
       if (retryTimer) clearTimeout(retryTimer);
       try {
@@ -257,6 +300,8 @@ export function WorkbenchProvider({ children }) {
       assetsMeta: data?.assetsMeta || [],
       insights,
       storeVersion: data?.storeVersion || 0,
+      liveSyncStatus,
+      externalSync,
       toast,
     };
   }, [
@@ -278,6 +323,8 @@ export function WorkbenchProvider({ children }) {
     language,
     t,
     themeFamily,
+    liveSyncStatus,
+    externalSync,
   ]);
 
   return (

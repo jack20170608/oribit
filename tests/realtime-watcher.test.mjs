@@ -66,6 +66,47 @@ test('bare markdown dropped by an external tool is promoted to a Page Bundle wit
   assert.ok(!/event: notes-sync-error/.test(payload));
 });
 
+test('external edit to an existing note refreshes excerpt, updatedAt, changedNoteIds and broadcasts SSE', { timeout: 15000 }, async () => {
+  const paths = store.currentPaths();
+  const created = await store.createNote({
+    title: 'Synced Draft',
+    content: '# Synced Draft\n\nInitial paragraph before external edit.',
+  });
+  const initialDoc = await store.getNote(created.id);
+  const noteFile = path.join(paths.notesDir, created.bundleDir, 'index.md');
+  assert.ok(fs.existsSync(noteFile), 'note bundle exists on disk');
+
+  // Let the internal-write echo shield expire, then simulate a third-party editor saving the file.
+  await new Promise((resolve) => setTimeout(resolve, 2100));
+
+  const chunks = [];
+  const unsubscribe = watcher.addSubscriber({
+    write(chunk) {
+      chunks.push(String(chunk));
+    },
+  });
+
+  const before = fs.readFileSync(noteFile, 'utf8');
+  const nextRaw = `${before.trimEnd()}\n\nUpdated externally via VS Code with fresh autonomous sync content.\n`;
+  fs.writeFileSync(noteFile, nextRaw, 'utf8');
+
+  // Wait for hybrid watcher (fs.watch or 1.5s poll + 550ms debounce) to detect automatically without manual rescan.
+  const deadline = Date.now() + 6000;
+  while (Date.now() < deadline && !chunks.join('').includes('event: notes-synced')) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  unsubscribe();
+
+  const payload = chunks.join('');
+  assert.match(payload, /event: notes-synced/, 'watcher automatically broadcast notes-synced');
+  assert.ok(payload.includes(created.id), 'SSE payload carries changedNoteIds for the edited note');
+
+  const reloaded = await store.getNote(created.id);
+  assert.match(reloaded.content, /Updated externally via VS Code/);
+  assert.match(reloaded.note.excerpt, /Updated externally via VS Code/);
+  assert.notEqual(reloaded.revision, initialDoc.revision);
+});
+
 test('manual rescan is exposed in watcher status and can be closed cleanly', () => {
   const status = watcher.watcherStatus();
   assert.equal(typeof status.running, 'boolean');

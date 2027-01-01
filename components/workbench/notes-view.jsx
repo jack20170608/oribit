@@ -162,6 +162,8 @@ export default function NotesView() {
     language,
     loading: shellLoading,
     storeVersion,
+    liveSyncStatus,
+    externalSync,
     tasks,
   } = useWorkbench();
 
@@ -256,9 +258,13 @@ export default function NotesView() {
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState(null);
+  const [externalSyncAt, setExternalSyncAt] = useState(null);
+  const [externalConflict, setExternalConflict] = useState(null);
   const [tagInput, setTagInput] = useState('');
   const docRef = useRef(null);
   const dirtyRef = useRef(false);
+  const dismissedConflictRevRef = useRef('');
+  const lastNotifiedExtRevRef = useRef('');
   const writes = useRef(new Map());
   const editSeqRef = useRef(0);
   const loadSeqRef = useRef(0);
@@ -413,6 +419,10 @@ export default function NotesView() {
   /* ---------------------------- note loading ----------------------------- */
   useEffect(() => {
     setSaving(writes.current.has(activeNoteId));
+    setExternalConflict(null);
+    setExternalSyncAt(null);
+    dismissedConflictRevRef.current = '';
+    lastNotifiedExtRevRef.current = '';
     if (!activeNoteId) {
       docRef.current = null;
       dirtyRef.current = false;
@@ -459,33 +469,91 @@ export default function NotesView() {
     };
   }, [activeNoteId, loadKey]);
 
-  // Absorb external / AI updates into an idle editor (never into a dirty draft).
+  // Invalidate cached documents for all tabs whenever the watcher reports an external disk change.
   useEffect(() => {
-    if (!activeNoteId) return undefined;
-    if (dirtyRef.current || writes.current.has(activeNoteId)) return undefined;
-    const current = docRef.current;
-    if (!current || current.id !== activeNoteId) return undefined;
-    let cancelled = false;
-    const timer = setTimeout(async () => {
+    if (!externalSync?.seq) return;
+    for (const id of Array.from(cacheRef.current.keys())) {
+      if (!writes.current.has(id)) cacheRef.current.delete(id);
+    }
+  }, [externalSync?.seq]);
+
+  const syncActiveNoteFromDisk = useCallback(
+    async ({ notify = true } = {}) => {
+      if (!activeNoteId || writes.current.has(activeNoteId)) return;
+      const current = docRef.current;
+      if (!current || current.id !== activeNoteId) return;
       try {
         const res = await api.get(`/api/notes/${activeNoteId}`);
-        if (cancelled || dirtyRef.current || writes.current.has(activeNoteId)) return;
-        if (docRef.current?.id !== activeNoteId) return;
+        if (writes.current.has(activeNoteId) || docRef.current?.id !== activeNoteId) return;
         const next = editorDocument(res.data);
         cacheRef.current.set(activeNoteId, next);
+        if (!next.revision || next.revision === docRef.current?.revision) {
+          setExternalConflict((prev) => (prev ? null : prev));
+          return;
+        }
         if (!dirtyRef.current) {
           docRef.current = next;
           setDoc(next);
+          setTagsField((next.tags || []).join(', '));
+          setExternalConflict(null);
+          const syncedAt = new Date();
+          setLastSavedAt(syncedAt);
+          setExternalSyncAt(syncedAt);
+          if (notify && lastNotifiedExtRevRef.current !== next.revision) {
+            lastNotifiedExtRevRef.current = next.revision;
+            toast.message(`检测到外部修改，已自动同步「${next.title || '未命名笔记'}」`);
+          }
+        } else if (dismissedConflictRevRef.current !== next.revision) {
+          setExternalConflict({ doc: next, detectedAt: new Date() });
         }
       } catch {
-        /* ignore */
+        /* ignore transient network/read errors */
       }
-    }, 350);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
+    },
+    [activeNoteId, toast],
+  );
+
+  // Absorb external / AI updates into an idle editor, or alert non-blockingly when local draft is dirty.
+  useEffect(() => {
+    if (!activeNoteId) return undefined;
+    if (!externalSync?.seq && !storeVersion) return undefined;
+    const delay = externalSync?.seq ? 120 : 320;
+    const timer = setTimeout(() => {
+      syncActiveNoteFromDisk({ notify: !!externalSync?.seq });
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [activeNoteId, externalSync?.seq, storeVersion, syncActiveNoteFromDisk]);
+
+  // Also check disk freshness when the user switches back from an external editor (VS Code / Obsidian).
+  useEffect(() => {
+    if (typeof window === 'undefined' || !activeNoteId) return undefined;
+    const onVisibilitySync = () => {
+      syncActiveNoteFromDisk({ notify: true });
     };
-  }, [storeVersion, activeNoteId]);
+    window.addEventListener('orbit:visibility-sync', onVisibilitySync);
+    return () => window.removeEventListener('orbit:visibility-sync', onVisibilitySync);
+  }, [activeNoteId, syncActiveNoteFromDisk]);
+
+  const acceptExternalRevision = useCallback(() => {
+    const ext = externalConflict?.doc;
+    if (!ext) return;
+    if (autosaveTimerRef.current) {
+      clearTimeout(autosaveTimerRef.current);
+      autosaveTimerRef.current = null;
+    }
+    dirtyRef.current = false;
+    setDirty(false);
+    docRef.current = ext;
+    setDoc(ext);
+    setTagsField((ext.tags || []).join(', '));
+    cacheRef.current.set(ext.id, ext);
+    setExternalConflict(null);
+    dismissedConflictRevRef.current = '';
+    const syncedAt = new Date();
+    setLastSavedAt(syncedAt);
+    setExternalSyncAt(syncedAt);
+    toast.success('已加载磁盘最新版本');
+  }, [externalConflict, toast]);
 
   /* ----------------------------- nav params ------------------------------ */
   const navNonce = nav?._nonce;
@@ -616,6 +684,8 @@ export default function NotesView() {
             setDoc(merged);
             dirtyRef.current = false;
             setDirty(false);
+            setExternalConflict(null);
+            setExternalSyncAt(null);
             cacheRef.current.set(d.id, merged);
           } else {
             // Newer edits arrived while the request was in flight; keep them and save again.
@@ -2013,6 +2083,9 @@ export default function NotesView() {
     const savedTimeLabel = lastSavedAt
       ? `${String(lastSavedAt.getHours()).padStart(2, '0')}:${String(lastSavedAt.getMinutes()).padStart(2, '0')}`
       : '';
+    const externalTimeLabel = externalSyncAt
+      ? `${String(externalSyncAt.getHours()).padStart(2, '0')}:${String(externalSyncAt.getMinutes()).padStart(2, '0')}`
+      : '';
 
     return (
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
@@ -2032,6 +2105,40 @@ export default function NotesView() {
             <Button variant="destructive" size="xs" onClick={() => setPermanentTarget(activeMeta)}>
               <Trash2 size={11} /> 彻底物理删除
             </Button>
+          </div>
+        ) : null}
+        {externalConflict ? (
+          <div
+            role="status"
+            data-testid="external-conflict-banner"
+            className="flex shrink-0 flex-wrap items-center gap-2 border-b border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-600 dark:text-amber-300"
+          >
+            <AlertTriangle size={13} className="shrink-0" />
+            <span>检测到磁盘文件已被外部工具修改，当前编辑器有未保存草稿</span>
+            <span className="flex-1" />
+            <Button variant="secondary" size="xs" onClick={acceptExternalRevision}>
+              <RotateCcw size={11} /> 加载外部最新
+            </Button>
+            <Button
+              variant="secondary"
+              size="xs"
+              onClick={() => {
+                setExternalConflict(null);
+                saveNoteRef.current?.('manual');
+              }}
+            >
+              <Save size={11} /> 保留草稿并另存副本
+            </Button>
+            <button
+              type="button"
+              onClick={() => {
+                dismissedConflictRevRef.current = externalConflict.doc?.revision || '';
+                setExternalConflict(null);
+              }}
+              className="rounded px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              忽略
+            </button>
           </div>
         ) : null}
 
@@ -2578,9 +2685,32 @@ export default function NotesView() {
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> 未保存（⌘S）
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  <span>已同步{savedTimeLabel ? ` · ${savedTimeLabel}` : ''}</span>
+                <span
+                  className="inline-flex items-center gap-1.5"
+                  title={
+                    liveSyncStatus === 'reconnecting'
+                      ? '正在重连本地文件实时监听…'
+                      : '实时感知已开启 · 第三方工具修改本地 Markdown 将自动同步'
+                  }
+                >
+                  <span
+                    className={cn(
+                      'h-1.5 w-1.5 rounded-full',
+                      liveSyncStatus === 'reconnecting'
+                        ? 'bg-amber-400'
+                        : externalTimeLabel
+                          ? 'bg-brand'
+                          : 'bg-emerald-500',
+                    )}
+                  />
+                  <span>
+                    已同步
+                    {externalTimeLabel
+                      ? ` · 外部 ${externalTimeLabel}`
+                      : savedTimeLabel
+                        ? ` · ${savedTimeLabel}`
+                        : ''}
+                  </span>
                 </span>
               )}
             </span>
