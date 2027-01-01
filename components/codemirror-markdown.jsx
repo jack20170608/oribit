@@ -262,6 +262,7 @@ const CodeMirrorMarkdown = forwardRef(function CodeMirrorMarkdown(
   const onCursorChangeRef = useRef(null);
   const cursorSigRef = useRef('');
   const internalCopyAt = useRef(0);
+  const applyingExternalRef = useRef(false);
   const handlersRef = useRef({ onSlashAction: null });
   const lineNumberCompartmentRef = useRef(new Compartment());
 
@@ -423,7 +424,9 @@ const CodeMirrorMarkdown = forwardRef(function CodeMirrorMarkdown(
           indentWithTab,
         ]),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged) onChangeRef.current?.(update.state.doc.toString());
+          if (update.docChanged && !applyingExternalRef.current) {
+            onChangeRef.current?.(update.state.doc.toString());
+          }
           if (update.docChanged || update.selectionSet) emitCursor(update.state);
         }),
         EditorView.domEventHandlers({
@@ -547,10 +550,15 @@ const CodeMirrorMarkdown = forwardRef(function CodeMirrorMarkdown(
     };
     const nextAnchor = Math.min(nextVal.length, Math.max(0, mapPos(prevSel.anchor)));
     const nextHead = Math.min(nextVal.length, Math.max(0, mapPos(prevSel.head)));
-    view.dispatch({
-      changes: { from: start, to: endCur, insert: nextVal.slice(start, endNext) },
-      selection: { anchor: nextAnchor, head: nextHead },
-    });
+    applyingExternalRef.current = true;
+    try {
+      view.dispatch({
+        changes: { from: start, to: endCur, insert: nextVal.slice(start, endNext) },
+        selection: { anchor: nextAnchor, head: nextHead },
+      });
+    } finally {
+      applyingExternalRef.current = false;
+    }
     if (view.scrollDOM && prevScrollTop > 0) {
       requestAnimationFrame(() => {
         if (view.scrollDOM) view.scrollDOM.scrollTop = prevScrollTop;
