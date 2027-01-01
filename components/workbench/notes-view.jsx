@@ -208,7 +208,7 @@ export default function NotesView() {
       return false;
     }
   });
-  const [railWidth, setRailWidth] = useState(250);
+  const [railWidth, setRailWidth] = useState(274);
   const [railOpenMobile, setRailOpenMobile] = useState(false);
   const [lineNumbers, setLineNumbers] = useState(() => {
     try {
@@ -2257,6 +2257,8 @@ export default function NotesView() {
       }}
       onOpenMoc={handleOpenMoc}
       onCreateNote={(folderId) => createNoteIn(folderId || null)}
+      onCreateTemplate={(templateId) => createNoteIn(null, templateId)}
+      onDaily={openDaily}
       onCreateFolder={(parentId) => openFolderDialog('create', parentId, null)}
       onEditFolder={(folder) => openFolderDialog('edit', null, folder)}
       onRequestDeleteFolder={(folder) => setDeleteFolderTarget(folder)}

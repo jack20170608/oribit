@@ -25,16 +25,25 @@ import {
   Pin,
   Globe2,
   Paperclip,
-  StickyNote,
   Search,
   X,
   Loader2,
   RotateCcw,
   Trash,
+  CalendarDays,
+  LayoutTemplate,
+  MoreHorizontal,
+  ListTree,
+  Clock3,
+  Upload,
+  Archive,
+  RefreshCw,
+  Hash,
 } from 'lucide-react';
 import { useWorkbench } from './workbench-context.jsx';
 import { Portal } from '@/components/ui/dialog.jsx';
-import { api, relativeTime, compareLexAsc, formatDate } from '@/lib/api.js';
+import { api, relativeTime, compareLexAsc } from '@/lib/api.js';
+import { NOTE_TEMPLATES } from '@/lib/note-templates.js';
 import { cn } from '@/lib/utils.js';
 
 const MODE_KEY = 'favhub:notes-tree-mode';
@@ -102,6 +111,8 @@ export default function NotesExplorerRail({
   onOpenHome,
   onOpenMoc,
   onCreateNote,
+  onCreateTemplate,
+  onDaily,
   onCreateFolder,
   onEditFolder,
   onRequestDeleteFolder,
@@ -118,7 +129,65 @@ export default function NotesExplorerRail({
   onCollapseRail,
   onPrefetchNote,
 }) {
-  const { toast, refresh } = useWorkbench();
+  const { toast, refresh, openPalette } = useWorkbench();
+  const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
+  const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
+  const [rebuilding, setRebuilding] = useState(false);
+  const templateMenuRef = useRef(null);
+  const toolsMenuRef = useRef(null);
+  const mdInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!templateMenuOpen && !toolsMenuOpen) return undefined;
+    const onDown = (e) => {
+      if (templateMenuRef.current && !templateMenuRef.current.contains(e.target)) setTemplateMenuOpen(false);
+      if (toolsMenuRef.current && !toolsMenuRef.current.contains(e.target)) setToolsMenuOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setTemplateMenuOpen(false);
+        setToolsMenuOpen(false);
+      }
+    };
+    window.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [templateMenuOpen, toolsMenuOpen]);
+
+  const handleImportMdFiles = async (fileList) => {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    try {
+      const payload = await Promise.all(
+        files.map(async (f) => ({ filename: f.name, content: await f.text() })),
+      );
+      const res = await api.post('/api/notes/import', { files: payload });
+      const imported = res.data?.notes || [];
+      await refresh({ silent: true });
+      toast.success(`已批量导入 ${imported.length || payload.length} 篇 Markdown 笔记`);
+      if (imported[0]?.id) onOpenNote?.(imported[0].id);
+    } catch (err) {
+      toast.error(err?.message || '批量导入笔记失败');
+    }
+  };
+
+  const handleRebuildIndex = async () => {
+    if (rebuilding) return;
+    setToolsMenuOpen(false);
+    setRebuilding(true);
+    try {
+      await api.post('/api/settings/actions', { action: 'sync-notes' });
+      await refresh({ silent: true });
+      toast.success('已从磁盘重建知识库索引');
+    } catch (err) {
+      toast.error(err?.message || '重建索引失败');
+    } finally {
+      setRebuilding(false);
+    }
+  };
   const [mode, setMode] = useState(() => {
     try {
       const saved = localStorage.getItem(MODE_KEY);
@@ -466,8 +535,8 @@ export default function NotesExplorerRail({
       <div
         key={folder.id}
         className={cn(
-          'group relative flex h-(--row-height) items-center gap-1 rounded-md pr-1 transition-colors',
-          selected ? 'bg-brand/12 font-medium text-foreground' : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+          'group relative flex h-(--row-height) items-center gap-1 rounded-[7px] pr-1.5 transition-colors',
+          selected ? 'bg-brand/12 font-semibold text-brand' : 'text-foreground/80 hover:bg-accent/65 hover:text-foreground',
           dropActive && 'bg-brand/15 ring-1 ring-brand/70',
           drag?.kind === 'folder' && drag.id === folder.id && 'opacity-40',
         )}
@@ -698,10 +767,10 @@ export default function NotesExplorerRail({
           data-note-row={isTrashRow ? undefined : note.id}
           data-active-note={selected ? 'true' : undefined}
           className={cn(
-            'group relative flex h-(--row-height) items-center gap-1 rounded-md pr-1 transition-colors',
+            'group relative flex h-(--row-height) items-center gap-1 rounded-[7px] pr-1.5 transition-colors',
             selected
-              ? 'bg-brand/12 font-medium text-foreground'
-              : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+              ? 'bg-brand/12 font-semibold text-brand'
+              : 'text-foreground/78 hover:bg-accent/65 hover:text-foreground',
             opts.className,
             drag?.kind === 'note' && drag.id === note.id && 'opacity-40',
           )}
@@ -727,9 +796,9 @@ export default function NotesExplorerRail({
             </span>
           )}
           <FileText
-            size={16}
+            size={15}
             strokeWidth={1.75}
-            className={cn('shrink-0', selected ? 'text-violet-400' : 'text-muted-foreground')}
+            className={cn('shrink-0', selected ? 'text-brand' : 'text-muted-foreground')}
           />
           {renaming?.kind === 'note' && renaming.id === note.id ? (
             <input
@@ -825,6 +894,78 @@ export default function NotesExplorerRail({
     );
   };
 
+  const noteCard = (note) => {
+    const selected = activeNoteId === note.id;
+    const folder = note.folderId ? folderById.get(note.folderId) : null;
+    const tags = Array.isArray(note.tags) ? note.tags.filter(Boolean) : [];
+    const excerpt = String(note.excerpt || '').trim();
+    const palette = ['blue', 'emerald', 'violet', 'amber', 'rose', 'teal'];
+    return (
+      <div
+        key={note.id}
+        role="button"
+        tabIndex={0}
+        draggable
+        onDragStart={(e) => startDrag(e, 'note', note.id)}
+        onDragEnd={endDrag}
+        onClick={() => onOpenNote?.(note.id)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') onOpenNote?.(note.id);
+        }}
+        onMouseEnter={() => onPrefetchNote?.(note.id)}
+        onContextMenu={(e) => openMenu(e, { kind: 'note', target: note, depth: 0 })}
+        data-note-row={note.id}
+        data-active-note={selected ? 'true' : undefined}
+        className={cn(
+          'group relative cursor-pointer rounded-[9px] border px-2.5 py-2 transition-all select-none',
+          selected
+            ? 'border-brand/38 bg-brand/10 ring-1 ring-brand/18'
+            : 'border-border/70 bg-card/85 hover:border-brand/30 hover:bg-card',
+          drag?.kind === 'note' && drag.id === note.id && 'opacity-40',
+        )}
+      >
+        {selected ? <span className="absolute left-0 top-2 bottom-2 w-[2.5px] rounded-r-full bg-brand" /> : null}
+        <div className="flex items-start justify-between gap-2">
+          <span className={cn('min-w-0 flex-1 truncate text-sm font-semibold leading-snug', selected ? 'text-brand' : 'text-foreground')}>
+            {note.title || '未命名笔记'}
+          </span>
+          <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
+            {relativeTime(note.updatedAt)}
+          </span>
+        </div>
+        <p className={cn('mt-1 line-clamp-2 text-xs leading-relaxed', excerpt ? 'text-muted-foreground' : 'italic text-muted-foreground/65')}>
+          {excerpt || '空白内容'}
+        </p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex max-w-[130px] items-center gap-1 text-[11px] text-muted-foreground">
+            <Folder size={11} strokeWidth={1.75} style={{ color: folder?.color || undefined }} className="shrink-0 opacity-80" />
+            <span className="truncate">{folder?.name || '草稿箱'}</span>
+          </span>
+          {note.pinned ? <Pin size={10} strokeWidth={1.9} className="shrink-0 text-amber-500" title="已置顶" /> : null}
+          {note.isPublic ? <Globe2 size={10} strokeWidth={1.9} className="shrink-0 text-emerald-500" title="公开展示" /> : null}
+          {tags.slice(0, 2).map((tag) => {
+            let h = 0;
+            for (let i = 0; i < tag.length; i += 1) h = (h * 31 + tag.charCodeAt(i)) >>> 0;
+            const tone = palette[h % palette.length];
+            return (
+              <span
+                key={tag}
+                style={{ '--tag-tone': `var(--tone-${tone})` }}
+                className="orbit-tag-pastel inline-flex max-w-[84px] items-center gap-0.5 rounded-[4px] px-1.5 py-[1px] text-[10px] font-medium"
+              >
+                <Hash size={8} className="shrink-0 opacity-75" />
+                <span className="truncate">{tag}</span>
+              </span>
+            );
+          })}
+          {tags.length > 2 ? (
+            <span className="font-mono text-[10px] text-muted-foreground">+{tags.length - 2}</span>
+          ) : null}
+        </div>
+      </div>
+    );
+  };
+
   const flatList = (list, emptyTitle, emptyDescription) => {
     if (!list.length) {
       return (
@@ -834,7 +975,7 @@ export default function NotesExplorerRail({
         </div>
       );
     }
-    return <div className="space-y-0.5">{list.map((note) => noteRow(note, 0, { paddingLeft: 6, showTime: true }))}</div>;
+    return <div className="space-y-1.5 pb-1">{list.map((note) => noteCard(note))}</div>;
   };
 
   const locateActive = () => {
@@ -859,7 +1000,7 @@ export default function NotesExplorerRail({
       content = (
         <>
           <div className="flex items-center gap-1.5 px-2 pb-1.5 pt-1 text-xs font-semibold text-foreground">
-            <Folder size={12} style={{ color: folder.color || undefined }} className={!folder.color ? 'text-violet-400' : ''} />
+            <Folder size={12} style={{ color: folder.color || undefined }} className={!folder.color ? 'text-brand' : ''} />
             <span className="min-w-0 flex-1 truncate">{folder.name}</span>
           </div>
           <MenuDivider />
@@ -880,7 +1021,7 @@ export default function NotesExplorerRail({
       content = (
         <>
           <div className="flex items-center gap-1.5 px-2 pb-1.5 pt-1 text-xs font-semibold text-foreground">
-            <FileText size={12} className="shrink-0 text-violet-400" />
+            <FileText size={12} className="shrink-0 text-brand" />
             <span className="min-w-0 flex-1 truncate">{note.title}</span>
           </div>
           <MenuDivider />
@@ -954,40 +1095,39 @@ export default function NotesExplorerRail({
 
   return (
     <aside className="orbit-notes-rail flex h-full min-h-0 w-full flex-col select-none border-r border-border bg-surface">
-      {/* Header */}
-      <div className="shrink-0 px-2 pt-2">
-        <div className="flex h-7 items-center gap-1.5 px-1">
-          <Folder size={14} strokeWidth={1.75} className="shrink-0 text-violet-400" />
-          <span className="shrink-0 text-md font-semibold text-foreground">笔记目录</span>
-          <span className="kbd-cap !min-w-[26px] font-mono text-xs tabular-nums text-muted-foreground">{totalNotes}</span>
+      <input
+        ref={mdInputRef}
+        type="file"
+        multiple
+        accept=".md,.markdown,.txt"
+        className="hidden"
+        onChange={(e) => {
+          handleImportMdFiles(e.target.files);
+          e.target.value = '';
+        }}
+      />
+      {/* Header: title + solid brand +新建 + inline tree tools */}
+      <div className="shrink-0 px-2.5 pb-2 pt-2.5">
+        <div className="flex h-7 items-center gap-1">
+          <Folder size={14} strokeWidth={1.85} className="shrink-0 text-brand" />
+          <span className="shrink-0 text-sm font-semibold text-foreground">笔记目录</span>
+          <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{totalNotes}</span>
           <span className="min-w-0 flex-1" />
           <button
             type="button"
             onClick={() => onCreateNote?.(null)}
             title="新建笔记"
             aria-label="新建笔记"
-            className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-card/60 px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-brand/40 hover:bg-accent hover:text-foreground"
+            className="inline-flex h-6.5 shrink-0 items-center gap-1 rounded-[7px] bg-brand px-2 text-xs font-medium text-brand-foreground shadow-xs transition-colors hover:bg-brand-hover"
           >
-            <Plus size={12} strokeWidth={1.75} /> 新建
+            <Plus size={12} strokeWidth={2.2} /> 新建
           </button>
-          <button
-            type="button"
-            onClick={onCollapseRail}
-            title="折叠目录栏"
-            aria-label="折叠目录栏"
-            className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          >
-            <PanelLeftClose size={14} strokeWidth={1.75} />
-          </button>
-        </div>
-
-        <div className="mt-1 flex h-7 items-center gap-0.5 px-1">
           <button
             type="button"
             onClick={locateActive}
             title="定位当前笔记"
             aria-label="定位当前笔记"
-            className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <Crosshair size={13} strokeWidth={1.75} />
           </button>
@@ -996,7 +1136,7 @@ export default function NotesExplorerRail({
             onClick={onExpandAll}
             title="展开全部目录"
             aria-label="展开全部目录"
-            className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <ChevronsUpDown size={13} strokeWidth={1.75} />
           </button>
@@ -1005,34 +1145,160 @@ export default function NotesExplorerRail({
             onClick={onCollapseAll}
             title="折叠全部目录"
             aria-label="折叠全部目录"
-            className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <ChevronsDownUp size={13} strokeWidth={1.75} />
           </button>
           <button
             type="button"
-            onClick={() => onCreateFolder?.(null)}
-            title="新建目录"
-            aria-label="新建目录"
-            className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            onClick={onCollapseRail}
+            title="折叠目录栏"
+            aria-label="折叠目录栏"
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
-            <FolderPlus size={13} strokeWidth={1.75} />
+            <PanelLeftClose size={13} strokeWidth={1.75} />
           </button>
-          <span className="ml-auto font-mono text-xs tabular-nums text-muted-foreground">{totalFolders} 目录</span>
         </div>
 
-        <div className="relative mt-1">
+        {/* Row 2: Quick Action Strip (目录 / 日记 / 模板 / 更多工具) */}
+        <div className="mt-2 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onCreateFolder?.(null)}
+            title="新建顶级目录"
+            aria-label="新建目录"
+            className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-[7px] border border-border/80 bg-card/85 px-1.5 text-xs font-medium text-foreground/85 transition-colors hover:border-foreground/20 hover:bg-accent hover:text-foreground"
+          >
+            <FolderPlus size={12} strokeWidth={1.8} className="shrink-0 text-muted-foreground" />
+            <span className="truncate">目录</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onDaily?.()}
+            title="打开或创建今日日记"
+            aria-label="今日日记"
+            className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-[7px] border border-brand/28 bg-brand/12 px-1.5 text-xs font-medium text-brand transition-colors hover:border-brand/45 hover:bg-brand/18"
+          >
+            <CalendarDays size={12} strokeWidth={1.85} className="shrink-0" />
+            <span className="truncate">日记</span>
+          </button>
+
+          <div ref={templateMenuRef} className="relative flex-1">
+            <button
+              type="button"
+              onClick={() => {
+                setToolsMenuOpen(false);
+                setTemplateMenuOpen((v) => !v);
+              }}
+              title="从模板新建笔记"
+              aria-label="从模板新建"
+              className={cn(
+                'inline-flex h-7 w-full items-center justify-center gap-1 rounded-[7px] border border-border/80 bg-card/85 px-1.5 text-xs font-medium text-foreground/85 transition-colors hover:border-foreground/20 hover:bg-accent hover:text-foreground',
+                templateMenuOpen && 'border-brand/40 bg-accent text-foreground',
+              )}
+            >
+              <LayoutTemplate size={12} strokeWidth={1.8} className="shrink-0 text-muted-foreground" />
+              <span className="truncate">模板</span>
+            </button>
+            {templateMenuOpen ? (
+              <div className="animate-pop absolute right-0 top-full z-40 mt-1.5 w-[248px] rounded-xl border border-border bg-popover/96 p-1.5 shadow-2xl backdrop-blur-md">
+                <div className="px-2 pb-1 pt-0.5 text-xs font-semibold text-muted-foreground">选择笔记模板</div>
+                <div className="orbit-scroll max-h-[260px] space-y-0.5">
+                  {NOTE_TEMPLATES.map((tpl) => (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => {
+                        setTemplateMenuOpen(false);
+                        onCreateTemplate?.(tpl.id);
+                      }}
+                      className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-accent"
+                    >
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-brand/12 text-brand">
+                        <LayoutTemplate size={11} strokeWidth={1.8} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-xs font-medium text-foreground">{tpl.name}</span>
+                        <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">{tpl.description}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          <div ref={toolsMenuRef} className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setTemplateMenuOpen(false);
+                setToolsMenuOpen((v) => !v);
+              }}
+              title="更多目录工具"
+              aria-label="更多目录工具"
+              className={cn(
+                'flex h-7 w-7 items-center justify-center rounded-[7px] border border-border/80 bg-card/85 text-muted-foreground transition-colors hover:border-foreground/20 hover:bg-accent hover:text-foreground',
+                toolsMenuOpen && 'border-brand/40 bg-accent text-foreground',
+              )}
+            >
+              <MoreHorizontal size={14} strokeWidth={1.8} />
+            </button>
+            {toolsMenuOpen ? (
+              <div className="animate-pop absolute right-0 top-full z-40 mt-1.5 w-[212px] rounded-xl border border-border bg-popover/96 p-1.5 shadow-2xl backdrop-blur-md">
+                <MenuItem
+                  icon={Upload}
+                  label="批量导入本地 .md"
+                  onClick={() => {
+                    setToolsMenuOpen(false);
+                    mdInputRef.current?.click();
+                  }}
+                />
+                <a
+                  href="/api/backup/zip"
+                  download
+                  onClick={() => setToolsMenuOpen(false)}
+                  className="flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm text-foreground transition-colors hover:bg-accent"
+                >
+                  <Archive size={13} strokeWidth={1.75} className="shrink-0 text-muted-foreground" />
+                  <span className="min-w-0 flex-1 truncate">打包导出笔记 (.zip)</span>
+                </a>
+                <MenuItem
+                  icon={RefreshCw}
+                  label={rebuilding ? '正在重建索引…' : '从磁盘重建索引'}
+                  onClick={handleRebuildIndex}
+                />
+                <MenuDivider />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setToolsMenuOpen(false);
+                    openPalette?.();
+                  }}
+                  className="flex h-7 w-full items-center gap-2 rounded-md bg-brand/10 px-2 text-left text-sm font-medium text-brand transition-colors hover:bg-brand/16"
+                >
+                  <Search size={13} strokeWidth={1.85} className="shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">打开全局搜索 (Ctrl+K)</span>
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Row 3: Search input */}
+        <div className="relative mt-2">
           <Search
-            size={12}
+            size={13}
             strokeWidth={1.75}
-            className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
           />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索笔记（标题 / 正文 / 标签）…"
+            placeholder="全文检索标题、关键字或正文…"
             aria-label="搜索笔记"
-            className="h-7 w-full rounded-md border border-border bg-card pl-6 pr-6 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60"
+            className="h-8 w-full rounded-[8px] border border-border/85 bg-card pl-7 pr-7 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand/60 focus:ring-2 focus:ring-brand/12"
           />
           {query ? (
             <button
@@ -1046,27 +1312,30 @@ export default function NotesExplorerRail({
           ) : null}
         </div>
 
-        <Tabs.Root value={mode} onValueChange={setMode} className="mt-1.5">
+        {/* Row 4: Segmented View Switcher */}
+        <Tabs.Root value={mode} onValueChange={setMode} className="mt-2">
           <Tabs.List
             aria-label="笔记目录视图"
-            className="grid h-7 grid-cols-3 gap-0.5 rounded-md border border-border bg-card/60 p-0.5"
+            className="grid h-8 grid-cols-3 gap-0.5 rounded-[8px] border border-border/80 bg-muted/55 p-0.5"
           >
             {[
-              { value: 'tree', label: '目录树' },
-              { value: 'pinned', label: '置顶' },
-              { value: 'recent', label: '最近' },
+              { value: 'tree', label: '目录树', Icon: ListTree },
+              { value: 'pinned', label: '置顶', Icon: Pin },
+              { value: 'recent', label: '最近', Icon: Clock3 },
             ].map((tab) => (
               <Tabs.Trigger
                 key={tab.value}
                 value={tab.value}
                 className={cn(
-                  'inline-flex items-center justify-center gap-1 rounded-[5px] text-xs font-medium transition-colors',
-                  'data-[state=active]:bg-accent data-[state=active]:text-foreground data-[state=inactive]:text-muted-foreground hover:text-foreground',
+                  'inline-flex items-center justify-center gap-1 rounded-[6px] text-xs font-medium transition-all',
+                  'data-[state=active]:bg-card data-[state=active]:font-semibold data-[state=active]:text-brand data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/80',
+                  'data-[state=inactive]:text-muted-foreground hover:text-foreground',
                 )}
               >
-                {tab.label}
+                <tab.Icon size={11} strokeWidth={1.85} className="shrink-0 opacity-85" />
+                <span>{tab.label}</span>
                 {tab.value === 'pinned' ? (
-                  <span className="font-mono text-xs tabular-nums">{pinnedNotes.length}</span>
+                  <span className="font-mono text-[11px] tabular-nums opacity-80">{pinnedNotes.length}</span>
                 ) : null}
               </Tabs.Trigger>
             ))}
@@ -1077,7 +1346,7 @@ export default function NotesExplorerRail({
       {/* Scrollable tree / lists */}
       <div
         ref={scrollRef}
-        className="orbit-scroll min-h-0 flex-1 overflow-y-auto px-2 pb-2 pt-1"
+        className="orbit-scroll min-h-0 flex-1 overflow-y-auto px-2 pb-2 pt-0.5"
         onDragLeave={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) setDropKey(null);
         }}
@@ -1097,7 +1366,7 @@ export default function NotesExplorerRail({
           </div>
         ) : null}
 
-        {!searchActive ? (
+        {!searchActive && mode === 'tree' ? (
           <button
             type="button"
             onClick={() => {
@@ -1105,24 +1374,22 @@ export default function NotesExplorerRail({
               onOpenHome?.();
             }}
             className={cn(
-              'relative mb-1 flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-md transition-colors',
+              'relative mb-1 flex h-8 w-full items-center gap-2 rounded-[8px] px-2 text-left text-md transition-colors',
               homeActive
-                ? 'bg-brand/12 font-medium text-foreground'
+                ? 'bg-brand/12 font-semibold text-brand ring-1 ring-brand/22'
                 : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
             )}
             data-home-button
           >
-            {homeActive ? (
-              <span className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r-full bg-brand" />
-            ) : null}
-            <Home size={14} strokeWidth={1.75} className={homeActive ? 'text-violet-400' : ''} />
+            <Home size={14} strokeWidth={1.85} className={homeActive ? 'text-brand' : 'text-muted-foreground'} />
             <span className="min-w-0 flex-1 truncate">知识库首页</span>
+            <span className="font-mono text-[11px] tabular-nums opacity-70">{totalFolders} 目录</span>
           </button>
         ) : null}
 
         {searchActive ? (
           <div>
-            <div className="mb-1 flex h-7 items-center justify-between px-1 text-xs text-muted-foreground">
+            <div className="mb-1.5 flex h-6 items-center justify-between px-1 text-xs text-muted-foreground">
               <span>搜索结果</span>
               {searching || searchResults === null ? (
                 <span className="inline-flex items-center gap-1">
@@ -1141,8 +1408,8 @@ export default function NotesExplorerRail({
                 </p>
               </div>
             ) : (
-              <div className="space-y-0.5">
-                {visibleSearch.map((note) => noteRow(note, 0, { paddingLeft: 6, showTime: true }))}
+              <div className="space-y-1.5 pb-1">
+                {visibleSearch.map((note) => noteCard(note))}
               </div>
             )}
           </div>
@@ -1255,7 +1522,7 @@ export default function NotesExplorerRail({
                   openMenu(e, { kind: dock.key === 'trash' ? 'trashDock' : 'draftDock', target: null })
                 }
                 className={cn(
-                  'flex h-7 cursor-pointer items-center gap-1.5 px-2.5 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground',
+                  'flex h-8 cursor-pointer items-center gap-1.5 px-2.5 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground',
                   isTarget && dock.dropHighlight,
                 )}
               >
