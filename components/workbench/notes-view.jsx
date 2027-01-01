@@ -272,7 +272,7 @@ export default function NotesView() {
   const previewRef = useRef(null);
   const titleInputRef = useRef(null);
   const templateMenuRef = useRef(null);
-  const scrollLockRef = useRef(0);
+  const scrollLockRef = useRef({ until: 0, source: '' });
   const activeTabRef = useRef(activeTab);
   activeTabRef.current = activeTab;
   const openNoteTabRef = useRef(null);
@@ -1169,13 +1169,14 @@ export default function NotesView() {
   const handleEditorScroll = useCallback((ratio) => {
     if (viewModeRef.current !== 'split') return;
     const now = Date.now();
-    if (now < scrollLockRef.current) return;
-    scrollLockRef.current = now + 70;
+    if (now < scrollLockRef.current.until && scrollLockRef.current.source === 'preview') return;
+    scrollLockRef.current = { until: now + 80, source: 'editor' };
     previewRef.current?.scrollToRatio(ratio);
   }, []);
 
   const handleEditorScrollInfo = useCallback(
     ({ ratio, topLine, scrollable }) => {
+      if (Date.now() < scrollLockRef.current.until && scrollLockRef.current.source === 'preview') return;
       setScrollProgress(Math.max(0, Math.min(1, ratio || 0)));
       setIsScrollable(!!scrollable);
       if (topLine) syncHeadingForLine(topLine);
@@ -1186,12 +1187,13 @@ export default function NotesView() {
   const handlePreviewScroll = useCallback((ratio) => {
     if (viewModeRef.current !== 'split') return;
     const now = Date.now();
-    if (now < scrollLockRef.current) return;
-    scrollLockRef.current = now + 70;
+    if (now < scrollLockRef.current.until && scrollLockRef.current.source === 'editor') return;
+    scrollLockRef.current = { until: now + 80, source: 'preview' };
     editorRef.current?.scrollToRatio(ratio);
   }, []);
 
   const handlePreviewScrollInfo = useCallback(({ ratio, activeHeadingId: headingId, scrollable }) => {
+    if (Date.now() < scrollLockRef.current.until && scrollLockRef.current.source === 'editor') return;
     setScrollProgress(Math.max(0, Math.min(1, ratio || 0)));
     setIsScrollable(!!scrollable);
     if (headingId) setActiveHeadingId((prev) => (prev === headingId ? prev : headingId));
@@ -1999,6 +2001,18 @@ export default function NotesView() {
       ).length;
     const keywords = Array.isArray(activeDoc.keywords) ? activeDoc.keywords.slice(0, 10) : [];
     const trashed = !!activeMeta?.trashedAt;
+    const tagList = Array.isArray(activeDoc.tags) ? activeDoc.tags : [];
+    const metaCount = tagList.length + (activeDoc.series ? 1 : 0) + (activeDoc.folderId ? 1 : 0);
+    const metaSummary = [
+      `目录：${folderLabel}`,
+      tagList.length ? `标签：${tagList.map((t) => `#${t}`).join(' ')}` : '',
+      activeDoc.series ? `系列：${activeDoc.series}${activeDoc.seriesOrder ? ` #${activeDoc.seriesOrder}` : ''}` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    const savedTimeLabel = lastSavedAt
+      ? `${String(lastSavedAt.getHours()).padStart(2, '0')}:${String(lastSavedAt.getMinutes()).padStart(2, '0')}`
+      : '';
 
     return (
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
@@ -2056,10 +2070,22 @@ export default function NotesView() {
                     spellCheck={false}
                     className="h-8 min-w-[138px] flex-1 bg-transparent text-xl font-semibold tracking-tight text-foreground outline-none placeholder:text-muted-foreground"
                   />
-                <div className="ml-auto flex shrink-0 items-center gap-0.5">
-                  <Button size="xs" variant={detailsOpen ? 'secondary' : 'ghost'} aria-expanded={detailsOpen}
-                    onClick={() => setDetailsOpen((v) => !v)} title="目录、标签、系列与关键词">
-                    属性 <ChevronDown size={12} className={detailsOpen ? 'rotate-180' : ''} />
+                <div className="ml-auto flex shrink-0 items-center gap-1">
+                  <Button
+                    size="xs"
+                    variant={detailsOpen ? 'secondary' : 'ghost'}
+                    aria-expanded={detailsOpen}
+                    onClick={() => setDetailsOpen((v) => !v)}
+                    title={metaSummary || '目录、标签、系列与关键词'}
+                    className="gap-1"
+                  >
+                    <span>属性</span>
+                    {!detailsOpen && metaCount > 0 ? (
+                      <span className="rounded bg-brand/12 px-1 py-px font-mono text-[10px] tabular-nums text-brand">
+                        {metaCount}
+                      </span>
+                    ) : null}
+                    <ChevronDown size={12} className={cn('transition-transform', detailsOpen && 'rotate-180')} />
                   </Button>
                   <button
                     type="button"
@@ -2076,28 +2102,20 @@ export default function NotesView() {
                     {activeDoc.isPublic ? <Globe2 size={12} strokeWidth={1.75} /> : <Lock size={12} strokeWidth={1.75} />}
                     <span className="hidden sm:inline">{activeDoc.isPublic ? '公开' : '私密'}</span>
                   </button>
-                  <IconButton size="icon-sm" title="附件管理（./assets）" aria-label="附件管理" onClick={openAssetsDrawer}>
-                    <Paperclip size={14} strokeWidth={1.75} />
-                  </IconButton>
-                  <IconButton size="icon-sm" title="幻灯片全屏演示" aria-label="幻灯片全屏演示" onClick={() => setSlidesOpen(true)}>
-                    <Presentation size={14} strokeWidth={1.75} />
-                  </IconButton>
-                  <IconButton size="icon-sm" title="Git / 本地版本历史" aria-label="版本历史" onClick={() => setHistoryOpen(true)}>
-                    <History size={14} strokeWidth={1.75} />
-                  </IconButton>
-                  <IconButton
-                    size="icon-sm"
-                    title={activeDoc.pinned ? '取消置顶' : '置顶这篇笔记'}
-                    aria-label={activeDoc.pinned ? '取消置顶' : '置顶这篇笔记'}
-                    onClick={() => patchDocAndDirty({ pinned: !activeDoc.pinned })}
-                    className={activeDoc.pinned ? 'text-amber-400' : ''}
-                  >
-                    <Pin size={14} strokeWidth={1.75} className={activeDoc.pinned ? 'fill-current' : ''} />
-                  </IconButton>
+                  {activeDoc.pinned ? (
+                    <IconButton
+                      size="icon-sm"
+                      title="已置顶 · 点击取消置顶"
+                      aria-label="取消置顶"
+                      onClick={() => patchDocAndDirty({ pinned: false })}
+                      className="text-amber-400 hover:bg-amber-500/10"
+                    >
+                      <Pin size={14} strokeWidth={1.75} className="fill-current" />
+                    </IconButton>
+                  ) : null}
                   <Button
                     variant={dirty ? 'primary' : 'ghost'}
                     size="sm"
-                    className="ml-0.5"
                     onClick={() => saveNoteRef.current?.('manual')}
                     disabled={saving}
                     title="保存 (⌘S)"
@@ -2105,17 +2123,92 @@ export default function NotesView() {
                     {saving ? <Loader2 size={12} className="animate-spin-slow" /> : <Save size={12} strokeWidth={1.75} />}
                     <span className="hidden md:inline">{saving ? '保存中…' : '保存'}</span>
                   </Button>
-                  {!activeDoc.folderIndex ? (
+                  <div ref={moreMenuRef} className="relative">
                     <IconButton
                       size="icon-sm"
-                      title="移入回收站"
-                      aria-label="移入回收站"
-                      onClick={() => setDeleteNoteTarget({ id: activeDoc.id, title: activeDoc.title })}
-                      className="hover:bg-destructive/10 hover:text-destructive"
+                      title="更多操作（置顶、附件、演示、历史、删除）"
+                      aria-label="更多操作"
+                      aria-expanded={moreMenuOpen}
+                      aria-haspopup="menu"
+                      onClick={() => setMoreMenuOpen((v) => !v)}
+                      className={moreMenuOpen ? 'bg-accent text-foreground' : ''}
                     >
-                      <Trash2 size={14} strokeWidth={1.75} />
+                      <MoreHorizontal size={15} strokeWidth={1.8} />
                     </IconButton>
-                  ) : null}
+                    {moreMenuOpen ? (
+                      <div
+                        role="menu"
+                        aria-label="笔记更多操作"
+                        className="animate-pop absolute right-0 top-full z-50 mt-1.5 w-48 rounded-xl border border-border bg-popover p-1 shadow-xl"
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMoreMenuOpen(false);
+                            patchDocAndDirty({ pinned: !activeDoc.pinned });
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent"
+                        >
+                          <Pin size={13} strokeWidth={1.75} className={activeDoc.pinned ? 'fill-current text-amber-400' : 'text-muted-foreground'} />
+                          <span>{activeDoc.pinned ? '取消置顶' : '置顶这篇笔记'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMoreMenuOpen(false);
+                            openAssetsDrawer();
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent"
+                        >
+                          <Paperclip size={13} strokeWidth={1.75} className="text-muted-foreground" />
+                          <span>附件管理（./assets）</span>
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMoreMenuOpen(false);
+                            setSlidesOpen(true);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent"
+                        >
+                          <Presentation size={13} strokeWidth={1.75} className="text-muted-foreground" />
+                          <span>幻灯片全屏演示</span>
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMoreMenuOpen(false);
+                            setHistoryOpen(true);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent"
+                        >
+                          <History size={13} strokeWidth={1.75} className="text-muted-foreground" />
+                          <span>版本历史</span>
+                        </button>
+                        {!activeDoc.folderIndex ? (
+                          <>
+                            <div className="my-1 h-px bg-border/80" />
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setMoreMenuOpen(false);
+                                setDeleteNoteTarget({ id: activeDoc.id, title: activeDoc.title });
+                              }}
+                              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-destructive transition-colors hover:bg-destructive/10"
+                            >
+                              <Trash2 size={13} strokeWidth={1.75} />
+                              <span>移入回收站</span>
+                            </button>
+                          </>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
               </div>
 
@@ -2211,9 +2304,10 @@ export default function NotesView() {
               lineNumbers={lineNumbers}
               onToggleLineNumbers={() => setLineNumbers((v) => !v)}
               onFind={() => editorRef.current?.openSearch?.()}
-              onOpenOutline={() => setOutlineOpen((v) => !v)}
-              outlineOpen={outlineOpen}
+              onOpenOutline={toggleOutlinePanel}
+              outlineOpen={outlineOpen && sidePanelTab === 'outline'}
               outlineCount={outline.length}
+              activeFormats={viewMode !== 'preview' ? cursorState.activeFormats : {}}
               onFormat={applyMarkdown}
               onInsertTable={(rows, cols) => applyMarkdown('table', { rows, cols })}
               onInsertCallout={(type, folded) => applyMarkdown('callout', { type, folded })}
@@ -2226,10 +2320,20 @@ export default function NotesView() {
               onExportZip={() => exportNoteZipById(activeDoc.id)}
               uploading={uploadingFiles}
             />
+            {/* Hairline reading/writing scroll progress indicator */}
+            <div className="h-[2px] w-full overflow-hidden bg-transparent" aria-hidden="true">
+              <div
+                className={cn(
+                  'h-full bg-brand/75 transition-[width,opacity] duration-150 ease-out',
+                  isScrollable && scrollProgress > 0.005 ? 'opacity-100' : 'opacity-0',
+                )}
+                style={{ width: `${Math.round(scrollProgress * 100)}%` }}
+              />
+            </div>
           </div>
 
           {/* Editor & preview body (100% full-width in Zen mode) */}
-          <div className={cn('flex min-h-0 flex-1 flex-col', zen ? 'pt-1' : 'pt-2')}>
+          <div className={cn('flex min-h-0 flex-1 flex-col', zen ? 'pt-0.5' : 'pt-1.5')}>
             <div className="relative flex min-h-0 flex-1 overflow-hidden bg-background">
               {viewMode !== 'preview' ? (
                 <div
@@ -2249,6 +2353,8 @@ export default function NotesView() {
                     onPasteImage={handlePasteImages}
                     onSlashAction={handleSlashAction}
                     onScrollRatio={handleEditorScroll}
+                    onScrollInfo={handleEditorScrollInfo}
+                    onCursorChange={handleCursorChange}
                     lineNumbers={lineNumbers}
                     autoFocus={false}
                   />
@@ -2263,6 +2369,7 @@ export default function NotesView() {
                     onWikilink={handleWikilink}
                     onFolder={handleFolderChip}
                     onScrollRatio={handlePreviewScroll}
+                    onScrollInfo={handlePreviewScrollInfo}
                     onToggleTask={togglePreviewTask}
                     theme={themeFamily === 'light' ? 'light' : 'dark'}
                     className={
@@ -2274,73 +2381,139 @@ export default function NotesView() {
                 </div>
               ) : null}
 
-              {/* Right-hand docked Outline (TOC) sidebar */}
+              {/* Right-hand docked contextual sidebar: Outline (TOC) + Backlinks */}
               {outlineOpen ? (
                 <aside
-                  aria-label="文档大纲"
-                  className="absolute inset-y-0 right-0 z-30 flex w-[236px] max-w-[82vw] shrink-0 flex-col border-l border-border bg-card/95 shadow-xl backdrop-blur-md md:static md:z-auto md:w-[232px] md:bg-surface/45 md:shadow-none md:backdrop-blur-none lg:w-[248px]"
+                  aria-label={sidePanelTab === 'backlinks' ? '双向反链' : '文档大纲'}
+                  className="absolute inset-y-0 right-0 z-30 flex w-[244px] max-w-[84vw] shrink-0 flex-col border-l border-border bg-card/95 shadow-xl backdrop-blur-md md:static md:z-auto md:w-[236px] md:bg-surface/45 md:shadow-none md:backdrop-blur-none lg:w-[256px]"
                 >
-                  <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border/70 px-3">
-                    <div className="flex min-w-0 items-center gap-1.5">
-                      <ListTree size={13} strokeWidth={1.8} className="shrink-0 text-brand" />
-                      <span className="truncate text-xs font-semibold text-foreground">文档大纲</span>
-                      <span className="rounded bg-muted px-1.5 py-px font-mono text-[11px] tabular-nums text-muted-foreground">
-                        {outline.length}
-                      </span>
+                  <div className="flex h-9 shrink-0 items-center justify-between gap-1 border-b border-border/70 px-2">
+                    <div role="tablist" aria-label="文档辅助视图" className="inline-flex items-center gap-0.5">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={sidePanelTab === 'outline'}
+                        onClick={() => setSidePanelTab('outline')}
+                        className={cn(
+                          'inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors',
+                          sidePanelTab === 'outline'
+                            ? 'bg-brand/12 text-brand'
+                            : 'text-muted-foreground hover:bg-accent/70 hover:text-foreground',
+                        )}
+                      >
+                        <ListTree size={12} strokeWidth={1.8} />
+                        <span>大纲</span>
+                        <span className="font-mono text-[10px] tabular-nums opacity-80">{outline.length}</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={sidePanelTab === 'backlinks'}
+                        onClick={() => {
+                          setSidePanelTab('backlinks');
+                          loadBacklinks(activeDoc.id);
+                        }}
+                        className={cn(
+                          'inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors',
+                          sidePanelTab === 'backlinks'
+                            ? 'bg-brand/12 text-brand'
+                            : 'text-muted-foreground hover:bg-accent/70 hover:text-foreground',
+                        )}
+                      >
+                        <Link2 size={12} strokeWidth={1.8} />
+                        <span>反链</span>
+                        <span className="font-mono text-[10px] tabular-nums opacity-80">{backlinkCount}</span>
+                      </button>
                     </div>
                     <button
                       type="button"
                       onClick={() => setOutlineOpen(false)}
-                      title="收起大纲"
-                      aria-label="收起大纲"
+                      title="收起辅助边栏"
+                      aria-label="收起辅助边栏"
                       className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                     >
                       <X size={13} strokeWidth={1.8} />
                     </button>
                   </div>
                   <div className="orbit-scroll min-h-0 flex-1 overflow-y-auto px-2 py-2">
-                    {outline.length === 0 ? (
+                    {sidePanelTab === 'outline' ? (
+                      outline.length === 0 ? (
+                        <div className="px-2 py-6 text-center">
+                          <p className="text-xs font-medium text-muted-foreground">暂无标题</p>
+                          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground/80">
+                            使用 <span className="font-mono">#</span> / <span className="font-mono">##</span> 创建标题后将自动生成大纲目录
+                          </p>
+                        </div>
+                      ) : (
+                        <nav ref={outlineNavRef} aria-label="标题导航" className="space-y-0.5">
+                          {outline.map((h) => {
+                            const isActive = activeHeading?.id === h.id;
+                            return (
+                              <button
+                                key={h.id}
+                                type="button"
+                                data-active-heading={isActive ? 'true' : undefined}
+                                onClick={() => jumpToHeading(h)}
+                                className={cn(
+                                  'group relative flex w-full items-center gap-1.5 rounded-md py-1.5 pr-2 text-left text-xs leading-snug transition-colors',
+                                  isActive
+                                    ? 'bg-brand/12 font-medium text-brand'
+                                    : h.depth === 1
+                                      ? 'font-semibold text-foreground hover:bg-accent/80'
+                                      : 'text-muted-foreground hover:bg-accent/70 hover:text-foreground',
+                                )}
+                                style={{ paddingLeft: Math.min(h.depth - 1, 4) * 12 + 10 }}
+                                title={h.text}
+                              >
+                                {isActive ? (
+                                  <span className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r-full bg-brand" />
+                                ) : null}
+                                <span
+                                  className={cn(
+                                    'h-1 w-1 shrink-0 rounded-full transition-colors',
+                                    isActive
+                                      ? 'bg-brand'
+                                      : h.depth === 1
+                                        ? 'bg-foreground/45 group-hover:bg-brand'
+                                        : 'bg-border group-hover:bg-muted-foreground',
+                                  )}
+                                />
+                                <span className="min-w-0 flex-1 truncate">{h.text}</span>
+                              </button>
+                            );
+                          })}
+                        </nav>
+                      )
+                    ) : backlinks.loading ? (
+                      <div className="flex items-center gap-2 px-2 py-6 text-xs text-muted-foreground">
+                        <Spinner size={13} /> 正在查找引用…
+                      </div>
+                    ) : backlinks.items.length === 0 ? (
                       <div className="px-2 py-6 text-center">
-                        <p className="text-xs font-medium text-muted-foreground">暂无标题</p>
+                        <p className="text-xs font-medium text-muted-foreground">暂无双向反链</p>
                         <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground/80">
-                          使用 <span className="font-mono">#</span> / <span className="font-mono">##</span> 创建标题后将自动生成大纲目录
+                          在其他笔记中输入 <span className="font-mono">[[{activeDoc.title || '标题'}]]</span> 即可建立引用
                         </p>
                       </div>
                     ) : (
-                      <nav aria-label="标题导航" className="space-y-0.5">
-                        {outline.map((h) => {
-                          const isActive = activeHeadingId === h.id;
-                          return (
-                            <button
-                              key={h.id}
-                              type="button"
-                              onClick={() => jumpToHeading(h)}
-                              className={cn(
-                                'group flex w-full items-center gap-1.5 rounded-md py-1.5 pr-2 text-left text-xs leading-snug transition-colors',
-                                isActive
-                                  ? 'bg-brand/12 font-medium text-brand'
-                                  : h.depth === 1
-                                    ? 'font-semibold text-foreground hover:bg-accent/80'
-                                    : 'text-muted-foreground hover:bg-accent/70 hover:text-foreground',
-                              )}
-                              style={{ paddingLeft: Math.min(h.depth - 1, 4) * 12 + 8 }}
-                              title={h.text}
-                            >
-                              <span
-                                className={cn(
-                                  'h-1 w-1 shrink-0 rounded-full transition-colors',
-                                  isActive
-                                    ? 'bg-brand'
-                                    : h.depth === 1
-                                      ? 'bg-foreground/45 group-hover:bg-brand'
-                                      : 'bg-border group-hover:bg-muted-foreground',
-                                )}
-                              />
-                              <span className="min-w-0 flex-1 truncate">{h.text}</span>
-                            </button>
-                          );
-                        })}
-                      </nav>
+                      <div className="space-y-1.5">
+                        {backlinks.items.map((item) => (
+                          <button
+                            key={item.noteId}
+                            type="button"
+                            onClick={() => openNoteTab(item.noteId)}
+                            className="block w-full rounded-lg border border-border/70 bg-card/60 px-2.5 py-2 text-left transition-colors hover:border-brand/35 hover:bg-brand/6"
+                          >
+                            <div className="flex items-center gap-1.5">
+                              <FileText size={11} className="shrink-0 text-brand" />
+                              <span className="truncate text-xs font-medium text-foreground">{item.title}</span>
+                            </div>
+                            {item.excerpt ? (
+                              <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">{item.excerpt}</p>
+                            ) : null}
+                          </button>
+                        ))}
+                      </div>
                     )}
                   </div>
                 </aside>
@@ -2356,28 +2529,59 @@ export default function NotesView() {
             <button
               type="button"
               onClick={openBacklinks}
-              className="inline-flex items-center gap-1 transition-colors hover:text-brand"
+              className={cn(
+                'inline-flex items-center gap-1 transition-colors hover:text-brand',
+                outlineOpen && sidePanelTab === 'backlinks' && 'font-medium text-brand',
+              )}
             >
               <Link2 size={11} strokeWidth={1.75} /> 双向反链 ({backlinkCount})
             </button>
-            <span className="inline-flex items-center gap-1">
+            <span className="hidden items-center gap-1 md:inline-flex">
               <ListChecks size={11} strokeWidth={1.75} /> 关联任务 ({linkedTaskCount})
             </span>
-            <span className="hidden min-w-0 truncate text-muted-foreground lg:inline">{folderLabel}</span>
-            <span className="ml-auto inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">
-              <span className="hidden xl:inline">/ 命令 · [[ 双链</span>
+            {activeHeading ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSidePanelTab('outline');
+                  setOutlineOpen(true);
+                }}
+                title={`当前章节：${activeHeading.text}（点击查看大纲）`}
+                className="hidden min-w-0 max-w-[220px] items-center gap-1 truncate text-muted-foreground/90 transition-colors hover:text-brand xl:inline-flex"
+              >
+                <span className="text-brand/75">§</span>
+                <span className="truncate">{activeHeading.text}</span>
+              </button>
+            ) : (
+              <span className="hidden min-w-0 truncate text-muted-foreground lg:inline">{folderLabel}</span>
+            )}
+            <span className="ml-auto inline-flex items-center gap-2.5 font-mono text-xs tabular-nums text-muted-foreground">
+              {viewMode !== 'preview' && cursorState.selectionChars > 0 ? (
+                <span className="font-medium text-brand">已选 {cursorState.selectionChars} 字</span>
+              ) : null}
+              {viewMode !== 'preview' ? (
+                <span className="hidden sm:inline">
+                  行 {cursorState.line}, 列 {cursorState.col}
+                </span>
+              ) : null}
+              {isScrollable ? (
+                <span className="hidden md:inline" title="当前阅读/滚动进度">
+                  {Math.round(scrollProgress * 100)}%
+                </span>
+              ) : null}
               {saving ? (
-                <>
+                <span className="inline-flex items-center gap-1.5">
                   <Loader2 size={10} className="animate-spin-slow" /> 保存中
-                </>
+                </span>
               ) : dirty ? (
-                <>
+                <span className="inline-flex items-center gap-1.5 text-amber-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> 未保存（⌘S）
-                </>
+                </span>
               ) : (
-                <>
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> 已同步
-                </>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span>已同步{savedTimeLabel ? ` · ${savedTimeLabel}` : ''}</span>
+                </span>
               )}
             </span>
           </div>
@@ -2601,48 +2805,6 @@ export default function NotesView() {
         title={activeDoc?.title || ''}
         content={activeDoc?.content || ''}
       />
-
-      {/* Backlinks drawer */}
-      <Drawer
-        open={backlinks.open}
-        onClose={() => setBacklinks((b) => ({ ...b, open: false }))}
-        title="双向反链"
-        description={activeDoc?.title ? `引用「${activeDoc.title}」的其他笔记` : '引用当前笔记的其他笔记'}
-        width={440}
-      >
-        {backlinks.loading ? (
-          <div className="flex items-center gap-2 py-6 text-xs text-muted-foreground">
-            <Spinner size={14} /> 正在查找引用…
-          </div>
-        ) : backlinks.items.length === 0 ? (
-          <EmptyState
-            compact
-            icon={<Link2 size={18} />}
-            title="还没有其他笔记引用它"
-            description="在任意笔记中输入 [[标题]] 建立双向链接；标题重命名时所有双链会自动同步。"
-          />
-        ) : (
-          <div className="space-y-2">
-            {backlinks.items.map((item) => (
-              <button
-                key={item.noteId}
-                type="button"
-                onClick={() => {
-                  setBacklinks((b) => ({ ...b, open: false }));
-                  openNoteTab(item.noteId);
-                }}
-                className="block w-full rounded-[12px] border border-border/70 bg-card/50 px-3 py-2.5 text-left transition-colors hover:border-brand/30 hover:bg-brand/6"
-              >
-                <div className="flex items-center gap-1.5">
-                  <FileText size={12} className="text-brand" />
-                  <span className="truncate text-md font-medium text-foreground">{item.title}</span>
-                </div>
-                <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{item.excerpt}</p>
-              </button>
-            ))}
-          </div>
-        )}
-      </Drawer>
 
       {/* Assets drawer */}
       <Drawer
