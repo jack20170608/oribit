@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { useWorkbench } from './workbench-context.jsx';
+import { ModuleIcon } from './module-icons.jsx';
 import ResizeHandle from './resize-handle.jsx';
 import {
   Badge,
@@ -877,10 +878,8 @@ export default function AssetsView() {
         className="hidden shrink-0 flex-col border-r border-border/70 bg-surface/60 lg:flex"
       >
         <div className="shrink-0 px-3 pb-2 pt-4">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-brand/12 text-brand">
-              <Images size={14} />
-            </span>
+          <div className="flex items-center gap-2.5">
+            <ModuleIcon id="assets" size="md" />
             <div className="min-w-0">
               <div className="truncate text-base font-semibold">资源库</div>
               <div className="truncate text-xs tabular-nums text-muted-foreground">

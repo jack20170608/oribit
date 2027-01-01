@@ -339,19 +339,26 @@ function BookmarkCard({ bookmark: b, groupLabel, busy, onCopy, onEdit, onPin, on
       ) : null}
 
       {tags.length > 0 ? (
-        <div className="mt-2.5 flex flex-wrap gap-1">
-          {tags.slice(0, 4).map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              onClick={() => onTag(tag)}
-              title={`搜索标签：${tag}`}
-              className="orbit-chip max-w-full !gap-0.5 py-[2px] pl-1.5 pr-1.5 transition-colors hover:border-brand/35 hover:bg-brand/10 hover:text-brand"
-            >
-              <Hash size={9} className="shrink-0 opacity-70" />
-              <span className="truncate">{tag}</span>
-            </button>
-          ))}
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {tags.slice(0, 4).map((tag) => {
+            const palette = ['blue', 'emerald', 'violet', 'amber', 'rose', 'teal'];
+            let h = 0;
+            for (let i = 0; i < tag.length; i += 1) h = (h * 31 + tag.charCodeAt(i)) >>> 0;
+            const tone = palette[h % palette.length];
+            return (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => onTag(tag)}
+                title={`搜索标签：${tag}`}
+                style={{ '--tag-tone': `var(--tone-${tone})` }}
+                className="orbit-tag-pastel inline-flex max-w-full items-center gap-0.5 rounded-[5px] px-1.5 py-[2px] text-xs font-medium transition-colors"
+              >
+                <Hash size={9} className="shrink-0 opacity-75" />
+                <span className="truncate">{tag}</span>
+              </button>
+            );
+          })}
           {tags.length > 4 ? (
             <span className="orbit-chip" title={tags.slice(4).join('、')}>
               +{tags.length - 4}
@@ -1034,13 +1041,13 @@ export default function BookmarksView() {
       {/* Main column */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <ViewHeader
-          icon={BookmarkIcon}
+          module="bookmarks"
           title="书签库"
           meta={`${safeBookmarks.length} 条 · ${safeGroups.length} 组`}
           actions={
             <>
               <Button variant="outline" size="sm" onClick={() => setTool('bookmarklet')}>
-                <Zap size={14} className="text-brand" /> 一键收藏
+                <Zap size={14} className="text-amber-400" /> 一键收藏
               </Button>
               <Button variant="primary" size="sm" onClick={openCreate}>
                 <Plus size={14} strokeWidth={2.2} /> 新建书签

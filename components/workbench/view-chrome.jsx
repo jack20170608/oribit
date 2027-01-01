@@ -1,13 +1,14 @@
 'use client';
 
 import { cn } from '@/lib/utils.js';
+import { ModuleIcon } from './module-icons.jsx';
 
 /**
  * Unified full-bleed desktop view header (Linear / Raycast geometry).
  * Every workbench view shares the exact same edge-to-edge height, gutter and hairline divider
  * so switching modules never jumps between centered and full-width layouts.
  */
-export function ViewHeader({ icon: Icon, title, meta, actions, children, className }) {
+export function ViewHeader({ module, icon: Icon, title, meta, actions, children, className }) {
   return (
     <header
       className={cn(
@@ -16,7 +17,11 @@ export function ViewHeader({ icon: Icon, title, meta, actions, children, classNa
       )}
     >
       <div className="flex min-w-0 items-center gap-2.5">
-        {Icon ? <Icon className="h-[17px] w-[17px] shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" /> : null}
+        {module ? (
+          <ModuleIcon id={module} size="md" />
+        ) : Icon ? (
+          <Icon className="h-[17px] w-[17px] shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
+        ) : null}
         <h1 className="truncate text-lg font-semibold tracking-tight text-foreground">{title}</h1>
         {meta ? (
           <div className="flex min-w-0 items-center gap-2 text-xs tabular-nums text-muted-foreground">

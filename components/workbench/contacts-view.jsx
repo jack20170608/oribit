@@ -792,6 +792,7 @@ export default function ContactsView() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ViewHeader
+        module="contacts"
         title="联络矩阵"
         meta={
           <span className="inline-flex items-center gap-1.5">

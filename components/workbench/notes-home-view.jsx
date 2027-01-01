@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useWorkbench } from './workbench-context.jsx';
 import { Button, Badge, SectionTitle, EmptyState } from '@/components/ui/index.js';
+import { ModuleIcon, VibrantIcon, pickFolderTone } from './module-icons.jsx';
 import { relativeTime, compareLexAsc, buildTree } from '@/lib/api.js';
 import { NOTE_TEMPLATES } from '@/lib/note-templates.js';
 import { cn } from '@/lib/utils.js';
@@ -168,7 +169,8 @@ export default function NotesHomeView({
         title="双击自定义标题与副标题"
         className="orbit-view-header flex min-h-[52px] shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border/80 bg-background px-4 py-2 sm:px-6"
       >
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <ModuleIcon id="notes" size="md" />
           {editingHero ? (
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
               <input
@@ -287,24 +289,20 @@ export default function NotesHomeView({
             />
           ) : (
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-3">
-              {tree.map((node) => {
+              {tree.map((node, idx) => {
                 const stats = folderStats.get(node.id) || { total: 0, recent: [] };
-                const color = node.color || 'var(--brand)';
+                const tone = pickFolderTone(node.name, idx);
+                const color = node.color || `var(--tone-${tone})`;
                 return (
                   <article
                     key={node.id}
                     className="orbit-card group relative overflow-hidden p-0 transition-colors duration-150 hover:border-foreground/20"
                   >
-                    <div className="h-[2px] w-full opacity-75" style={{ background: `linear-gradient(90deg, ${color}, transparent)` }} />
+                    <div className="h-[1.5px] w-full opacity-55" style={{ background: `linear-gradient(90deg, ${color}, transparent 75%)` }} />
                     <div className="p-4">
                       <div className="flex items-start justify-between gap-2">
                         <button type="button" onClick={() => onSelectFolder?.({ kind: 'folder', folderId: node.id })} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
-                          <span
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] border border-border/70"
-                            style={{ background: `color-mix(in srgb, ${color} 14%, var(--card))`, color }}
-                          >
-                            <Folder size={17} strokeWidth={1.9} />
-                          </span>
+                          <ModuleIcon id="folder" tone={tone} size="lg" variant="glass" />
                           <span className="min-w-0">
                             <span className="block truncate text-lg font-semibold text-foreground">{node.name}</span>
                             <span className="mt-0.5 block text-xs text-muted-foreground">

@@ -21,6 +21,7 @@ import CommandPalette from './command-palette.jsx';
 import ResizeHandle from './resize-handle.jsx';
 import ThemeSwitcher from '@/components/theme-switcher.jsx';
 import { NAV_ITEMS, SECONDARY_ITEMS } from './nav-items.js';
+import { ModuleIcon, VibrantIcon } from './module-icons.jsx';
 import DashboardView from './dashboard-view.jsx';
 import NotesView from './notes-view.jsx';
 import TasksView from './tasks-view.jsx';
@@ -89,7 +90,7 @@ function ErrorScreen({ message, onRetry }) {
   );
 }
 
-function QuickAddButton({ icon: Icon, label, onClick, busy }) {
+function QuickAddButton({ module, label, onClick, busy }) {
   return (
     <button
       type="button"
@@ -97,9 +98,9 @@ function QuickAddButton({ icon: Icon, label, onClick, busy }) {
       disabled={!!busy}
       title={`添加${label}`}
       aria-label={label}
-      className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-md font-medium text-foreground/75 transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
+      className="group inline-flex h-8 items-center gap-1.5 rounded-[7px] px-2 text-md font-medium text-foreground/80 transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
     >
-      <Icon size={15} strokeWidth={1.75} />
+      <ModuleIcon id={module} size="xs" />
       <span className="hidden lg:inline">{label}</span>
     </button>
   );
@@ -122,20 +123,24 @@ function GlobalTopBar({ onOpenMobileNav }) {
   const [bookmarkDialog, setBookmarkDialog] = useState({ open: false, url: '', title: '', busy: false });
   const activeMeta = ALL_ITEMS.find((i) => i.id === view) || ALL_ITEMS[0];
 
-  const changeTheme = useCallback(
-    async (themeId) => {
-      const next = { ...(config || {}), defaultTheme: themeId };
+  const saveAppearance = useCallback(
+    async (patch) => {
+      const next = { ...(config || {}), ...patch };
       setConfig(next);
       applyWorkbenchAppearance(next);
       try {
-        const res = await api.put('/api/settings', { config: { defaultTheme: themeId } });
+        const res = await api.put('/api/settings', { config: patch });
         if (res.data?.config) setConfig(res.data.config);
       } catch (err) {
-        toast.error(err?.message || '主题保存失败');
+        toast.error(err?.message || '外观设置保存失败');
       }
     },
     [config, setConfig, toast],
   );
+
+  const changeTheme = useCallback((themeId) => saveAppearance({ defaultTheme: themeId }), [saveAppearance]);
+  const changeAccent = useCallback((accentColor) => saveAppearance({ accentColor }), [saveAppearance]);
+  const changeFont = useCallback((fontStyle) => saveAppearance({ fontStyle }), [saveAppearance]);
 
   const quick = async (kind) => {
     if (busy) return;
@@ -190,7 +195,10 @@ function GlobalTopBar({ onOpenMobileNav }) {
           <Menu size={16} strokeWidth={1.75} />
         </IconButton>
 
-        <span className="hidden shrink-0 text-sm font-medium text-muted-foreground sm:inline">{activeMeta.label}</span>
+        <span className="hidden shrink-0 items-center gap-2 text-sm font-medium text-foreground/85 sm:inline-flex">
+          <ModuleIcon id={view} size="xs" />
+          <span>{activeMeta.label}</span>
+        </span>
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <button
             type="button"
@@ -220,23 +228,32 @@ function GlobalTopBar({ onOpenMobileNav }) {
           ) : null}
         </div>
 
-        <div className="flex shrink-0 items-center gap-0.5">
-          <QuickAddButton icon={StickyNote} label="便签" onClick={() => quick('sticky')} busy={busy === 'sticky'} />
-          <QuickAddButton icon={ListChecks} label="待办" onClick={() => quick('task')} />
-          <QuickAddButton icon={Bookmark} label="书签" onClick={() => quick('bookmark')} busy={bookmarkDialog.busy} />
-          <span className="mx-1 hidden h-4 w-px bg-border sm:block" />
+        <div className="flex shrink-0 items-center gap-1">
+          <QuickAddButton module="stickies" label="便签" onClick={() => quick('sticky')} busy={busy === 'sticky'} />
+          <QuickAddButton module="tasks" label="待办" onClick={() => quick('task')} />
+          <QuickAddButton module="bookmarks" label="书签" onClick={() => quick('bookmark')} busy={bookmarkDialog.busy} />
+          <span className="mx-0.5 hidden h-4 w-px bg-border sm:block" />
           <Link
             href="/showcase"
             target="_blank"
             rel="noreferrer"
             aria-label="打开数字花园"
-            title="打开数字花园"
-            className="group inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-md font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:px-2"
+            title="打开个人数字花园 (Showcase)"
+            className="group inline-flex h-8 items-center gap-1.5 rounded-[7px] border border-brand/30 bg-brand/10 px-2.5 text-sm font-medium text-brand transition-colors hover:border-brand/45 hover:bg-brand/16"
           >
-            <Sparkles size={13} strokeWidth={1.75} className="shrink-0 text-brand transition-transform duration-150 group-hover:scale-105" />
-            <span className="hidden xl:inline">数字花园</span>
+            <ModuleIcon id="garden" size="xs" className="text-brand" />
+            <span className="hidden xl:inline">个人数字花园</span>
+            <span aria-hidden="true" className="hidden text-xs opacity-75 xl:inline">↗</span>
           </Link>
-          <ThemeSwitcher theme={config?.defaultTheme} onChange={changeTheme} />
+          <ThemeSwitcher
+            theme={config?.defaultTheme}
+            accent={config?.accentColor}
+            font={config?.fontStyle}
+            onChange={changeTheme}
+            onAccentChange={changeAccent}
+            onFontChange={changeFont}
+            showCurrentTheme
+          />
         </div>
       </header>
 

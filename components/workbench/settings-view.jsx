@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import { useWorkbench } from './workbench-context.jsx';
 import { ViewHeader, ViewToolbar } from './view-chrome.jsx';
+import { ModuleIcon } from './module-icons.jsx';
 import { BookmarkletInstallBox } from './bookmark-tools-dialogs.jsx';
 import {
   Badge,
@@ -110,9 +111,7 @@ function Panel({ id, icon, title, sub, children }) {
       className="orbit-panel scroll-mt-4 p-4 sm:p-5"
     >
       <div className="mb-4 flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-brand/12 text-brand">
-          {icon}
-        </span>
+        <ModuleIcon id={id} size="lg" />
         <div className="min-w-0">
           <h2 id={`${id}-heading`} className="text-lg font-semibold tracking-tight text-foreground">
             {title}
@@ -761,6 +760,7 @@ export default function SettingsView() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ViewHeader
+        module="settings"
         title="系统设置"
         meta={<span className="font-mono text-xs">orbit.config.yaml</span>}
         actions={
@@ -783,7 +783,6 @@ export default function SettingsView() {
           className="no-scrollbar flex items-center gap-1 overflow-x-auto"
         >
           {SETTINGS_TABS.map((tab) => {
-            const Icon = tab.icon;
             const selected = activeSection === tab.id;
             return (
               <button
@@ -793,13 +792,13 @@ export default function SettingsView() {
                 aria-selected={selected}
                 onClick={() => selectSection(tab.id)}
                 className={cn(
-                  'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50',
+                  'group inline-flex h-8 shrink-0 items-center gap-2 rounded-[7px] px-2.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50',
                   selected
                     ? 'bg-accent text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-border/80'
                     : 'text-muted-foreground hover:bg-accent/55 hover:text-foreground',
                 )}
               >
-                <Icon size={13} className="shrink-0" />
+                <ModuleIcon id={tab.id} size="xs" />
                 {tab.label}
               </button>
             );

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useWorkbench } from './workbench-context.jsx';
 import { NAV_ITEMS, SECONDARY_ITEMS } from './nav-items.js';
+import { ModuleIcon, VibrantIcon } from './module-icons.jsx';
 import { cn } from '@/lib/utils.js';
 import { api } from '@/lib/api.js';
 
@@ -24,42 +25,56 @@ const SECTION_DEFAULTS = { workbench: true, tags: true, more: false, tools: fals
 const primary = NAV_ITEMS.slice(0, 5);
 const secondary = NAV_ITEMS.slice(5);
 
-export function OrbitMark({ size = 30, className }) {
+export function OrbitMark({ size = 28, className }) {
   return (
     <span
-      className={cn('orbit-brand-mark relative inline-flex shrink-0 items-center justify-center', className)}
-      style={{ width: size, height: size }}
+      className={cn(
+        'orbit-brand-mark relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[8px]',
+        className,
+      )}
+      style={{
+        width: size,
+        height: size,
+        background: 'linear-gradient(160deg, #23273a 0%, #12141e 100%)',
+        border: '1px solid rgba(148, 163, 255, 0.24)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.16), 0 3px 10px -2px rgba(8, 10, 18, 0.55)',
+      }}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 40 40" width={size} height={size} fill="none">
+      <svg viewBox="0 0 36 36" width={size} height={size} fill="none">
         <defs>
-          <linearGradient id="orbit-mark-grad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-            <stop stopColor="var(--brand)" />
-            <stop offset="1" stopColor="var(--brand-hover)" stopOpacity="0.72" />
+          <radialGradient id="orbit-core-grad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="100%" stopColor="#a5b4fc" />
+          </radialGradient>
+          <linearGradient id="orbit-ring-grad" x1="4" y1="24" x2="32" y2="10" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#818cf8" stopOpacity="0.95" />
+            <stop offset="55%" stopColor="#e2e8f0" stopOpacity="0.92" />
+            <stop offset="100%" stopColor="#7dd3fc" stopOpacity="0.88" />
           </linearGradient>
         </defs>
-        <circle cx="20" cy="20" r="5.2" fill="url(#orbit-mark-grad)" />
+        <circle cx="18" cy="18" r="4.4" fill="url(#orbit-core-grad)" />
         <ellipse
           className="orbit-ring-a"
-          cx="20"
-          cy="20"
-          rx="17"
-          ry="7.6"
-          stroke="url(#orbit-mark-grad)"
-          strokeWidth="1.7"
-          transform="rotate(-28 20 20)"
+          cx="18"
+          cy="18"
+          rx="12.8"
+          ry="5.5"
+          stroke="url(#orbit-ring-grad)"
+          strokeWidth="1.75"
+          transform="rotate(-28 18 18)"
         />
         <ellipse
-          cx="20"
-          cy="20"
-          rx="17"
-          ry="7.6"
-          stroke="currentColor"
+          cx="18"
+          cy="18"
+          rx="12.8"
+          ry="5.5"
+          stroke="#94a3b8"
           strokeOpacity="0.28"
           strokeWidth="1.2"
-          transform="rotate(42 20 20)"
+          transform="rotate(42 18 18)"
         />
-        <circle cx="34.5" cy="11.5" r="1.9" fill="var(--brand)" />
+        <circle cx="29" cy="11.8" r="1.8" fill="#c7d2fe" />
       </svg>
     </span>
   );
@@ -119,9 +134,8 @@ function AccordionSection({ title, open, onToggle, right, children }) {
   );
 }
 
-function NavRow({ item, active, onNavigate }) {
+function NavRow({ item, active, count, onNavigate }) {
   const { navigate, modKey } = useWorkbench();
-  const Icon = item.icon;
   return (
     <button
       type="button"
@@ -131,23 +145,39 @@ function NavRow({ item, active, onNavigate }) {
       }}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'group relative flex h-(--nav-height) w-full items-center gap-2.5 rounded-[7px] px-2.5 text-left text-base transition-colors',
+        'group relative flex h-(--nav-height) w-full items-center gap-2.5 rounded-[7px] px-2 text-left text-base transition-colors',
         active
-          ? 'bg-accent font-medium text-foreground shadow-[inset_0_1px_0_color-mix(in_srgb,var(--foreground)_4%,transparent)]'
-          : 'text-foreground/78 hover:bg-accent/55 hover:text-foreground',
+          ? 'bg-brand/12 font-semibold text-brand ring-1 ring-brand/22'
+          : 'text-foreground/80 hover:bg-accent/65 hover:text-foreground',
       )}
     >
       {active ? (
-        <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[2px] rounded-r-full bg-brand" />
+        <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[2.5px] rounded-r-full bg-brand" />
       ) : null}
-      <Icon
-        size="1.125em"
-        strokeWidth={1.75}
-        className={cn('shrink-0', active ? 'text-brand' : 'text-muted-foreground group-hover:text-foreground')}
-      />
+      <ModuleIcon id={item.id} size="sm" className={active ? 'text-brand' : 'text-muted-foreground group-hover:text-foreground'} />
       <span className="min-w-0 flex-1 truncate">{item.label}</span>
+      {typeof count === 'number' && count > 0 ? (
+        <span
+          aria-hidden="true"
+          className={cn(
+            'shrink-0 font-mono text-xs tabular-nums transition-opacity',
+            item.shortcut ? 'group-hover:hidden group-focus-visible:hidden' : '',
+            active ? 'text-brand/85' : 'text-muted-foreground/75',
+          )}
+        >
+          {count}
+        </span>
+      ) : null}
       {item.shortcut ? (
-        <span aria-hidden="true" className="shrink-0 font-mono text-xs text-muted-foreground opacity-0 group-focus-visible:opacity-100 group-hover:opacity-100">
+        <span
+          aria-hidden="true"
+          className={cn(
+            'shrink-0 font-mono text-xs text-muted-foreground',
+            typeof count === 'number' && count > 0
+              ? 'hidden group-focus-visible:inline group-hover:inline'
+              : 'opacity-0 group-focus-visible:opacity-100 group-hover:opacity-100',
+          )}
+        >
           {modKey}{item.shortcut}
         </span>
       ) : null}
@@ -155,9 +185,8 @@ function NavRow({ item, active, onNavigate }) {
   );
 }
 
-function RailIconButton({ item, active, onNavigate, collapsed = true }) {
+function RailIconButton({ item, active, onNavigate }) {
   const { navigate, modKey } = useWorkbench();
-  const Icon = item.icon;
   const label = item.shortcut ? `${item.label} (${modKey}${item.shortcut})` : item.label;
   return (
     <button
@@ -170,20 +199,16 @@ function RailIconButton({ item, active, onNavigate, collapsed = true }) {
         onNavigate?.();
       }}
       className={cn(
-        'group relative flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-150',
+        'group relative flex h-8 w-8 items-center justify-center rounded-[8px] transition-all duration-150',
         active
-          ? 'bg-brand/15 text-foreground'
-          : 'text-muted-foreground hover:translate-x-[1px] hover:bg-accent/65 hover:text-foreground',
+          ? 'bg-brand/14 text-brand ring-1 ring-brand/25'
+          : 'text-muted-foreground hover:bg-accent/65 hover:text-foreground',
       )}
     >
       {active ? (
         <span className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r-full bg-brand" />
       ) : null}
-      <Icon
-        size="1.125em"
-        strokeWidth={1.75}
-        className={active ? 'text-brand' : ''}
-      />
+      <ModuleIcon id={item.id} size="sm" />
     </button>
   );
 }
@@ -261,9 +286,21 @@ function GitCapsule() {
 }
 
 export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNavigate }) {
-  const { view, navigate, notes, tagFilter, setTagFilter } = useWorkbench();
+  const { view, navigate, notes, tasks, bookmarks, stickies, contacts, insights, tagFilter, setTagFilter } = useWorkbench();
   const [sections, toggleSection] = useSections();
   const [tagQuery, setTagQuery] = useState('');
+
+  const navCounts = useMemo(
+    () => ({
+      notes: (notes || []).filter((n) => !n.trashedAt && !n.folderIndex).length,
+      tasks: (tasks || []).filter((t) => t.status !== 'done').length,
+      bookmarks: (bookmarks || []).length,
+      stickies: (stickies || []).length,
+      contacts: (contacts || []).length,
+      assets: insights?.counts?.assets || 0,
+    }),
+    [notes, tasks, bookmarks, stickies, contacts, insights],
+  );
 
   const tags = useMemo(() => {
     const counts = new Map();
@@ -321,9 +358,9 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
             rel="noreferrer"
             title="数字花园"
             aria-label="数字花园"
-            className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-brand"
+            className="group flex h-8 w-8 items-center justify-center rounded-[8px] transition-colors hover:bg-accent"
           >
-            <Sparkles size={14} strokeWidth={1.75} />
+            <ModuleIcon id="garden" size="sm" />
           </Link>
           {SECONDARY_ITEMS.map((item) => (
             <RailIconButton key={item.id} item={item} active={view === item.id} onNavigate={onNavigate} />
@@ -364,7 +401,7 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
         >
           <nav aria-label="主导航" className="space-y-0.5">
             {primary.map((item) => (
-              <NavRow key={item.id} item={item} active={view === item.id} onNavigate={onNavigate} />
+              <NavRow key={item.id} item={item} active={view === item.id} count={navCounts[item.id]} onNavigate={onNavigate} />
             ))}
           </nav>
         </AccordionSection>
@@ -373,7 +410,7 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
           right={!sections.more && <span className="text-xs text-brand">{secondary.find((item) => item.id === view)?.label}</span>}>
           <nav aria-label="更多工具" className="space-y-0.5">
             {secondary.map((item) => (
-              <NavRow key={item.id} item={item} active={view === item.id} onNavigate={onNavigate} />
+              <NavRow key={item.id} item={item} active={view === item.id} count={navCounts[item.id]} onNavigate={onNavigate} />
             ))}
           </nav>
         </AccordionSection>
@@ -434,7 +471,10 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
                         )}
                         title={`筛选 #${tag}`}
                       >
-                        <span className="truncate">#{tag}</span>
+                        <span className="truncate">
+                          <span className={active ? 'text-brand' : 'text-muted-foreground/70'}>#</span>
+                          {tag}
+                        </span>
                         <span className="shrink-0 opacity-60">{count}</span>
                       </button>
                     );
@@ -448,17 +488,17 @@ export default function SidebarNav({ collapsed = false, onToggleCollapsed, onNav
         <AccordionSection title="数据工具" open={sections.tools} onToggle={() => toggleSection('tools')}>
           <div className="space-y-0.5 pb-1">
             <a href="/api/backup/zip" className={toolRowClass} title="导出整库 ZIP 快照">
-              <Archive size={13} strokeWidth={1.75} className="shrink-0 transition-transform duration-150 group-hover:scale-110" />
+              <ModuleIcon id="zip" size="xs" />
               <span className="min-w-0 flex-1 truncate">ZIP 备份</span>
               <span className="font-mono text-xs text-muted-foreground">.zip</span>
             </a>
             <a href="/api/export" className={toolRowClass} title="导出 JSON 备份">
-              <FileJson size={13} strokeWidth={1.75} className="shrink-0 transition-transform duration-150 group-hover:scale-110" />
+              <ModuleIcon id="json" size="xs" />
               <span className="min-w-0 flex-1 truncate">JSON 备份</span>
               <span className="font-mono text-xs text-muted-foreground">.json</span>
             </a>
             <Link href="/showcase" target="_blank" rel="noreferrer" className={toolRowClass} title="打开数字花园">
-              <Sparkles size={13} strokeWidth={1.75} className="shrink-0 transition-transform duration-150 group-hover:scale-110" />
+              <ModuleIcon id="garden" size="xs" />
               <span className="min-w-0 flex-1 truncate">数字花园</span>
               <span className="text-xs text-muted-foreground">↗</span>
             </Link>

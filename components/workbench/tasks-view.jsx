@@ -31,6 +31,7 @@ import {
   CircleCheck,
 } from 'lucide-react';
 import { useWorkbench } from './workbench-context.jsx';
+import { ModuleIcon } from './module-icons.jsx';
 import TaskInspector from './task-inspector.jsx';
 import {
   Badge,
@@ -1224,7 +1225,8 @@ export default function TasksView() {
       <header className="relative shrink-0 border-b border-border/80 bg-background">
         {/* Unified full-width Linear title row */}
         <div className="flex min-h-[52px] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border/65 px-4 py-2 sm:px-6">
-          <div className="flex min-w-0 items-baseline gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <ModuleIcon id="tasks" size="md" />
             <h1 className="text-lg font-semibold tracking-tight text-foreground">{openTotal} 项未完成</h1>
             <p className="text-xs tabular-nums text-muted-foreground">
               {overdueTotal > 0 ? <span className="mr-2.5 text-destructive">{overdueTotal} 项逾期</span> : null}

@@ -22,17 +22,18 @@ import {
 import * as Dialog from '@radix-ui/react-dialog';
 import { useWorkbench } from './workbench-context.jsx';
 import { NAV_ITEMS, SECONDARY_ITEMS } from './nav-items.js';
+import { VibrantIcon, MODULE_ICON_SPEC } from './module-icons.jsx';
 import { api } from '@/lib/api.js';
 import { relativeTime } from '@/lib/api.js';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils.js';
 
 const TYPE_META = {
-  note: { icon: FileText, label: '笔记', tone: 'text-brand' },
-  bookmark: { icon: Bookmark, label: '书签', tone: 'text-warning' },
-  task: { icon: ListChecks, label: '待办', tone: 'text-success' },
-  sticky: { icon: StickyNote, label: '便利贴', tone: 'text-warning' },
-  contact: { icon: UsersRound, label: '联系人', tone: 'text-[var(--sem-violet)]' },
+  note: { icon: FileText, glyph: 'notes', label: '笔记', tone: 'blue' },
+  bookmark: { icon: Bookmark, glyph: 'bookmarks', label: '书签', tone: 'violet' },
+  task: { icon: ListChecks, glyph: 'tasks', label: '待办', tone: 'emerald' },
+  sticky: { icon: StickyNote, glyph: 'stickies', label: '便利贴', tone: 'amber' },
+  contact: { icon: UsersRound, glyph: 'contacts', label: '联系人', tone: 'rose' },
 };
 
 function truncate(text, n = 70) {
@@ -97,13 +98,15 @@ export default function CommandPalette() {
 
   const commands = useMemo(() => {
     const list = [
-      { key: 'cmd:new', label: '新建笔记', hint: '在草稿箱开始写作', icon: Plus, run: createNote },
-      { key: 'cmd:daily', label: '打开今日日记', hint: '继续今天的记录，首次打开时自动创建', icon: CalendarDays, run: openDaily },
+      { key: 'cmd:new', label: '新建笔记', hint: '在草稿箱开始写作', icon: Plus, tone: 'blue', run: createNote },
+      { key: 'cmd:daily', label: '打开今日日记', hint: '继续今天的记录，首次打开时自动创建', icon: CalendarDays, glyph: 'daily', tone: 'rose', run: openDaily },
       ...NAV_ITEMS.map((item) => ({
         key: `nav:${item.id}`,
         label: `前往 ${item.label}`,
         hint: item.hint,
         icon: item.icon,
+        glyph: MODULE_ICON_SPEC[item.id]?.glyph,
+        tone: MODULE_ICON_SPEC[item.id]?.tone || 'indigo',
         badge: item.shortcut ? `${modKey}${item.shortcut}` : '',
         run: () => {
           close();
@@ -115,6 +118,8 @@ export default function CommandPalette() {
         label: `前往 ${item.label}`,
         hint: item.hint,
         icon: item.icon,
+        glyph: MODULE_ICON_SPEC[item.id]?.glyph,
+        tone: MODULE_ICON_SPEC[item.id]?.tone || 'indigo',
         badge: item.shortcut ? `${modKey}${item.shortcut}` : '',
         run: () => {
           close();
@@ -126,6 +131,8 @@ export default function CommandPalette() {
         label: '安装浏览器一键收藏（Bookmarklet）',
         hint: '拖入书签栏，在任意网页免插件收藏到 Orbit',
         icon: Zap,
+        glyph: 'clip',
+        tone: 'amber',
         run: () => {
           close();
           navigate('bookmarks', { tool: 'bookmarklet' });
@@ -136,6 +143,8 @@ export default function CommandPalette() {
         label: '打开数字花园',
         hint: '在新标签页查看公开笔记与随想',
         icon: Sparkles,
+        glyph: 'garden',
+        tone: 'pink',
         badge: '↗',
         run: () => {
           close();
@@ -147,6 +156,8 @@ export default function CommandPalette() {
         label: '切换主题与外观',
         hint: '16 套主题 · 8 种强调色 · 3 种字体',
         icon: Settings,
+        glyph: 'appearance',
+        tone: 'indigo',
         badge: `${modKey},`,
         run: () => {
           close();
@@ -283,18 +294,19 @@ export default function CommandPalette() {
         onMouseMove={() => setActiveIndex(index)}
         onClick={() => runItem(item)}
         className={cn(
-          'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors',
-          active ? 'bg-brand/12' : 'hover:bg-muted/70',
+          'group flex w-full items-center gap-3 rounded-[7px] px-2.5 py-2 text-left transition-colors',
+          active
+            ? 'bg-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-border/75'
+            : 'hover:bg-accent/55',
         )}
       >
-        <span
-          className={cn(
-            'flex h-7 w-6 shrink-0 items-center justify-center',
-            item.type ? TYPE_META[item.type]?.tone : 'text-brand',
-          )}
-        >
-          <Icon size={15} strokeWidth={1.9} />
-        </span>
+        <VibrantIcon
+          icon={Icon}
+          glyph={item.type ? TYPE_META[item.type]?.glyph : item.glyph}
+          tone={item.type ? TYPE_META[item.type]?.tone : item.tone || 'indigo'}
+          size="sm"
+          variant="glass"
+        />
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
             <span className="truncate text-base font-medium text-foreground">{item.label}</span>

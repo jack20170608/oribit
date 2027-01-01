@@ -2,14 +2,15 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight, ArrowUpRight, Bookmark, CalendarDays, Check, ChevronRight, Circle,
-  CircleDashed, Clock3, FileText, ListChecks, Pause, Play, Plus, Repeat2, StickyNote,
+  ArrowRight, Bookmark, CalendarDays, Check, ChevronRight, Circle,
+  CircleDashed, Clock3, FileText, Pause, Play, Plus, Repeat2, StickyNote,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/index.js';
 import { api, formatDate, relativeTime, todayLocal } from '@/lib/api.js';
 import { cn } from '@/lib/utils.js';
 import { useWorkbench } from './workbench-context.jsx';
 import { ViewHeader } from './view-chrome.jsx';
+import { ModuleIcon } from './module-icons.jsx';
 
 const priority = { high: 0, medium: 1, low: 2 };
 const newest = (a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt);
@@ -152,6 +153,7 @@ export default function DashboardView() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ViewHeader
+        module="focus"
         title="今天"
         meta={
           <>
@@ -163,7 +165,7 @@ export default function DashboardView() {
         }
         actions={
           <Button variant="outline" size="sm" disabled={!!busy} onClick={() => run('daily', () => api.post('/api/notes/daily', {}))}>
-            <CalendarDays size={14} />今日日记
+            <ModuleIcon id="daily" size="xs" />今日日记
           </Button>
         }
       />
@@ -189,61 +191,110 @@ export default function DashboardView() {
                 onChange={(e) => setTitle(e.target.value)} disabled={busy === 'add'} className="h-7 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
               <Button type="submit" size="sm" variant={title.trim() ? 'primary' : 'ghost'} disabled={!!busy || !title.trim()}>添加</Button>
             </form>
-            <section className="mt-6">
-              <div className="mb-1 flex items-center gap-4 border-b border-border">
+            <section className="orbit-panel mt-5 p-4">
+              <div className="mb-1 flex items-center gap-4 border-b border-border/80">
                 {['需要关注', '其他未完成'].map((label, i) => (
                   <button type="button" key={label} aria-pressed={showAll === !!i} onClick={() => setShowAll(!!i)}
-                    className={cn('border-b-2 py-2.5 text-md transition-colors', showAll === !!i ? 'border-brand font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
+                    className={cn('border-b-2 pb-2.5 pt-0.5 text-md transition-colors', showAll === !!i ? 'border-brand font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
                     {label}
                   </button>
                 ))}
-                <IconButton className="ml-auto" title="打开待办事项" onClick={() => navigate('tasks')}><ListChecks size={16} /></IconButton>
+                <button
+                  type="button"
+                  onClick={() => navigate('tasks')}
+                  className="ml-auto inline-flex items-center gap-1 pb-2 text-xs text-muted-foreground transition-colors hover:text-brand"
+                >
+                  全部 {remaining.length + (focus ? 1 : 0)} <ChevronRight size={12} />
+                </button>
               </div>
-              {!queue.length && <p className="py-5 text-md text-muted-foreground">{showAll ? '没有其他待办。' : '没有其他进行中、逾期、今日截止或高优先级任务。'}</p>}
+              {!queue.length && <p className="py-5 text-center text-md text-muted-foreground">{showAll ? '没有其他待办。' : '没有其他进行中、逾期、今日截止或高优先级任务。'}</p>}
               {queue.slice(0, 8).map((t) => (
-                <div key={t.id} className="group flex items-center gap-1.5 border-b border-border/65 py-2 transition-colors hover:bg-accent/35">
+                <div key={t.id} className="group flex items-center gap-1.5 border-b border-border/60 py-2 last:border-b-0 transition-colors hover:bg-accent/35">
                   <IconButton title={`完成：${t.title}`} disabled={!!busy} onClick={() => update(t, { status: 'done' })}>
                     <Circle size={16} className={t.priority === 'high' ? 'text-warning' : ''} />
                   </IconButton>
                   <button type="button" className="min-w-0 flex-1 truncate py-1 text-left text-base hover:text-brand" onClick={() => navigate('tasks', { taskId: t.id })}>{t.title}</button>
                   <Due date={t.dueDate} today={today} />
                   {t.status === 'in_progress' ? <span className="rounded-[5px] bg-brand/12 px-1.5 py-px text-xs font-medium text-brand">进行中</span> : (
-                    <IconButton disabled={!!busy} title={`开始：${t.title}`} onClick={() => update(t, { status: 'in_progress' })}><Play size={13} /></IconButton>
+                    <button
+                      type="button"
+                      disabled={!!busy}
+                      title={`开始：${t.title}`}
+                      onClick={() => update(t, { status: 'in_progress' })}
+                      className="inline-flex items-center gap-1 rounded-[5px] border border-border/80 bg-card/80 px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:border-brand/40 hover:bg-brand/10 hover:text-brand"
+                    >
+                      <Play size={10} />专注
+                    </button>
                   )}
                 </div>
               ))}
               {queue.length > 8 && <Button className="mt-2" variant="ghost" onClick={() => navigate('tasks')}>查看其余 {queue.length - 8} 项 <ArrowRight size={13} /></Button>}
             </section>
           </div>
-          <aside className="min-w-0 space-y-6 px-4 py-5 sm:px-6 lg:py-6">
-            <section>
-              <SectionLink onClick={() => navigate('notes')}>继续工作</SectionLink>
-              {recent.map((n) => (
-                <button type="button" key={n.id} onClick={() => openNote(n.id)} className="resume-row">
-                  <FileText size={16} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate">{n.title}</span>
-                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">{folders.find((f) => f.id === n.folderId)?.name || '草稿箱'} · {relativeTime(n.updatedAt)}</span>
-                  </span>
-                </button>
-              ))}
+          <aside className="min-w-0 space-y-4 px-4 py-5 sm:px-6 lg:py-6">
+            <section className="orbit-panel p-4">
+              <SectionLink onClick={() => navigate('notes')}>最近写作的笔记</SectionLink>
+              <div className="divide-y divide-border/50">
+                {recent.map((n) => (
+                  <button type="button" key={n.id} onClick={() => openNote(n.id)} className="resume-row group !mx-0 !w-full !px-1.5">
+                    <ModuleIcon id="notes" size="xs" className="text-muted-foreground group-hover:text-brand" />
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{n.title}</span>
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{relativeTime(n.updatedAt)}</span>
+                  </button>
+                ))}
+              </div>
               {!recent.length && <Button variant="ghost" onClick={() => navigate('notes')}>打开笔记工作区 <ArrowRight size={14} /></Button>}
             </section>
-            {scratch.length > 0 && <section className="border-t border-border pt-4">
+            {scratch.length > 0 && <section className="orbit-panel p-4">
               <SectionLink onClick={() => navigate('stickies')}>手边便签</SectionLink>
-              {scratch.map((s) => (
-                <button type="button" key={s.id} className="resume-row" onClick={() => navigate('stickies', { stickyId: s.id })}>
-                  <StickyNote size={15} /><span className="line-clamp-2 [overflow-wrap:anywhere]">{s.content}</span>
-                </button>
-              ))}
+              <div className="space-y-2">
+                {scratch.map((s) => {
+                  const toneKey = ['amber', 'emerald', 'sky', 'violet', 'rose', 'slate'].includes(s.color) ? s.color : 'amber';
+                  return (
+                    <button
+                      type="button"
+                      key={s.id}
+                      onClick={() => navigate('stickies', { stickyId: s.id })}
+                      className="block w-full rounded-[8px] border px-3 py-2 text-left text-sm leading-snug text-foreground/90 transition-all hover:brightness-95 dark:hover:brightness-110"
+                      style={{
+                        background: `var(--sticky-${toneKey}-bg)`,
+                        borderColor: `var(--sticky-${toneKey}-border)`,
+                      }}
+                    >
+                      <span className="line-clamp-2 [overflow-wrap:anywhere]">{s.content}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </section>}
-            {pins.length > 0 && <section className="border-t border-border pt-4">
-              <SectionLink onClick={() => navigate('bookmarks')}>置顶书签</SectionLink>
-              {pins.map((b) => (
-                <a key={b.id} className="resume-row" href={b.url} target="_blank" rel="noreferrer">
-                  <Bookmark size={15} /><span className="flex-1 truncate">{b.title || b.url}</span><ArrowUpRight size={13} />
-                </a>
-              ))}
+            {pins.length > 0 && <section className="orbit-panel p-4">
+              <SectionLink onClick={() => navigate('bookmarks')}>常用置顶书签</SectionLink>
+              <div className="grid grid-cols-2 gap-1.5">
+                {pins.map((b) => {
+                  let host = '';
+                  try { host = new URL(b.url).hostname.replace(/^www\./, ''); } catch { host = ''; }
+                  return (
+                    <a
+                      key={b.id}
+                      href={b.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={b.title || b.url}
+                      className="group flex min-w-0 items-center gap-2 rounded-[7px] border border-border/75 bg-surface/65 px-2 py-1.5 text-xs font-medium text-foreground/90 transition-colors hover:border-brand/35 hover:bg-accent/70 hover:text-brand"
+                    >
+                      <img
+                        src={`/api/favicon?url=${encodeURIComponent(b.url)}`}
+                        alt=""
+                        width={14}
+                        height={14}
+                        className="h-3.5 w-3.5 shrink-0 rounded-[3px] object-contain"
+                        loading="lazy"
+                      />
+                      <span className="min-w-0 flex-1 truncate">{b.title || host || b.url}</span>
+                    </a>
+                  );
+                })}
+              </div>
             </section>}
           </aside>
         </div>

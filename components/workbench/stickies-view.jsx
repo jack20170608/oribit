@@ -1032,6 +1032,7 @@ export default function StickiesView() {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
       <ViewHeader
+        module="stickies"
         title="便利贴桌面"
         meta={
           <span className="inline-flex items-center gap-1.5 tabular-nums">

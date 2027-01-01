@@ -23,20 +23,19 @@ import {
 } from 'lucide-react';
 import { useWorkbench } from './workbench-context.jsx';
 import { ViewHeader } from './view-chrome.jsx';
+import { VibrantIcon } from './module-icons.jsx';
 import { Button, EmptyState, SectionTitle } from '@/components/ui/index.js';
 import { formatBytes, relativeTime } from '@/lib/api.js';
 import { cn } from '@/lib/utils.js';
 
-function StatTile({ icon: Icon, label, value, sub, tone = 'text-muted-foreground' }) {
+function StatTile({ icon: Icon, glyph, label, value, sub, tone = 'blue' }) {
   return (
-    <div className="orbit-card min-w-0 p-3.5">
+    <div className="orbit-card group min-w-0 p-3.5 transition-colors hover:border-foreground/20">
       <div className="flex items-center justify-between gap-2">
         <span className="truncate text-xs font-medium text-muted-foreground">{label}</span>
-        <span className={cn('shrink-0', tone)}>
-          <Icon size={13} />
-        </span>
+        <VibrantIcon icon={Icon} glyph={glyph} tone={tone} size="sm" variant="glass" />
       </div>
-      <div className="mt-1.5 truncate text-2xl font-semibold leading-tight tracking-tight text-foreground tabular-nums" title={String(value)}>
+      <div className="mt-2 truncate text-2xl font-semibold leading-tight tracking-tight text-foreground tabular-nums" title={String(value)}>
         {value}
       </div>
       <div className="mt-0.5 h-3.5 truncate text-xs leading-[14px] text-muted-foreground">{sub || ''}</div>
@@ -323,20 +322,20 @@ export default function InsightsView() {
   ].filter((seg) => seg.value > 0);
 
   const stats = [
-    { label: '笔记总数', value: counts.notes || 0, icon: FileText, tone: 'text-brand' },
-    { label: '公开笔记', value: counts.publicNotes || 0, icon: Globe2, tone: 'text-success' },
-    { label: '书签', value: counts.bookmarks || 0, icon: BookmarkIcon, tone: 'text-warning' },
+    { label: '笔记总数', value: counts.notes || 0, glyph: 'notes', tone: 'blue' },
+    { label: '公开笔记', value: counts.publicNotes || 0, glyph: 'public', tone: 'teal' },
+    { label: '书签', value: counts.bookmarks || 0, glyph: 'bookmarks', tone: 'violet' },
     {
       label: '任务完成率',
       value: completionRate === null ? '—' : `${completionRate}%`,
       sub: tasksTotal > 0 ? `${tasksDone}/${tasksTotal}` : '暂无任务',
-      icon: CircleCheckBig,
-      tone: 'text-success',
+      glyph: 'done',
+      tone: 'emerald',
     },
-    { label: '便利贴', value: counts.stickies || 0, icon: StickyNote, tone: 'text-brand' },
-    { label: '联络人', value: counts.contacts || 0, icon: UsersRound, tone: 'text-warning' },
-    { label: '资源', value: counts.assets || 0, icon: Images, tone: 'text-brand' },
-    { label: '磁盘占用', value: formatBytes(counts.diskBytes || 0), icon: HardDrive, tone: 'text-muted-foreground' },
+    { label: '便利贴', value: counts.stickies || 0, glyph: 'stickies', tone: 'amber' },
+    { label: '联络人', value: counts.contacts || 0, glyph: 'contacts', tone: 'rose' },
+    { label: '资源', value: counts.assets || 0, glyph: 'assets', tone: 'fuchsia' },
+    { label: '磁盘占用', value: formatBytes(counts.diskBytes || 0), glyph: 'disk', tone: 'indigo' },
   ];
 
   const trendTotal = trend.reduce((sum, day) => sum + (day.updated || 0) + (day.created || 0), 0);
@@ -385,6 +384,7 @@ export default function InsightsView() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ViewHeader
+        module="insights"
         title="数据统计"
         meta={`共 ${totalItems} 条本地记录`}
         actions={
@@ -728,35 +728,32 @@ export default function InsightsView() {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/60 px-2.5 py-1">
+              <span className="inline-flex items-center gap-1 rounded-[6px] border border-border/70 bg-card/60 px-2.5 py-1">
                 <FileText size={11} /> {counts.folders || 0} 个目录
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/60 px-2.5 py-1">
+              <span className="inline-flex items-center gap-1 rounded-[6px] border border-border/70 bg-card/60 px-2.5 py-1">
                 <BookmarkIcon size={11} /> {counts.bookmarkGroups || 0} 个书签分组
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/60 px-2.5 py-1">
+              <span className="inline-flex items-center gap-1 rounded-[6px] border border-border/70 bg-card/60 px-2.5 py-1">
                 <Layers size={11} /> {counts.series || 0} 个系列
               </span>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
             {[
-              { label: '笔记', value: counts.notes || 0, icon: FileText },
-              { label: '书签', value: counts.bookmarks || 0, icon: BookmarkIcon },
-              { label: '待办', value: counts.tasks || 0, icon: ListChecks },
-              { label: '便利贴', value: counts.stickies || 0, icon: StickyNote },
-              { label: '联络', value: counts.contacts || 0, icon: UsersRound },
-              { label: '资源', value: counts.assets || 0, icon: Images },
+              { label: '笔记', value: counts.notes || 0, glyph: 'notes', tone: 'blue' },
+              { label: '书签', value: counts.bookmarks || 0, glyph: 'bookmarks', tone: 'violet' },
+              { label: '待办', value: counts.tasks || 0, glyph: 'tasks', tone: 'emerald' },
+              { label: '便利贴', value: counts.stickies || 0, glyph: 'stickies', tone: 'amber' },
+              { label: '联络', value: counts.contacts || 0, glyph: 'contacts', tone: 'rose' },
+              { label: '资源', value: counts.assets || 0, glyph: 'assets', tone: 'fuchsia' },
             ].map((row) => {
-              const Icon = row.icon;
               return (
                 <div
                   key={row.label}
-                  className="flex min-w-0 items-center gap-2 rounded-[12px] border border-border/70 bg-card/45 px-2.5 py-2"
+                  className="orbit-card group flex min-w-0 items-center gap-2.5 px-3 py-2.5"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] bg-brand/10 text-brand">
-                    <Icon size={13} />
-                  </span>
+                  <VibrantIcon glyph={row.glyph} tone={row.tone} size="md" variant="glass" />
                   <span className="min-w-0">
                     <span className="block truncate text-xs text-muted-foreground">{row.label}</span>
                     <span className="block truncate text-base font-semibold tabular-nums text-foreground">{row.value}</span>
