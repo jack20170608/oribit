@@ -1865,10 +1865,11 @@ button:hover > .orbit-icon-glass {
 }
 
 /* ==========================================================================
-   Zen mode (hides the shell chrome)
+   Zen mode (hides the shell chrome for full-width distraction-free writing)
    ========================================================================== */
 
 html.orbit-zen .orbit-sidebar,
+html.orbit-zen .orbit-sidebar-wrap,
 html.orbit-zen .orbit-topbar,
 html.orbit-zen .orbit-notes-rail,
 html.orbit-zen .orbit-notes-list,

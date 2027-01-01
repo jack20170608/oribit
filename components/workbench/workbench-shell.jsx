@@ -406,11 +406,11 @@ function ShellInner() {
 
   return (
     <div className="orbit-shell flex h-dvh w-screen overflow-hidden bg-background text-foreground">
-      <div className="hidden min-h-0 shrink-0 lg:flex" style={{ width: collapsed ? 48 : sidebarWidth }}>
+      <div className="orbit-sidebar-wrap hidden min-h-0 shrink-0 lg:flex" style={{ width: collapsed ? 48 : sidebarWidth }}>
         <SidebarNav collapsed={collapsed} onToggleCollapsed={() => setCollapsed((v) => !v)} />
       </div>
       {!collapsed ? (
-        <div className="hidden min-h-0 shrink-0 lg:flex">
+        <div className="orbit-sidebar-wrap hidden min-h-0 shrink-0 lg:flex">
           <ResizeHandle
             width={sidebarWidth}
             min={SIDEBAR_MIN}

@@ -44,7 +44,6 @@ import {
   Bookmark as BookmarkIcon,
 } from 'lucide-react';
 import { useWorkbench } from './workbench-context.jsx';
-import { Segmented } from '@/components/ui/index.js';
 import { NOTE_TEMPLATES } from '@/lib/note-templates.js';
 import { cn } from '@/lib/utils.js';
 
@@ -472,17 +471,39 @@ export default function NoteEditorToolbar({
           ) : null}
         </div>
         <span className="mx-0.5 h-4 w-px shrink-0 bg-border" />
-        <Segmented
-          size="sm"
-          value={viewMode}
-          onChange={onChangeViewMode}
-          ariaLabel="编辑模式"
-          options={[
-            { value: 'edit', label: '编辑', icon: <Pencil size={12} strokeWidth={1.75} /> },
-            { value: 'split', label: '分屏', icon: <Columns2 size={12} strokeWidth={1.75} /> },
-            { value: 'preview', label: '预览', icon: <Eye size={12} strokeWidth={1.75} /> },
-          ]}
-        />
+        <div
+          role="tablist"
+          aria-label="编辑模式"
+          className="inline-flex h-7 items-center gap-0.5 rounded-lg border border-border/80 bg-muted/55 p-0.5"
+        >
+          {[
+            { value: 'edit', label: '编辑', icon: Pencil },
+            { value: 'split', label: '分屏', icon: Columns2 },
+            { value: 'preview', label: '预览', icon: Eye },
+          ].map((opt) => {
+            const OptIcon = opt.icon;
+            const active = viewMode === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => onChangeViewMode?.(opt.value)}
+                className={cn(
+                  'inline-flex h-6 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors',
+                  active
+                    ? 'bg-brand text-brand-foreground shadow-xs'
+                    : 'text-muted-foreground hover:bg-accent/70 hover:text-foreground',
+                )}
+              >
+                <OptIcon size={12} strokeWidth={1.85} />
+                <span>{opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
         <button
           type="button"
           onMouseDown={(e) => e.preventDefault()}
@@ -491,14 +512,14 @@ export default function NoteEditorToolbar({
           aria-label={zen ? '退出禅模式 (Esc)' : '禅模式（Esc 退出）'}
           aria-pressed={zen}
           className={cn(
-            'tool-zen-btn inline-flex h-7 shrink-0 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors',
+            'tool-zen-btn ml-0.5 inline-flex h-7 shrink-0 items-center gap-1 rounded-md border px-2.5 text-xs font-medium transition-all',
             zen
-              ? 'border-brand/40 bg-brand/12 text-brand'
+              ? 'border-brand bg-brand text-brand-foreground shadow-xs hover:brightness-105'
               : 'border-border/80 bg-card/75 text-muted-foreground hover:border-brand/35 hover:bg-brand/10 hover:text-brand',
           )}
         >
-          {zen ? <Minimize2 size={12} strokeWidth={1.85} /> : <Maximize2 size={12} strokeWidth={1.85} />}
-          <span className="tool-zen-label">{zen ? '退出禅模式' : '禅模式'}</span>
+          {zen ? <Minimize2 size={12} strokeWidth={2} /> : <Maximize2 size={12} strokeWidth={1.85} />}
+          <span className="tool-zen-label">{zen ? '退出禅' : '禅模式'}</span>
         </button>
       </div>
     </div>

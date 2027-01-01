@@ -1873,40 +1873,41 @@ export default function NotesView() {
           </div>
         ) : null}
 
-        <div className={cn('flex min-h-0 flex-1 flex-col', zen && 'mx-auto w-full max-w-4xl')}>
-          <div className={cn('shrink-0 border-b border-border', zen && 'hidden')}>
-            <div className="px-3 py-2 sm:px-4">
-              <div className="flex flex-wrap items-center gap-2">
-                {railCollapsed ? (
-                  <button
-                    type="button"
-                    onClick={toggleRail}
-                    title="展开目录栏"
-                    aria-label="展开目录栏"
-                    className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:flex"
-                  >
-                    <PanelLeftOpen size={14} strokeWidth={1.75} />
-                  </button>
-                ) : null}
-                <input
-                  ref={titleInputRef}
-                  value={activeDoc.title}
-                  onChange={(e) => patchDocAndDirty({ title: e.target.value })}
-                  onBlur={() => {
-                    if (dirtyRef.current) saveNoteRef.current?.('auto');
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
+        <div className={cn('flex min-h-0 flex-1 flex-col', zen && 'w-full')}>
+          {!zen ? (
+            <div className="shrink-0 border-b border-border">
+              <div className="px-3 py-2 sm:px-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  {railCollapsed ? (
+                    <button
+                      type="button"
+                      onClick={toggleRail}
+                      title="展开目录栏"
+                      aria-label="展开目录栏"
+                      className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:flex"
+                    >
+                      <PanelLeftOpen size={14} strokeWidth={1.75} />
+                    </button>
+                  ) : null}
+                  <input
+                    ref={titleInputRef}
+                    value={activeDoc.title}
+                    onChange={(e) => patchDocAndDirty({ title: e.target.value })}
+                    onBlur={() => {
                       if (dirtyRef.current) saveNoteRef.current?.('auto');
-                      editorRef.current?.focus();
-                    }
-                  }}
-                  placeholder="笔记标题"
-                  aria-label="笔记标题"
-                  spellCheck={false}
-                  className="h-8 min-w-[138px] flex-1 bg-transparent text-xl font-semibold tracking-tight text-foreground outline-none placeholder:text-muted-foreground"
-                />
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (dirtyRef.current) saveNoteRef.current?.('auto');
+                        editorRef.current?.focus();
+                      }
+                    }}
+                    placeholder="笔记标题"
+                    aria-label="笔记标题"
+                    spellCheck={false}
+                    className="h-8 min-w-[138px] flex-1 bg-transparent text-xl font-semibold tracking-tight text-foreground outline-none placeholder:text-muted-foreground"
+                  />
                 <div className="ml-auto flex shrink-0 items-center gap-0.5">
                   <Button size="xs" variant={detailsOpen ? 'secondary' : 'ghost'} aria-expanded={detailsOpen}
                     onClick={() => setDetailsOpen((v) => !v)} title="目录、标签、系列与关键词">
@@ -2048,11 +2049,12 @@ export default function NotesView() {
                   ))}
                 </div>
               ) : null}
+              </div>
             </div>
-          </div>
+          ) : null}
 
-          {/* Markdown toolbar: relative z-30 with z-40 anchored dropdowns */}
-          <div className={cn('shrink-0', zen && 'hidden')}>
+          {/* Markdown toolbar: stays visible in both normal & full-width Zen mode */}
+          <div className="shrink-0">
             <NoteEditorToolbar
               viewMode={viewMode}
               onChangeViewMode={setViewMode}
@@ -2077,18 +2079,14 @@ export default function NotesView() {
             />
           </div>
 
-          {/* Editor & preview body */}
-          <div className={cn('flex min-h-0 flex-1 flex-col pt-2', zen && 'px-6 pt-6')}>
-            <div
-              className={cn(
-                'relative flex min-h-0 flex-1 overflow-hidden bg-background',
-                zen && 'border-transparent bg-transparent',
-              )}
-            >
+          {/* Editor & preview body (100% full-width in Zen mode) */}
+          <div className={cn('flex min-h-0 flex-1 flex-col', zen ? 'pt-1' : 'pt-2')}>
+            <div className="relative flex min-h-0 flex-1 overflow-hidden bg-background">
               {viewMode !== 'preview' ? (
                 <div
                   className={cn(
-                    'min-h-0 min-w-0 flex-1 overflow-hidden px-1.5 sm:px-2',
+                    'min-h-0 min-w-0 flex-1 overflow-hidden',
+                    zen ? 'px-2 sm:px-4' : 'px-1.5 sm:px-2',
                     viewMode === 'split' && 'border-r border-border/60',
                   )}
                 >
@@ -2118,30 +2116,19 @@ export default function NotesView() {
                     onScrollRatio={handlePreviewScroll}
                     onToggleTask={togglePreviewTask}
                     theme={themeFamily === 'light' ? 'light' : 'dark'}
-                    className="mx-auto max-w-3xl px-4 py-4 sm:px-6 sm:py-5"
+                    className={
+                      zen
+                        ? 'w-full max-w-none px-5 py-4 sm:px-8 sm:py-5'
+                        : 'mx-auto max-w-3xl px-4 py-4 sm:px-6 sm:py-5'
+                    }
                   />
                 </div>
-              ) : null}
-              {zen ? (
-                <button
-                  type="button"
-                  onClick={() => setZen(false)}
-                  className="absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground shadow-lg transition-colors hover:text-foreground"
-                  title="退出禅模式 (Esc)"
-                >
-                  <Minimize2 size={12} /> 退出禅模式 <span className="kbd-cap">Esc</span>
-                </button>
               ) : null}
             </div>
           </div>
 
           {/* Status bar */}
-          <div
-            className={cn(
-              'flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-surface/60 px-3 py-1 text-xs text-muted-foreground',
-              zen && 'border-transparent bg-transparent',
-            )}
-          >
+          <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-surface/60 px-3 py-1 text-xs text-muted-foreground">
             <span className="font-mono tabular-nums">字数 {charCount.toLocaleString()}</span>
             <span className="hidden font-mono tabular-nums sm:inline">行数 {lineCount}</span>
             <span className="hidden font-mono tabular-nums sm:inline">约 {minutes} 分钟</span>
@@ -2304,7 +2291,7 @@ export default function NotesView() {
           </div>
         </div>
       ) : null}
-      {!railCollapsed ? (
+      {!railCollapsed && !zen ? (
         <>
           <div className="hidden min-h-0 shrink-0 lg:flex" style={{ width: railWidth }}>
             {renderRail()}
