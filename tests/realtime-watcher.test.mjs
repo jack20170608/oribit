@@ -124,6 +124,42 @@ test('rebuildNotesIndexFromDisk heals a bogus top-level 草稿箱 folder and kee
   assert.ok(!fs.existsSync(path.join(paths.notesDir, '草稿箱', '00-草稿箱 · 目录总览')), 'stray MOC dir removed from disk');
 });
 
+test('getNote and metadata.yaml.bak rewrites do not trigger rescan/SSE loops', { timeout: 15000 }, async () => {
+  const paths = store.currentPaths();
+  const folder = await store.createFolder({ name: 'LoopCheck' });
+  const moc = await store.ensureFolderIndex(folder.id);
+  const richNote = await store.createNote({
+    folderId: folder.id,
+    title: 'Keyword Rich Note',
+    content:
+      '# Keyword Rich Note\n\nAlpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi.',
+  });
+
+  await store.rebuildNotesIndexFromDisk();
+  await store.flushPendingDiskWrites();
+  const vBefore = store.getStoreVersion();
+
+  // Reading both a regular 10-keyword note and a folder MOC must be idempotent.
+  await store.getNote(richNote.id);
+  await store.getNote(moc.note.id);
+  await store.flushPendingDiskWrites();
+  assert.equal(store.getStoreVersion(), vBefore, 'getNote should not mutate storeVersion on clean notes/MOCs');
+
+  // Let echo shield expire, then touch metadata.yaml.bak — polling watcher must ignore it.
+  await new Promise((resolve) => setTimeout(resolve, 2100));
+  const chunks = [];
+  const unsubscribe = watcher.addSubscriber({
+    write(chunk) {
+      chunks.push(String(chunk));
+    },
+  });
+  fs.writeFileSync(`${paths.files.notesMetadata}.bak`, '# backup touch\n', 'utf8');
+  await new Promise((resolve) => setTimeout(resolve, 2400));
+  unsubscribe();
+
+  assert.ok(!chunks.join('').includes('event: notes-synced'), 'metadata.yaml.bak touch must not broadcast notes-synced');
+});
+
 test('manual rescan is exposed in watcher status and can be closed cleanly', () => {
   const status = watcher.watcherStatus();
   assert.equal(typeof status.running, 'boolean');

@@ -373,6 +373,8 @@ export default function NotesView() {
       setBacklinkCount(0);
       return undefined;
     }
+    // When the backlinks side panel is open, its own loader fetches /backlinks and updates backlinkCount.
+    if (outlineOpen && sidePanelTab === 'backlinks') return undefined;
     let cancelled = false;
     const timer = setTimeout(async () => {
       try {
@@ -386,7 +388,7 @@ export default function NotesView() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [activeNoteId, storeVersion]);
+  }, [activeNoteId, storeVersion, outlineOpen, sidePanelTab]);
   useEffect(() => {
     try {
       localStorage.setItem('orbit:notesFilter', JSON.stringify(filter));
@@ -1376,8 +1378,7 @@ export default function NotesView() {
     }
     setSidePanelTab('backlinks');
     setOutlineOpen(true);
-    loadBacklinks(id);
-  }, [loadBacklinks, outlineOpen, sidePanelTab]);
+  }, [outlineOpen, sidePanelTab]);
 
   const toggleOutlinePanel = useCallback(() => {
     if (outlineOpen && sidePanelTab === 'outline') {
