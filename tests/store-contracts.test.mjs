@@ -63,6 +63,27 @@ test('trash, restore and permanent delete', async () => {
   assert.ok(!store.readDataSync().notes.notes.some((n) => n.id === note.id));
 });
 
+test('emptyDrafts moves all draft notes to trash while preserving folder notes', async () => {
+  const folder = await store.createFolder({ name: 'Keep Folder' });
+  const folderNote = await store.createNote({ title: 'Keep In Folder', folderId: folder.id, content: 'stay' });
+  const d1 = await store.createNote({ title: 'Draft One', content: 'draft 1' });
+  const d2 = await store.createNote({ title: 'Draft Two', content: 'draft 2' });
+
+  const res = await store.emptyDrafts();
+  assert.ok(res.moved >= 2, 'at least both drafts moved');
+  assert.ok(res.ids.includes(d1.id) && res.ids.includes(d2.id));
+
+  const trashed = (await store.listNotes({ includeTrash: true })).notes;
+  assert.ok(trashed.some((n) => n.id === d1.id), 'draft 1 in trash');
+  assert.ok(trashed.some((n) => n.id === d2.id), 'draft 2 in trash');
+  assert.ok((await store.listNotes()).notes.some((n) => n.id === folderNote.id), 'folder note untouched');
+
+  await store.restoreNote(d1.id);
+  const restored = await store.getNote(d1.id);
+  assert.equal(restored.note.folderId, null, 'restored draft returns to drafts');
+  assert.equal(restored.content, 'draft 1');
+});
+
 test('daily note is idempotent and links today/overdue tasks', async () => {
   const dueTask = await store.createTask({ title: 'Due today', dueDate: todayLocal(), parse: false });
   const first = await store.dailyNote();

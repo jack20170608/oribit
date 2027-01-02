@@ -116,6 +116,7 @@ export default function NotesExplorerRail({
   onCreateFolder,
   onEditFolder,
   onRequestDeleteFolder,
+  onRequestEmptyDrafts,
   onRequestEmptyTrash,
   onRequestPermanentDelete,
   onMoveNote,
@@ -1056,6 +1057,20 @@ export default function NotesExplorerRail({
       content = (
         <>
           <MenuItem icon={Plus} label="新建草稿笔记" onClick={() => { closeMenu(); onCreateNote?.(null); }} />
+          {draftNotes.length > 0 ? (
+            <>
+              <MenuDivider />
+              <MenuItem
+                icon={Trash2}
+                label={`清空草稿箱（${draftNotes.length}）`}
+                danger
+                onClick={() => {
+                  closeMenu();
+                  onRequestEmptyDrafts?.();
+                }}
+              />
+            </>
+          ) : null}
         </>
       );
     } else if (menu.kind === 'trashDock') {
@@ -1496,7 +1511,7 @@ export default function NotesExplorerRail({
                           setDockOpen((d) => ({ ...d, [dock.key]: !d[dock.key] }));
                         }
                       }}
-                      title={isTrash ? '回收站 · 右键清空 · 可拖入笔记删除' : '草稿箱 · 右键新建草稿 · 可拖入笔记'}
+                      title={isTrash ? '回收站 · 右键清空 · 可拖入笔记删除' : '草稿箱 · 右键新建或清空 · 可拖入笔记'}
                       onDragOver={(e) => acceptDrag(e, dock.key)}
                       onDragLeave={(e) => {
                         if (!e.currentTarget.contains(e.relatedTarget)) setDropKey((k) => (k === dock.key ? null : k));
@@ -1552,18 +1567,34 @@ export default function NotesExplorerRail({
                             <span className="px-1 font-mono text-[11px] text-muted-foreground/60">拖入删除</span>
                           )
                         ) : (
-                          <button
-                            type="button"
-                            title="新建草稿笔记"
-                            aria-label="新建草稿笔记"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onCreateNote?.(null);
-                            }}
-                            className="flex h-6 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-card hover:text-brand"
-                          >
-                            <Plus size={12} strokeWidth={1.75} />
-                          </button>
+                          <>
+                            {dock.count > 0 ? (
+                              <button
+                                type="button"
+                                title="清空草稿箱（移入回收站）"
+                                aria-label="清空草稿箱"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onRequestEmptyDrafts?.();
+                                }}
+                                className="inline-flex h-5 items-center rounded px-1.5 text-[11px] font-medium text-destructive transition-colors hover:bg-destructive/12"
+                              >
+                                清空
+                              </button>
+                            ) : null}
+                            <button
+                              type="button"
+                              title="新建草稿笔记"
+                              aria-label="新建草稿笔记"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onCreateNote?.(null);
+                              }}
+                              className="flex h-6 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-card hover:text-brand"
+                            >
+                              <Plus size={12} strokeWidth={1.75} />
+                            </button>
+                          </>
                         )}
                       </span>
                     </div>

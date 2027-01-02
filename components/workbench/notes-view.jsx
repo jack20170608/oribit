@@ -296,6 +296,8 @@ export default function NotesView() {
   const [permanentBusy, setPermanentBusy] = useState(false);
   const [emptyTrashOpen, setEmptyTrashOpen] = useState(false);
   const [emptyTrashBusy, setEmptyTrashBusy] = useState(false);
+  const [emptyDraftsOpen, setEmptyDraftsOpen] = useState(false);
+  const [emptyDraftsBusy, setEmptyDraftsBusy] = useState(false);
 
   const [backlinks, setBacklinks] = useState({ items: [], loading: false, loadedForId: null });
   const [assetsState, setAssetsState] = useState({ open: false, items: [], loading: false, uploading: false, error: '' });
@@ -1198,6 +1200,10 @@ export default function NotesView() {
   const selectedFolder = filter.kind === 'folder' ? folders.find((f) => f.id === filter.folderId) : null;
   const filterTitle = filter.kind === 'folder' ? selectedFolder?.name || '目录' : KIND_LABELS[filter.kind] || '笔记';
   const trashCount = useMemo(() => (notes || []).filter((n) => n.trashedAt).length, [notes]);
+  const draftCount = useMemo(
+    () => (notes || []).filter((n) => !n.trashedAt && !n.folderIndex && !n.folderId).length,
+    [notes],
+  );
   const noteTitles = useMemo(
     () => (notes || []).filter((n) => !n.trashedAt && !n.folderIndex).map((n) => n.title),
     [notes],
@@ -1706,6 +1712,37 @@ export default function NotesView() {
       toast.error(err?.message || '清空回收站失败');
     } finally {
       setEmptyTrashBusy(false);
+    }
+  }, [refresh, toast]);
+
+  const confirmEmptyDrafts = useCallback(async () => {
+    setEmptyDraftsBusy(true);
+    if (docRef.current && !docRef.current.folderId && !docRef.current.folderIndex && autosaveTimerRef.current) {
+      clearTimeout(autosaveTimerRef.current);
+      autosaveTimerRef.current = null;
+    }
+    try {
+      const res = await api.del('/api/notes/drafts', {});
+      const movedIds = new Set(res.data?.ids || []);
+      for (const id of movedIds) cacheRef.current.delete(id);
+      if (docRef.current?.id && movedIds.has(docRef.current.id)) {
+        dirtyRef.current = false;
+        setDirty(false);
+        setExternalConflict(null);
+        docRef.current = null;
+        setDoc(null);
+      }
+      if (movedIds.size > 0) {
+        setOpenTabs((prev) => prev.filter((x) => !movedIds.has(x)));
+        if (movedIds.has(activeTabRef.current)) setActiveTab('home');
+      }
+      await refresh({ silent: true });
+      toast.success(`已清空草稿箱，${res.data?.moved ?? 0} 篇笔记已移入回收站`);
+      setEmptyDraftsOpen(false);
+    } catch (err) {
+      toast.error(err?.message || '清空草稿箱失败');
+    } finally {
+      setEmptyDraftsBusy(false);
     }
   }, [refresh, toast]);
 
@@ -2820,6 +2857,7 @@ export default function NotesView() {
       onCreateFolder={(parentId) => openFolderDialog('create', parentId, null)}
       onEditFolder={(folder) => openFolderDialog('edit', null, folder)}
       onRequestDeleteFolder={(folder) => setDeleteFolderTarget(folder)}
+      onRequestEmptyDrafts={() => setEmptyDraftsOpen(true)}
       onRequestEmptyTrash={() => setEmptyTrashOpen(true)}
       onRequestPermanentDelete={(note) => setPermanentTarget(note)}
       onMoveNote={moveNoteTo}
@@ -3160,6 +3198,18 @@ export default function NotesView() {
         title="永久删除笔记"
         description={`「${permanentTarget?.title || ''}」将从磁盘上彻底删除（包括它的附件与历史快照），此操作无法撤销。`}
         confirmLabel="永久删除"
+        danger
+      />
+
+      {/* Empty drafts */}
+      <ConfirmDialog
+        open={emptyDraftsOpen}
+        onClose={() => setEmptyDraftsOpen(false)}
+        onConfirm={confirmEmptyDrafts}
+        busy={emptyDraftsBusy}
+        title="清空草稿箱"
+        description={`将草稿箱中的 ${draftCount} 篇笔记全部移入回收站。你可以随时从回收站还原，或在回收站中彻底删除。`}
+        confirmLabel="清空草稿箱"
         danger
       />
 
