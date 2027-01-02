@@ -1075,27 +1075,6 @@ export default function NotesView() {
     [patchDoc, refresh, toast],
   );
 
-  const trashNote = useCallback(
-    async (noteId) => {
-      try {
-        await api.del(`/api/notes/${noteId}`);
-        if (docRef.current?.id === noteId) {
-          dirtyRef.current = false;
-          setDirty(false);
-          docRef.current = null;
-          setDoc(null);
-        }
-        setOpenTabs((prev) => prev.filter((x) => x !== noteId));
-        if (activeTabRef.current === noteId) setActiveTab('home');
-        await refresh({ silent: true });
-        toast.success('已移入回收站');
-      } catch (err) {
-        toast.error(err?.message || '移入回收站失败');
-      }
-    },
-    [refresh, toast],
-  );
-
   const restoreTrashed = useCallback(
     async (noteId) => {
       try {
@@ -1107,6 +1086,35 @@ export default function NotesView() {
       }
     },
     [refresh, toast],
+  );
+
+  const trashNote = useCallback(
+    async (noteId) => {
+      if (docRef.current?.id === noteId && autosaveTimerRef.current) {
+        clearTimeout(autosaveTimerRef.current);
+        autosaveTimerRef.current = null;
+      }
+      try {
+        await api.del(`/api/notes/${noteId}`);
+        cacheRef.current.delete(noteId);
+        if (docRef.current?.id === noteId) {
+          dirtyRef.current = false;
+          setDirty(false);
+          setExternalConflict(null);
+          docRef.current = null;
+          setDoc(null);
+        }
+        setOpenTabs((prev) => prev.filter((x) => x !== noteId));
+        if (activeTabRef.current === noteId) setActiveTab('home');
+        await refresh({ silent: true });
+        toast.success('已移入回收站', {
+          action: { label: '撤销', onClick: () => restoreTrashed(noteId) },
+        });
+      } catch (err) {
+        toast.error(err?.message || '移入回收站失败');
+      }
+    },
+    [refresh, restoreTrashed, toast],
   );
 
   const permanentlyDelete = useCallback(

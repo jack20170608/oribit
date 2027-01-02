@@ -107,6 +107,23 @@ test('external edit to an existing note refreshes excerpt, updatedAt, changedNot
   assert.notEqual(reloaded.revision, initialDoc.revision);
 });
 
+test('rebuildNotesIndexFromDisk heals a bogus top-level 草稿箱 folder and keeps drafts virtual', async () => {
+  const paths = store.currentPaths();
+  const draft = await store.createNote({ title: 'Virtual Draft Note', content: '# Virtual Draft\n\nBody.' });
+  const bogus = await store.createFolder({ name: '草稿箱' });
+  await store.ensureFolderIndex(bogus.id);
+  assert.ok(store.readDataSync().notes.folders.some((f) => f.id === bogus.id));
+
+  await store.rebuildNotesIndexFromDisk();
+
+  const after = store.readDataSync().notes;
+  assert.ok(!after.folders.some((f) => !f.parentId && f.name === '草稿箱'), 'bogus top-level 草稿箱 folder pruned');
+  const healedDraft = after.notes.find((n) => n.id === draft.id);
+  assert.equal(healedDraft?.folderId, null, 'draft remains virtual with folderId=null');
+  assert.ok(!after.notes.some((n) => n.folderIndex && !n.folderId), 'orphan draft MOC removed');
+  assert.ok(!fs.existsSync(path.join(paths.notesDir, '草稿箱', '00-草稿箱 · 目录总览')), 'stray MOC dir removed from disk');
+});
+
 test('manual rescan is exposed in watcher status and can be closed cleanly', () => {
   const status = watcher.watcherStatus();
   assert.equal(typeof status.running, 'boolean');

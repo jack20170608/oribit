@@ -468,7 +468,7 @@ export default function NotesExplorerRail({
       if (noteId) onTrashNote?.(noteId);
       return;
     }
-    if (key === 'draft') {
+    if (key === 'draft' || key === 'drafts') {
       if (noteId) onMoveNote?.(noteId, null);
       return;
     }
@@ -1029,9 +1029,11 @@ export default function NotesExplorerRail({
           <MenuItem icon={Pin} label={note.pinned ? '取消置顶' : '置顶'} iconClass="text-amber-400" onClick={() => { closeMenu(); onTogglePin?.(note); }} />
           <MenuItem icon={FileDown} label="导出 Markdown (.md)" onClick={() => { closeMenu(); onExportNote?.(note); }} />
           <MenuItem icon={FileDown} label="导出 ZIP（含附件）" onClick={() => { closeMenu(); onExportZip?.(note); }} />
+          {note.folderId ? (
+            <MenuItem icon={Inbox} label="移出目录（归入草稿箱）" onClick={() => { closeMenu(); onMoveNote?.(note.id, null); }} />
+          ) : null}
           <MenuDivider />
-          <MenuItem icon={Inbox} label="移入草稿箱" onClick={() => { closeMenu(); onMoveNote?.(note.id, null); }} />
-          <MenuItem icon={Trash2} label="移入回收站" danger onClick={() => { closeMenu(); onTrashNote?.(note.id); }} />
+          <MenuItem icon={Trash2} label="删除（移入回收站）" danger onClick={() => { closeMenu(); onTrashNote?.(note.id); }} />
         </>
       );
     } else if (menu.kind === 'trashNote') {
@@ -1453,107 +1455,145 @@ export default function NotesExplorerRail({
                 </div>
               </div>
             )}
+            {/* Inline Drafts & Trash section right beneath the folder tree */}
+            <div className="mt-2 space-y-0.5 border-t border-border/60 pt-2">
+              {[
+                {
+                  key: 'drafts',
+                  label: '草稿箱',
+                  Icon: Inbox,
+                  iconClass: 'text-amber-500 dark:text-amber-400',
+                  count: draftCount,
+                  list: draftNotes,
+                  dropHighlight: 'bg-amber-500/15 ring-1 ring-amber-500/60 text-foreground',
+                  emptyTitle: '草稿箱是空的',
+                  emptyDesc: '未归入目录的笔记会存放在这里，也可将笔记拖入此处。',
+                },
+                {
+                  key: 'trash',
+                  label: '回收站',
+                  Icon: Trash2,
+                  iconClass: 'text-rose-500 dark:text-rose-400',
+                  count: trashCount,
+                  list: trashNotes,
+                  dropHighlight: 'bg-destructive/15 ring-1 ring-destructive/60 text-destructive',
+                  emptyTitle: '回收站是空的',
+                  emptyDesc: '删除的笔记会先进入回收站，可随时还原。',
+                },
+              ].map((dock) => {
+                const open = dockOpen[dock.key];
+                const isTarget = dropKey === dock.key;
+                const isTrash = dock.key === 'trash';
+                return (
+                  <div key={dock.key} data-rail-section={dock.key}>
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setDockOpen((d) => ({ ...d, [dock.key]: !d[dock.key] }))}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setDockOpen((d) => ({ ...d, [dock.key]: !d[dock.key] }));
+                        }
+                      }}
+                      title={isTrash ? '回收站 · 右键清空 · 可拖入笔记删除' : '草稿箱 · 右键新建草稿 · 可拖入笔记'}
+                      onDragOver={(e) => acceptDrag(e, dock.key)}
+                      onDragLeave={(e) => {
+                        if (!e.currentTarget.contains(e.relatedTarget)) setDropKey((k) => (k === dock.key ? null : k));
+                      }}
+                      onDrop={(e) => handleDrop(e, dock.key)}
+                      onContextMenu={(e) =>
+                        openMenu(e, { kind: isTrash ? 'trashDock' : 'draftDock', target: null })
+                      }
+                      className={cn(
+                        'group flex h-(--row-height) cursor-pointer items-center gap-1 rounded-[7px] pl-1.5 pr-1.5 text-md text-foreground/80 transition-colors hover:bg-accent/65 hover:text-foreground',
+                        isTarget && dock.dropHighlight,
+                      )}
+                    >
+                      <span className="flex h-7 w-4 shrink-0 items-center justify-center">
+                        <Chevron open={open} />
+                      </span>
+                      <span className="flex h-7 w-4 shrink-0 items-center justify-center">
+                        <dock.Icon size={15} strokeWidth={1.75} className={dock.iconClass} />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">{dock.label}</span>
+                      {dock.count > 0 ? (
+                        <span
+                          className={cn(
+                            'shrink-0 rounded-full px-1.5 py-px font-mono text-[11px] tabular-nums group-hover:hidden',
+                            isTrash
+                              ? 'bg-destructive/12 font-medium text-destructive'
+                              : 'text-muted-foreground',
+                          )}
+                        >
+                          {dock.count}
+                        </span>
+                      ) : (
+                        <span className="shrink-0 px-1 font-mono text-xs tabular-nums text-muted-foreground/50 group-hover:hidden">
+                          0
+                        </span>
+                      )}
+                      <span className="hidden shrink-0 items-center gap-0.5 group-hover:flex">
+                        {isTrash ? (
+                          dock.count > 0 ? (
+                            <button
+                              type="button"
+                              title="清空回收站"
+                              aria-label="清空回收站"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onRequestEmptyTrash?.();
+                              }}
+                              className="inline-flex h-5 items-center rounded px-1.5 text-[11px] font-medium text-destructive transition-colors hover:bg-destructive/12"
+                            >
+                              清空
+                            </button>
+                          ) : (
+                            <span className="px-1 font-mono text-[11px] text-muted-foreground/60">拖入删除</span>
+                          )
+                        ) : (
+                          <button
+                            type="button"
+                            title="新建草稿笔记"
+                            aria-label="新建草稿笔记"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onCreateNote?.(null);
+                            }}
+                            className="flex h-6 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-card hover:text-brand"
+                          >
+                            <Plus size={12} strokeWidth={1.75} />
+                          </button>
+                        )}
+                      </span>
+                    </div>
+                    {open ? (
+                      <div className="relative pl-1 pt-0.5 pb-1">
+                        <span className="pointer-events-none absolute top-0.5 bottom-1 left-[13px] w-px bg-border/55" />
+                        {dock.list.length === 0 ? (
+                          <div className="py-2 pl-6 pr-2 text-xs text-muted-foreground">
+                            {dock.emptyTitle}
+                          </div>
+                        ) : (
+                          <div className="space-y-0.5">
+                            {dock.list.map((note) =>
+                              noteRow(note, 1, { paddingLeft: 16, trash: isTrash, showTime: true }),
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+
             <div
-              className="min-h-10 flex-1"
+              className="min-h-12 flex-1"
               onContextMenu={(e) => openMenu(e, { kind: 'blank', target: null })}
-              onDragOver={(e) => {
-                const types = dragTypes(e);
-                if (types.includes('application/x-orbit-note')) acceptDrag(e, 'blank');
-              }}
-              onDrop={(e) => {
-                if (dropKey === 'blank' && e.dataTransfer?.getData('application/x-orbit-note')) {
-                  e.preventDefault();
-                  setDropKey(null);
-                  onMoveNote?.(e.dataTransfer.getData('application/x-orbit-note'), null);
-                }
-              }}
             />
           </>
         )}
-      </div>
-
-      {/* Sticky bottom dock: drafts + trash */}
-      <div className="shrink-0 border-t border-border bg-surface/95">
-        {[
-          {
-            key: 'drafts',
-            label: '草稿箱',
-            Icon: Inbox,
-            iconClass: 'text-amber-400',
-            count: draftCount,
-            list: draftNotes,
-            dropHighlight: 'bg-amber-500/15 ring-1 ring-amber-500/60',
-            emptyTitle: '草稿箱是空的',
-            emptyDesc: '未归入目录的笔记会存放在这里，也可把笔记拖到此处。',
-          },
-          {
-            key: 'trash',
-            label: '回收站',
-            Icon: Trash2,
-            iconClass: 'text-rose-400',
-            count: trashCount,
-            list: trashNotes,
-            dropHighlight: 'bg-destructive/15 ring-1 ring-destructive/60',
-            emptyTitle: '回收站是空的',
-            emptyDesc: '删除的笔记会先进入回收站，可随时还原。',
-          },
-        ].map((dock) => {
-          const open = dockOpen[dock.key];
-          const isTarget = dropKey === dock.key;
-          return (
-            <div key={dock.key} className="border-b border-border/50 last:border-b-0">
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => setDockOpen((d) => ({ ...d, [dock.key]: !d[dock.key] }))}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setDockOpen((d) => ({ ...d, [dock.key]: !d[dock.key] }));
-                  }
-                }}
-                title={dock.key === 'trash' ? '回收站 · 右键清空 · 可拖入笔记' : '草稿箱 · 右键新建草稿 · 可拖入笔记'}
-                onDragOver={(e) => acceptDrag(e, dock.key)}
-                onDragLeave={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget)) setDropKey((k) => (k === dock.key ? null : k));
-                }}
-                onDrop={(e) => handleDrop(e, dock.key)}
-                onContextMenu={(e) =>
-                  openMenu(e, { kind: dock.key === 'trash' ? 'trashDock' : 'draftDock', target: null })
-                }
-                className={cn(
-                  'flex h-8 cursor-pointer items-center gap-1.5 px-2.5 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground',
-                  isTarget && dock.dropHighlight,
-                )}
-              >
-                <Chevron
-                  open={open}
-                />
-                <dock.Icon size={13} strokeWidth={1.75} className={dock.iconClass} />
-                <span className="font-medium">{dock.label}</span>
-                <span className="kbd-cap !min-w-[18px] font-mono text-xs tabular-nums">{dock.count}</span>
-                <span className="min-w-0 flex-1" />
-                <span className="font-mono text-xs text-muted-foreground/45">
-                  {dock.key === 'trash' ? '拖入删除' : '拖入归档'}
-                </span>
-              </div>
-              {open ? (
-                <div className="orbit-scroll max-h-40 overflow-y-auto border-t border-border/50 px-1 pb-1 pt-0.5">
-                  {dock.list.length === 0 ? (
-                    <div className="px-2 py-3 text-center">
-                      <p className="text-xs font-medium text-foreground/75">{dock.emptyTitle}</p>
-                      <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{dock.emptyDesc}</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-0.5">
-                      {dock.list.map((note) => noteRow(note, 0, { paddingLeft: 6, trash: dock.key === 'trash', showTime: true }))}
-                    </div>
-                  )}
-                </div>
-              ) : null}
-            </div>
-          );
-        })}
       </div>
 
       {/* lightbox */}
